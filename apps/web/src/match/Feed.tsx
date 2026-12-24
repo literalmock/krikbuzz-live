@@ -2,23 +2,23 @@ import type { Ball } from "@krikbuzz/shared";
 import { useState } from "react";
 import type { LiveMatch } from "../live/match-store.ts";
 import { BallMarker } from "./BallMarker.tsx";
-import { ballLabel, describe, groupByOver, markerOf, plural } from "./describe.ts";
+import { ballLabel, codeOf, describe, groupByOver, plural, surname } from "./describe.ts";
 
 function FeedBall({ ball, isNew }: { ball: Ball; isNew: boolean }) {
-  const { tone } = markerOf(ball);
-  const big = tone === "wicket" || tone === "four" || tone === "six";
   return (
-    <li className={`feed-ball${big ? ` feed-${tone}` : ""}${isNew ? " feed-new" : ""}`}>
-      <span className="feed-label num">{ballLabel(ball)}</span>
+    <li className={`card feed-ball${isNew ? " arriving" : ""}`}>
       <span aria-hidden="true">
         <BallMarker ball={ball} />
       </span>
-      <p>
-        <strong>{describe(ball)}</strong>
-        <span className="feed-who">
-          {ball.bowler} to {ball.striker}
-        </span>
-      </p>
+      <div>
+        <h3>
+          <span>
+            {ballLabel(ball)} · {surname(ball.bowler)} to {surname(ball.striker)}
+          </span>
+          {ball.wicket && <span className="feed-out">OUT</span>}
+        </h3>
+        <p>{describe(ball)}</p>
+      </div>
     </li>
   );
 }
@@ -42,28 +42,39 @@ export function Feed({
     setLoading(false);
   }
 
-  if (match.balls.length === 0) {
-    return <p className="empty">The first ball is on its way. Every ball will be listed here.</p>;
-  }
+  const overs = groupByOver(match.balls);
+  const current = overs[0];
   return (
-    <section className="section" aria-labelledby="feed-title">
-      <h2 id="feed-title" className="section-title">
-        Ball by ball
-      </h2>
-      {groupByOver(match.balls).map(({ key, innings, over, battingTeam, balls }) => {
+    <section className="feed" aria-labelledby="feed-title">
+      <header className="panel-title">
+        <h2 id="feed-title">Ball-by-ball feed</h2>
+        {current && (
+          <p>
+            Over {current.over} {current.finished ? "finished" : "in progress"}
+          </p>
+        )}
+      </header>
+      {!current && (
+        <p className="card empty">The first ball is on its way. Every ball will be listed here.</p>
+      )}
+      {overs.map(({ key, innings, over, battingTeam, finished, balls }) => {
         const total = match.state.innings[innings - 1]?.overs.find((o) => o.over === over);
         const score = balls[0]?.score;
         return (
-          <section key={key} className="feed-over" aria-label={`${battingTeam}, over ${over}`}>
-            <h3>
-              <span>Over {over}</span>
-              {total && <span className="feed-over-runs">{plural(total.runs, "run")}</span>}
-              {score && (
-                <span className="feed-over-score num">
-                  {battingTeam} {score.runs}/{score.wickets}
+          <section key={key} aria-label={`${battingTeam}, over ${over}`}>
+            {finished && (
+              <p className="over-end">
+                <span>
+                  End of over {over}
+                  {total && ` · ${plural(total.runs, "run")}`}
                 </span>
-              )}
-            </h3>
+                {score && (
+                  <span className="mono">
+                    {codeOf(battingTeam)} {score.runs}/{score.wickets}
+                  </span>
+                )}
+              </p>
+            )}
             <ol>
               {balls.map((ball) => (
                 <FeedBall key={ball.seq} ball={ball} isNew={ball.seq === latest?.seq} />
@@ -80,7 +91,7 @@ export function Feed({
           </button>
         </div>
       ) : (
-        <p className="feed-end">Start of the match</p>
+        current && <p className="feed-end">Start of the match</p>
       )}
     </section>
   );

@@ -3,6 +3,12 @@ import { currentInnings, OVERS_PER_INNINGS, runRate } from "@krikbuzz/shared";
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/** The short code on scoreboards: "Chennai Comets" is "CHE". */
+export const codeOf = (team: string) => team.slice(0, 3).toUpperCase();
+
+/** "Aarav Kulmi" is "Kulmi". No two players share a surname. */
+export const surname = (player: string) => player.slice(player.lastIndexOf(" ") + 1);
+
 /** Cricket's name for a delivery, such as "6.3". */
 export const ballLabel = (ball: Ball) => `${ball.over - 1}.${ball.ballInOver}`;
 
@@ -83,6 +89,12 @@ export function chaseOf(innings: Innings): { runs: number; balls: number; rate: 
   return { runs, balls, rate: runRate(runs, balls) };
 }
 
+/** The first-innings total if the run rate so far holds, or null when there is nothing to project. */
+export function projectedOf({ target, complete, runs, legalBalls }: Innings): number | null {
+  if (target !== null || complete || legalBalls === 0) return null;
+  return Math.round((runs * OVERS_PER_INNINGS * 6) / legalBalls);
+}
+
 /**
  * Words for a screen reader after a live ball, or null to stay quiet. Reading out every ball would
  * be tiring, so only wickets, boundaries, finished overs and results are spoken.
@@ -109,6 +121,8 @@ export interface OverGroup {
   innings: number;
   over: number;
   battingTeam: string;
+  /** No more balls will be added to it. */
+  finished: boolean;
   /** Newest first. */
   balls: Ball[];
 }
@@ -122,7 +136,8 @@ export function groupByOver(balls: Ball[]): OverGroup[] {
     if (current?.key === key) current.balls.push(ball);
     else {
       const { innings, over, battingTeam } = ball;
-      groups.push({ key, innings, over, battingTeam, balls: [ball] });
+      const finished = groups.length > 0 || (ball.legal && ball.ballInOver === 6);
+      groups.push({ key, innings, over, battingTeam, finished, balls: [ball] });
     }
   }
   return groups;

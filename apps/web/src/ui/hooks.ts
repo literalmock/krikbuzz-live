@@ -22,18 +22,18 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-/** Height of the pinned score in pixels: 3rem in the styles, so it grows with the text size. */
-export const pinnedHeight = () =>
-  3 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+/** Height of the top bar in pixels: 3.25rem in the styles, so it grows with the text size. */
+const topbarHeight = () =>
+  3.25 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
 
-/** Whether an element has scrolled up out of sight. */
+/** Whether an element has scrolled up out of sight, behind the top bar. */
 export function useScrolledPast(element: Element | null): boolean {
   const [past, setPast] = useState(false);
   useEffect(() => {
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) => entry && setPast(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: `-${pinnedHeight()}px 0px 0px` },
+      { rootMargin: `-${topbarHeight()}px 0px 0px` },
     );
     observer.observe(element);
     return () => observer.disconnect();

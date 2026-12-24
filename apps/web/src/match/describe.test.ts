@@ -3,11 +3,14 @@ import { expect, test } from "vitest";
 import {
   announcementFor,
   chaseOf,
+  codeOf,
   describe as describeBall,
   groupByOver,
   howOut,
   markerOf,
+  projectedOf,
   strikeRate,
+  surname,
 } from "./describe.ts";
 
 const side = (letter: string) => ({
@@ -109,6 +112,8 @@ test("scorecard wording", () => {
   expect(second && howOut(second)).toBe("not out");
   expect(strikeRate(15, 8)).toBe("187.5");
   expect(strikeRate(0, 0)).toBe("–");
+  expect(surname("Aarav Kulmi")).toBe("Kulmi");
+  expect(codeOf("Chennai Comets")).toBe("CHE");
 });
 
 test("groups balls by over, newest first", () => {
@@ -121,5 +126,15 @@ test("groups balls by over, newest first", () => {
   }
   const groups = groupByOver(balls);
   expect(groups.map((group) => group.over)).toEqual([2, 1]);
+  expect(groups.map((group) => group.finished)).toEqual([false, true]);
   expect(groups[0]?.balls.map((ball) => ball.seq)).toEqual([8, 7]);
+});
+
+test("projects a first-innings total from the run rate, but never for a chase", () => {
+  let state = start();
+  expect(projectedOf(state.innings[0] as never)).toBeNull();
+  ({ state } = bowl(state, { runs: { batter: 4, extras: 0 } }));
+  ({ state } = bowl(state));
+  expect(projectedOf(state.innings[0] as never)).toBe(240); // 4 from 2 balls, over 120 balls.
+  expect(projectedOf({ ...state.innings[0], target: 100 } as never)).toBeNull();
 });

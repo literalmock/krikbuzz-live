@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-const total = (page: Page) => page.locator(".hero-total");
+const total = (page: Page) => page.locator(".board-total");
 const newestBall = (page: Page) => page.locator(".feed-ball").first();
 
 async function checkAccessibility(page: Page) {
@@ -47,7 +47,7 @@ test("the score stays in view while reading the feed, and earlier overs load", a
   }
   await page.locator(".feed-ball").last().scrollIntoViewIfNeeded();
   await expect(page.locator(".pinned")).toBeInViewport();
-  await expect(page.locator(".pinned strong")).toHaveText(/^\d+\/\d+$/);
+  await expect(page.locator(".pinned")).toHaveText(/^[A-Z]{3} \d+\/\d+/);
   if (!isMobile) return;
   // Switching section starts at its top, just below the tabs.
   await page.getByRole("tab", { name: "Scorecard" }).click();
@@ -58,7 +58,7 @@ test("the scorecard adds up to the score", async ({ page, isMobile }) => {
   await page.goto("/");
   if (isMobile) {
     // Tabs work from the keyboard.
-    await page.getByRole("tab", { name: "Live" }).focus();
+    await page.getByRole("tab", { name: "Feed" }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("tab", { name: "Scorecard" })).toBeFocused();
   }
@@ -71,7 +71,7 @@ test("the scorecard adds up to the score", async ({ page, isMobile }) => {
     return {
       bat: rows.reduce((sum, row) => sum + number(row.querySelector("td")?.textContent), 0),
       extras: number(element.querySelector(".card-lines strong")?.textContent),
-      total: number(element.querySelector("h2 .num")?.textContent),
+      total: number(element.querySelector("h2 .mono")?.textContent),
     };
   });
   expect(sums.bat + sums.extras).toBe(sums.total);

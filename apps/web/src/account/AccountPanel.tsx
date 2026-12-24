@@ -31,8 +31,8 @@ export function AccountPanel({ onDone }: { onDone: () => void }) {
 
   if (session) {
     return (
-      <section className="section account" aria-labelledby="account-title">
-        <h2 id="account-title" className="section-title" ref={heading} tabIndex={-1}>
+      <section className="card account" aria-labelledby="account-title">
+        <h2 id="account-title" ref={heading} tabIndex={-1}>
           {session.user.name}
         </h2>
         <p className="account-email">
@@ -53,8 +53,8 @@ export function AccountPanel({ onDone }: { onDone: () => void }) {
 
   const signingUp = action === "signup";
   return (
-    <section className="section account" aria-labelledby="account-title">
-      <h2 id="account-title" className="section-title" ref={heading} tabIndex={-1}>
+    <section className="card account" aria-labelledby="account-title">
+      <h2 id="account-title" ref={heading} tabIndex={-1}>
         {signingUp ? "Create your account" : "Log in"}
       </h2>
       <form onSubmit={submit}>

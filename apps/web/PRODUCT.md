@@ -31,8 +31,9 @@ One live match, `demo`, bowled by our own simulator every 2.5 seconds between tw
 
 ## Brand Commitments
 
-- Name: Krikbuzz Live. No existing logo or colours; the owner left these to us.
-- The owner chose a familiar score app that can sit beside Cricbuzz and ESPNcricinfo, cleaner and in its own colours. Do not copy their branding.
+- Name: Krikbuzz Live. The wordmark is KRIKBUZZ, set in Syne.
+- The owner supplied the design, "Chalk & Cobalt Matchday", as a Stitch prototype on 2026-12-24. It replaces the earlier petrol and marigold look. Its colours, type and layout are fixed; see [DESIGN.md](DESIGN.md).
+- Do not copy the branding of Cricbuzz or ESPNcricinfo.
 
 ## Evidence on Hand
 

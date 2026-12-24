@@ -7,63 +7,65 @@ function InningsCard({ innings, order }: { innings: Innings; order: string[] }) 
   const toBat = order.slice(batters.length);
   const id = `innings-${innings.number}`;
   return (
-    <section className="section" aria-labelledby={id}>
-      <h2 id={id} className="section-title innings-title">
+    <section className="innings" aria-labelledby={id}>
+      <h2 id={id} className="panel-title">
         <span>{innings.battingTeam}</span>
-        <span className="num">
+        <span className="mono">
           {innings.runs}/{innings.wickets} ({formatOvers(innings.legalBalls)})
         </span>
       </h2>
-      <table className="figures">
-        <thead>
-          <tr>
-            <th scope="col">Batter</th>
-            <th scope="col">
-              <abbr title="Runs">R</abbr>
-            </th>
-            <th scope="col">
-              <abbr title="Balls faced">B</abbr>
-            </th>
-            <th scope="col">4s</th>
-            <th scope="col">6s</th>
-            <th scope="col">
-              <abbr title="Strike rate">SR</abbr>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {batters.map((batter) => (
-            <tr key={batter.name}>
-              <th scope="row">
-                <span className="name">{batter.name}</span>
-                <span className="how-out">{howOut(batter)}</span>
-              </th>
-              <td className="strong">{batter.runs}</td>
-              <td>{batter.balls}</td>
-              <td>{batter.fours}</td>
-              <td>{batter.sixes}</td>
-              <td>{strikeRate(batter.runs, batter.balls)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <dl className="card-lines">
-        <div>
-          <dt>Extras</dt>
-          <dd className="num">
-            <strong>{extraRuns}</strong> (wides {extras.wide}, no-balls {extras.noball}, byes{" "}
-            {extras.bye}, leg byes {extras.legbye})
-          </dd>
-        </div>
-        {toBat.length > 0 && (
-          <div>
-            <dt>{innings.complete ? "Did not bat" : "Still to bat"}</dt>
-            <dd>{toBat.join(", ")}</dd>
-          </div>
-        )}
-      </dl>
-      {bowlers.length > 0 && (
+      <div className="card">
         <table className="figures">
+          <thead>
+            <tr>
+              <th scope="col">Batter</th>
+              <th scope="col">
+                <abbr title="Runs">R</abbr>
+              </th>
+              <th scope="col">
+                <abbr title="Balls faced">B</abbr>
+              </th>
+              <th scope="col">4s</th>
+              <th scope="col">6s</th>
+              <th scope="col">
+                <abbr title="Strike rate">SR</abbr>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {batters.map((batter) => (
+              <tr key={batter.name}>
+                <th scope="row">
+                  <span className="name">{batter.name}</span>
+                  <span className="how-out">{howOut(batter)}</span>
+                </th>
+                <td className="strong">{batter.runs}</td>
+                <td>{batter.balls}</td>
+                <td>{batter.fours}</td>
+                <td>{batter.sixes}</td>
+                <td>{strikeRate(batter.runs, batter.balls)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <dl className="card-lines">
+          <div>
+            <dt>Extras</dt>
+            <dd>
+              <strong>{extraRuns}</strong> (wides {extras.wide}, no-balls {extras.noball}, byes{" "}
+              {extras.bye}, leg byes {extras.legbye})
+            </dd>
+          </div>
+          {toBat.length > 0 && (
+            <div>
+              <dt>{innings.complete ? "Did not bat" : "Still to bat"}</dt>
+              <dd>{toBat.join(", ")}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+      {bowlers.length > 0 && (
+        <table className="card figures">
           <thead>
             <tr>
               <th scope="col">Bowler</th>

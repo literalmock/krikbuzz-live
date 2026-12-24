@@ -1,20 +1,19 @@
 import { currentInnings, scoreOf } from "@krikbuzz/shared";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccountPanel } from "./account/AccountPanel.tsx";
 import { restoreSession, useSession } from "./account/session.ts";
 import type { FeedStatus } from "./live/feed.ts";
 import { MatchStore } from "./live/match-store.ts";
-import { Crease } from "./match/Crease.tsx";
-import { announcementFor, chaseOf } from "./match/describe.ts";
+import { announcementFor, chaseOf, codeOf } from "./match/describe.ts";
 import { Feed } from "./match/Feed.tsx";
+import { Scoreboard } from "./match/Scoreboard.tsx";
 import { Scorecard } from "./match/Scorecard.tsx";
-import { ScoreHero } from "./match/ScoreHero.tsx";
-import { pinnedHeight, useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
-import { BallMark } from "./ui/icons.tsx";
+import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { Tabs } from "./ui/Tabs.tsx";
 
+/** Predict, Chat and Ask join these tabs when they are built. */
 const TABS = [
-  { id: "live", label: "Live" },
+  { id: "feed", label: "Feed" },
   { id: "scorecard", label: "Scorecard" },
 ] as const;
 
@@ -26,6 +25,9 @@ const STATUS: Record<FeedStatus, string> = {
 };
 
 const store = new MatchStore("demo");
+const showFeed = () => {
+  window.location.hash = "feed";
+};
 
 export function App() {
   const { match, status, problem, latest } = useSyncExternalStore(
@@ -35,13 +37,13 @@ export function App() {
   const session = useSession();
   const hash = useHash();
   const wide = useMediaQuery("(min-width: 60rem)");
-  const [hero, setHero] = useState<HTMLElement | null>(null);
-  const heroGone = useScrolledPast(hero);
+  const [board, setBoard] = useState<HTMLElement | null>(null);
+  const boardGone = useScrolledPast(board);
+  const content = useRef<HTMLDivElement>(null);
 
   useEffect(() => void restoreSession(), []);
 
-  const onAccount = hash === "account";
-  const tab = hash === "scorecard" ? "scorecard" : "live";
+  const view = hash === "account" || hash === "scorecard" ? hash : "feed";
   const connection = problem === "unreachable" ? "reconnecting" : status;
   const innings = match && currentInnings(match.state);
   const score = innings && scoreOf(innings);
@@ -50,24 +52,56 @@ export function App() {
   // A new section starts at its top, not wherever the last one was scrolled to.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the section changes.
   useEffect(() => {
-    if (!hero) return;
-    const underTabs = hero.offsetTop + hero.offsetHeight - pinnedHeight() + 1;
-    if (window.scrollY > underTabs) window.scrollTo({ top: underTabs, behavior: "instant" });
-  }, [tab, onAccount]);
+    if (boardGone) content.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [view]);
+
+  const loading = (
+    <div className="bones" aria-hidden="true">
+      {[1, 2, 3, 4].map((n) => (
+        <span key={n} className="bone" />
+      ))}
+    </div>
+  );
+  const feed = match ? (
+    <Feed match={match} latest={latest} onLoadEarlier={store.loadEarlier} />
+  ) : (
+    loading
+  );
+  const scorecard = match ? <Scorecard state={match.state} /> : loading;
+  const account = <AccountPanel onDone={showFeed} />;
 
   return (
     <>
-      <header className="topbar">
-        <div className="wrap">
-          <a className="wordmark" href="#live">
-            <BallMark />
-            <span>Krikbuzz Live</span>
-          </a>
+      <header className={`topbar${boardGone ? " topbar-score" : ""}`}>
+        <div className="topbar-row">
+          <div className="topbar-left">
+            <a className="wordmark" href="#feed" aria-label="Krikbuzz Live">
+              KRIKBUZZ
+            </a>
+            {match && innings && score && (
+              <>
+                <span className="topbar-teams mono">
+                  {codeOf(match.state.teams[0].name)} vs {codeOf(match.state.teams[1].name)}
+                  <span className="wide-only"> · T20</span>
+                </span>
+                {/* The scoreboard has the same numbers for screen readers. */}
+                <span className="pinned mono" aria-hidden="true">
+                  {codeOf(innings.battingTeam)} {score.runs}/{score.wickets}
+                  <small>{score.overs}</small>
+                </span>
+                {chase && (
+                  <span className="pinned-need mono" aria-hidden="true">
+                    Need {chase.runs} from {chase.balls}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
           <p className={`connection connection-${connection}`} role="status">
             {STATUS[connection]}
           </p>
           <a className="account-link" href="#account">
-            {session ? session.user.name : "Log in"}
+            <span>{session ? session.user.name : "Log in"}</span>
           </a>
         </div>
       </header>
@@ -78,64 +112,41 @@ export function App() {
         </p>
       )}
 
-      {match && innings && score && (
-        <div className={`pinned${heroGone ? " pinned-shown" : ""}`} aria-hidden="true">
-          <div className="wrap">
-            <span className="pinned-team">{innings.battingTeam}</span>
-            <strong className="num">
-              {score.runs}/{score.wickets}
-            </strong>
-            <span className="num">({score.overs})</span>
-            {connection !== "live" ? (
-              <span className="pinned-side pinned-late">{STATUS[connection]}</span>
-            ) : (
-              chase && (
-                <span className="pinned-side num">
-                  Need {chase.runs} from {chase.balls}
-                </span>
-              )
-            )}
-          </div>
-        </div>
-      )}
-
       <main>
         {match ? (
-          <ScoreHero match={match} latest={latest} ref={setHero} />
+          <Scoreboard match={match} latest={latest} ref={setBoard} />
         ) : (
-          <div className="hero hero-loading">
-            <div className="wrap">
-              {problem === "not-started" ? (
-                <div role="status">
-                  <h1>The match has not started yet</h1>
-                  <p>The score will appear here with the first ball.</p>
-                </div>
-              ) : problem ? (
-                <div role="alert">
-                  <h1>Can't reach the match</h1>
-                  <p>Check your connection. We keep trying every few seconds.</p>
-                  <button type="button" className="button-main" onClick={store.retry}>
-                    Try now
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <h1 className="sr-only">Loading the match</h1>
-                  <span className="bone bone-line" />
-                  <span className="bone bone-score" />
-                  <span className="bone bone-line" />
-                </>
-              )}
-            </div>
+          <div className="board-area">
+            {problem === "not-started" ? (
+              <div className="board board-message" role="status">
+                <h1>The match has not started yet</h1>
+                <p>The score will appear here with the first ball.</p>
+              </div>
+            ) : problem ? (
+              <div className="board board-message" role="alert">
+                <h1>Can't reach the match</h1>
+                <p>Check your connection. We keep trying every few seconds.</p>
+                <button type="button" className="button-main" onClick={store.retry}>
+                  Try now
+                </button>
+              </div>
+            ) : (
+              <div className="board board-message">
+                <h1 className="sr-only">Loading the match</h1>
+                <span className="bone bone-line" />
+                <span className="bone bone-score" />
+                <span className="bone bone-line" />
+              </div>
+            )}
           </div>
         )}
 
-        {!wide && !onAccount && (
+        {!wide && view !== "account" && (
           <div className="tabbar">
             <Tabs
-              label="Match sections"
+              label="Match centre sections"
               tabs={TABS}
-              selected={tab}
+              selected={view}
               onSelect={(id) => {
                 window.location.hash = id;
               }}
@@ -143,58 +154,21 @@ export function App() {
           </div>
         )}
 
-        <div className={`wrap content${wide ? " content-wide" : ""}`}>
-          {onAccount && (
-            <AccountPanel
-              onDone={() => {
-                window.location.hash = "live";
-              }}
-            />
-          )}
-          {!onAccount && (wide || tab === "live") && (
-            <div
-              className="panel"
-              {...(!wide && {
-                id: "panel-live",
-                role: "tabpanel",
-                "aria-labelledby": "tab-live",
-              })}
-            >
-              {match ? (
-                <>
-                  <Crease state={match.state} />
-                  <Feed match={match} latest={latest} onLoadEarlier={store.loadEarlier} />
-                </>
-              ) : (
-                <Bones />
-              )}
-            </div>
-          )}
-          {(wide || (!onAccount && tab === "scorecard")) && (
-            <div
-              className="panel"
-              {...(!wide && {
-                id: "panel-scorecard",
-                role: "tabpanel",
-                "aria-labelledby": "tab-scorecard",
-              })}
-            >
-              {match ? <Scorecard state={match.state} /> : <Bones />}
+        <div className="content" ref={content}>
+          {wide ? (
+            <>
+              <div>{feed}</div>
+              <aside>{view === "account" ? account : scorecard}</aside>
+            </>
+          ) : view === "account" ? (
+            account
+          ) : (
+            <div id={`panel-${view}`} role="tabpanel" aria-labelledby={`tab-${view}`}>
+              {view === "feed" ? feed : scorecard}
             </div>
           )}
         </div>
       </main>
     </>
-  );
-}
-
-/** Grey shapes where rows will be, so the page does not jump when they arrive. */
-function Bones() {
-  return (
-    <div className="bones" aria-hidden="true">
-      {[1, 2, 3, 4, 5, 6].map((n) => (
-        <span key={n} className="bone" />
-      ))}
-    </div>
   );
 }

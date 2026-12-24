@@ -11,14 +11,18 @@ Mode: Operate. A fan checks the score in a glance, then reads the last few balls
 
 ## Direction contract
 
-THESIS: The score is readable at arm's length in one second, and everything below explains it. A familiar score app, played straight.
+THESIS: Editorial calm for a page left open through a whole match. The score is anchored at the top; everything else is one tap away.
 
-OWN-WORLD: Petrol-blue score field, marigold for the one main action, cool white or deep teal-black ground following the phone's setting. Archivo with tabular numerals. Round ball markers: blue four, violet six, red wicket, plain for the rest. Full-width sections split by rules, not floating cards.
+OWN-WORLD: The owner's Stitch prototype, "Chalk & Cobalt Matchday": chalk surfaces, white outlined cards, hairline borders, no shadows. Electric cobalt for actions and active states, amber for fours and sixes, crimson for wickets, teal for the live badge. Syne for headings, Plus Jakarta Sans for text, JetBrains Mono for every number. Dark values come from the same system and follow the device.
 
-STORY: Who is batting, how many, what is needed. Then who is at the crease, then ball by ball. Logging in is offered, never forced.
+STORY: Who is batting, how many, how fast. This over's balls. Who is at the crease. Then ball by ball. Logging in is offered, never forced.
 
-FIRST VIEWPORT: Slim top bar with wordmark, connection state and Log in. Petrol field with the batting side, the total as the largest thing on the page, overs, run rates and the chase in one sentence, then this over's balls. Section tabs directly below, then the batters and bowler. Scrolling pins a one-line score above the tabs.
+FIRST VIEWPORT: Slim bar with KRIKBUZZ, the two team codes, the live badge and Log in. A scoreboard card: batting side, innings badge, total, overs, run rates, this over's balls, batters and bowler. Tabs below on a phone. From 60rem, the feed takes seven columns and the scorecard five. When the scoreboard scrolls away, the bar shows the score.
 
-FORM: Category standard, chosen by the owner. seed: none (pinned) "Familiar score app: laid out like the cricket apps fans already know, such as Cricbuzz or ESPNcricinfo, but cleaner and with its own colours."
+FORM: Pinned by the owner's prototype and design system file. seed: none (pinned) "i have downloaded the stich export use them and rebuild the frontend and update design.md acc to it"
+
+ADDED TO THE PROTOTYPE, in its own language: the scorecard, log in and sign up, the chase line, the previous result, and the loading, late and error states.
+
+LEFT OUT UNTIL BUILT: the Predict, Chat and Ask tabs, and the AI label on feed cards. The prototype stays the reference for them.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
