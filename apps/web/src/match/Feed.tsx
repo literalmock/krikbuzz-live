@@ -6,7 +6,7 @@ import {
   plural,
   surname,
 } from "@krikbuzz/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { LiveMatch } from "../live/match-store.ts";
 import { BallMarker } from "./BallMarker.tsx";
 import { codeOf, groupByOver } from "./describe.ts";
@@ -81,6 +81,7 @@ export function Feed({
   commentary,
   summary,
   onLoadEarlier,
+  alerts,
 }: {
   match: LiveMatch;
   latest: Ball | null;
@@ -88,6 +89,8 @@ export function Feed({
   commentary: ReadonlyMap<number, string>;
   summary: InningsSummary | null;
   onLoadEarlier: () => Promise<void>;
+  /** The switch for wicket alerts. */
+  alerts: ReactNode;
 }) {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -111,6 +114,7 @@ export function Feed({
           </p>
         )}
       </header>
+      {alerts}
       {summary && (
         <SummaryCard key={`${summary.run}-${summary.innings}`} summary={summary} match={match} />
       )}

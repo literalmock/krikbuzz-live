@@ -10,6 +10,7 @@ import { loadConfig } from "./config.ts";
 import { migrate } from "./db/migrate.ts";
 import { createPool } from "./db/pool.ts";
 import { createSettler } from "./predictions/settler.ts";
+import { alertWicket, createSender } from "./push/wicket-alerts.ts";
 import { Hub } from "./realtime/hub.ts";
 import { createLink } from "./realtime/link.ts";
 import { startSimulator } from "./simulator/runner.ts";
@@ -36,6 +37,11 @@ const aiFrom = (names: string[]) =>
 const moderationAi = aiFrom(config.MODERATION_MODELS);
 const commentaryAi = aiFrom(config.COMMENTARY_MODELS);
 const moderator = createModerator(moderationAi);
+const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = config;
+const sendPush =
+  publicKey && privateKey
+    ? createSender({ subject: config.VAPID_SUBJECT, publicKey, privateKey })
+    : null;
 const app = buildApp({
   db,
   authSecret: config.AUTH_SECRET,
@@ -43,6 +49,7 @@ const app = buildApp({
   link,
   moderator,
   asker: createAsker(db, aiFrom(config.ASK_MODELS)),
+  pushKey: publicKey,
   logLevel: config.LOG_LEVEL,
 });
 db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
@@ -73,12 +80,18 @@ try {
   if (commentaryAi)
     stopCommentary = startCommentary({ db, ask: commentaryAi, publish, log: app.log });
   else app.log.warn("GEMINI_API_KEY is not set, so commentary stays plain");
+  if (!sendPush) app.log.warn("VAPID keys are not set, so wicket alerts are off");
   stopSimulator = startSimulator({
     db,
     log: app.log,
     onBall: (ball) => {
       link.publishBall(ball);
       void settle(ball.matchId);
+      if (sendPush) {
+        alertWicket({ db, send: sendPush, log: app.log }, ball).catch((error) =>
+          app.log.error(error),
+        );
+      }
       if (endsInnings(ball)) {
         announceSummary(db, ball.matchId, publish).catch((error) => app.log.error(error));
       }

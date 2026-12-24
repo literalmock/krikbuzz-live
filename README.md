@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, fan chat with AI moderation, AI commentary for every ball, Ask the match, an AI summary with three highlights when an innings ends, sign up and login, on phones and desktops, in light and dark. Several servers can share the load, linked by Redis. The app can be installed, and shows the last score without a network.
+**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, fan chat with AI moderation, AI commentary for every ball, Ask the match by text or voice, an AI summary with three highlights when an innings ends, sign up and login, on phones and desktops, in light and dark. Several servers can share the load, linked by Redis. The app can be installed, and shows the last score without a network, and can send a notification when a wicket falls.
 
 - [Product requirements](docs/PRD.md): scope, milestones and open questions
 - [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows
@@ -21,6 +21,8 @@ cp .env.example .env
 npm run db:up     # Postgres and Redis in Docker
 npm run dev       # API on :4000, web on http://localhost:5173
 ```
+
+For wicket alerts, also create a key pair with `npx web-push generate-vapid-keys` and put it in `.env`. They only work in the built app.
 
 Migrations run when the server starts. If port 4000 is taken, change `PORT` in `.env`; the web app follows it. Redis is optional: without `REDIS_URL` one server works on its own.
 

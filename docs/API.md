@@ -23,6 +23,9 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 | ✅ | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
 | ✅ | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
 | ✅ | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
+| ✅ | [`GET /api/push/key`](#wicket-alerts) | Public | The key to subscribe with |
+| ✅ | [`POST /api/matches/:id/push`](#wicket-alerts) | Public | Send this device wicket alerts |
+| ✅ | [`DELETE /api/matches/:id/push`](#wicket-alerts) | Public | Stop sending them |
 | ✅ | [`POST /api/matches/:id/simulate`](#simulator-control) | Admin | Control the simulator |
 
 `ready`, `auth/me`, `matches/:id`, `predictions/me` and `GET chat` are additions to the brief that the UI or operations need.
@@ -50,7 +53,7 @@ Every error has the same shape. `code` is for programs and does not change; `mes
 | 422 | Blocked by moderation | ✅ `MESSAGE_BLOCKED` |
 | 429 | Too many requests, with a `Retry-After` header | ✅ `RATE_LIMITED` |
 | 500 | Server fault. Details are logged, never returned | ✅ `INTERNAL` |
-| 503 | Database unreachable | ✅ `DATABASE_UNAVAILABLE` |
+| 503 | Database unreachable, or alerts not set up | ✅ `DATABASE_UNAVAILABLE`, `PUSH_UNAVAILABLE` |
 
 Requests the web framework rejects itself, such as malformed JSON, return 400 with a code starting `FST_`.
 
@@ -271,6 +274,26 @@ A question the match data cannot answer still returns 200, with an answer that s
 ## Commentary
 
 ✅ `GET /api/matches/:id/commentary?since=<seq>` returns `{ "commentary": [{ "seq": 120, "text": "...", "source": "ai" }] }`: the lines for balls after `since`, oldest first, at most the latest 500. Every ball has a line from the moment it is stored. `source` is `template` for a plain description, until the AI has written a better one.
+
+## Wicket alerts
+
+Alerts use the Web Push standard and belong to a device, not to an account.
+
+✅ `GET /api/push/key` returns `{ "publicKey": "..." }`, or `null` if this server does not send alerts.
+
+✅ `POST /api/matches/:id/push` takes the browser's `PushSubscription` as it is, and returns 201 `{ "subscribed": true }`. Sending the same one again changes nothing.
+
+```json
+{ "endpoint": "https://fcm.googleapis.com/fcm/send/...", "keys": { "p256dh": "...", "auth": "..." } }
+```
+
+✅ `DELETE /api/matches/:id/push` with `{ "endpoint": "..." }` returns `{ "subscribed": false }`, also if it was not subscribed.
+
+- `endpoint` must be at the push service of Chrome, Edge, Firefox or Safari. Any other address gets 400.
+- Limit: 60 requests per address in a minute.
+- Errors: 400, 404 (`POST`), 429, 503 `PUSH_UNAVAILABLE` (`POST`).
+
+The push message holds `{ "title": "Wicket! Chennai Comets 24/2", "body": "Aarav Kulmi caught by Devrat Solane. 1.3 overs." }`.
 
 ## Simulator control
 

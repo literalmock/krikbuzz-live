@@ -132,6 +132,12 @@ Saving a prediction and storing a ball both lock the same match row, so one alwa
 
 When an over ends, its predictions are scored after the ball has gone out, and the new leaderboard is sent to every fan. If scoring fails, the next ball triggers it again.
 
+### A wicket alerts phones
+
+After a wicket has been broadcast, the server that bowled it encrypts one short message per subscribed device and hands it to the push service of that browser (Google, Mozilla, Apple or Microsoft), 50 at a time. The service worker shows it. Only the bowling server does this, so linked servers never send twice.
+
+Alerts are a bonus on top of the live feed, so nothing waits for them and nothing is sent again. A device that the push service no longer knows is forgotten.
+
 ### Ask the match
 
 ```mermaid
@@ -145,6 +151,8 @@ flowchart TB
 ```
 
 Code turns the stored match into short true sentences: the score, every player, every wicket, and every over with who faced each ball. The AI gets all of them with the question and the last 5 exchanges, and answers in its own words. Code then checks that every number and player name in the answer is in the facts the AI says it used. This cannot catch every mistake, such as a true fact about the wrong innings, so labelled questions test that.
+
+Asking by voice happens in the browser, which turns speech into text and reads the answer out. The server sees an ordinary question, so the same checks apply.
 
 The first version had the AI only choose from fixed answers, and used keywords to skip it. It answered "who was the batsman in over 1?" with that over's score. Keywords now only help when every AI model is unavailable.
 
@@ -192,6 +200,7 @@ Model names are set by environment variables and are checked against the provide
 | ✅ Redis is down | Fans on every instance still get each ball, up to about a second later on those that did not bowl it. Chat reaches only fans of the same instance until Redis is back, and limits count per instance |
 | ✅ A ball never reaches the hub | The hub sees the gap in `seq` and reads the ball from Postgres |
 | ✅ Chat AI is slow, down or out of quota | The word filter decides within 2.5 s. The AI checks those messages again within about a minute of returning, and bad ones are removed from every page |
+| ✅ A push service is slow or refuses | That alert is dropped and logged. The feed is not affected |
 | ✅ Commentary AI is slow, down or out of quota | The plain line stands, and the AI catches up later. The score is not affected |
 | ✅ Ask AI is slow, down or out of quota | A second provider takes over. After that, common questions still work, and others get an honest "not just now" |
 
@@ -205,6 +214,7 @@ If Postgres is down, play stops until it returns. That is deliberate: the altern
 - ✅ Roles are checked on the server for every request, against the database, so a change applies at once.
 - ✅ The admin account comes from environment variables. Signing up always creates a fan.
 - ✅ Signup, login, predictions, chat and Ask are rate limited. Redis counts across all instances, and holds emails and addresses only as hashes.
+- ✅ Push addresses come from browsers, and the server sends requests to them. Only known push services are accepted, so nobody can point the server at another address.
 - ✅ Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
 
 ## Growing to 100,000 fans
@@ -225,6 +235,7 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 - Web app and API share one address, which avoids cross-origin setup.
 - The server must be told to trust Caddy's forwarded address, or every fan would share one rate limit.
 - A domain name is required, since the offline app, push and voice need HTTPS.
+- Alerts need one VAPID key pair for all instances, kept for good: with a new pair, every fan has to turn alerts on again. `VAPID_SUBJECT` must be a real contact.
 - Images are built in CI. Only ports 22, 80 and 443 are open, logs are size-limited, and the database is backed up daily to another place.
 
 ## Code layout
@@ -238,6 +249,7 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `apps/server/src/chat` | Chat, word filter, AI moderation and the later recheck |
 | `apps/server/src/commentary` | Writing a line for every ball, and checking it |
 | `apps/server/src/ask` | Understanding questions, and answering from the match |
+| `apps/server/src/push` | Subscriptions, and alerts when a wicket falls |
 | `apps/server/src/ai` | Asking AI models, with limits and backups |
 | `apps/server/src/auth` | Accounts, passwords, tokens and role checks |
 | `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |

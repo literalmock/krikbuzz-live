@@ -19,6 +19,7 @@ erDiagram
   users ||--o{ predictions : makes
   users ||--o{ chat_messages : sends
   matches ||--o{ chat_messages : has
+  matches ||--o{ push_subscriptions : "alerts"
 
   matches {
     text id PK
@@ -73,6 +74,13 @@ erDiagram
     bigint seq PK, FK
     text body
     text source
+  }
+  push_subscriptions {
+    bigint id PK
+    text match_id FK
+    text endpoint
+    text p256dh
+    text auth
   }
   innings_summaries {
     bigint run_id PK, FK
@@ -177,6 +185,10 @@ The plain line is stored in the same transaction as its ball. The `template` row
 ### ✅ `innings_summaries`
 
 Primary key `(run_id, innings)`. Holds `summary`, `highlights` (a list of 3, enforced by a check), `source` and `refused`, which work as in `commentary`. The plain version is stored in the same transaction as the last ball of the innings.
+
+### ✅ `push_subscriptions`
+
+Devices that want wicket alerts. `endpoint` is the device's address at its browser's push service, and `p256dh` and `auth` encrypt what is sent there. Unique on `(match_id, endpoint)`. There is no link to `users`, because alerts need no login. A row is deleted when the push service says that the device is gone.
 
 ### ✅ `schema_migrations`
 

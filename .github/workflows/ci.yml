@@ -47,6 +47,9 @@ jobs:
       - run: npm run build
       - name: Contract, load and browser tests
         run: |
+          # A new pair for each run.
+          npx web-push generate-vapid-keys --json > vapid.json
+          export VAPID_PUBLIC_KEY=$(jq -r .publicKey vapid.json) VAPID_PRIVATE_KEY=$(jq -r .privateKey vapid.json)
           npm start > server.log 2>&1 &
           curl -sS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:4000/api/ready
           (npm run test:contract && DURATION=20 npm run test:load && npm run test:e2e) || (tail -50 server.log; exit 1)

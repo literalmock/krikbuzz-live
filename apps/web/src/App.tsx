@@ -6,10 +6,12 @@ import { type Answered, AskPanel } from "./ask/AskPanel.tsx";
 import { ChatPanel } from "./chat/ChatPanel.tsx";
 import type { FeedStatus } from "./live/feed.ts";
 import { MatchStore } from "./live/match-store.ts";
+import { useWicketAlerts } from "./live/wicket-alerts.ts";
 import { announcementFor, chaseOf, codeOf } from "./match/describe.ts";
 import { Feed } from "./match/Feed.tsx";
 import { Scoreboard } from "./match/Scoreboard.tsx";
 import { Scorecard } from "./match/Scorecard.tsx";
+import { WicketAlerts } from "./match/WicketAlerts.tsx";
 import { PredictPanel } from "./predict/PredictPanel.tsx";
 import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { Tabs } from "./ui/Tabs.tsx";
@@ -50,6 +52,7 @@ export function App() {
   const { match, savedAt, status, problem, latest, leaderboard, chat, commentary, summary } =
     useSyncExternalStore(store.subscribe, store.getSnapshot);
   const session = useSession();
+  const alerts = useWicketAlerts(MATCH_ID);
   const hash = useHash();
   const wide = useMediaQuery("(min-width: 60rem)");
   const [board, setBoard] = useState<HTMLElement | null>(null);
@@ -98,6 +101,7 @@ export function App() {
       commentary={commentary}
       summary={summary}
       onLoadEarlier={store.loadEarlier}
+      alerts={savedAt === null && <WicketAlerts {...alerts} />}
     />
   ) : (
     loading

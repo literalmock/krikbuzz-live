@@ -14,6 +14,7 @@ import { commentaryRoutes } from "./commentary/routes.ts";
 import { HttpError } from "./http-error.ts";
 import { matchRoutes } from "./match/routes.ts";
 import { predictionRoutes } from "./predictions/routes.ts";
+import { pushRoutes } from "./push/routes.ts";
 import { inMemory } from "./rate-limit.ts";
 import type { Hub } from "./realtime/hub.ts";
 import type { Link } from "./realtime/link.ts";
@@ -35,6 +36,8 @@ interface AppOptions {
   moderator?: Moderator;
   /** Without one, Ask understands only common questions. */
   asker?: Asker;
+  /** Lets browsers subscribe to wicket alerts. Without it, alerts are off. */
+  pushKey?: string | undefined;
   logLevel?: string;
 }
 
@@ -109,6 +112,7 @@ export function buildApp(options: AppOptions) {
   commentaryRoutes(app, db);
   summaryRoutes(app, db);
   askRoutes(app, guard, options.asker ?? createAsker(db, null), createLimiter);
+  pushRoutes(app, db, options.pushKey ?? null, createLimiter);
   simulatorRoutes(app, db, guard);
   if (hub) attachWebSocket(app, hub);
 

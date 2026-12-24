@@ -13,6 +13,15 @@ const modelList = (names: string) =>
     .transform((list) => list.split(",").map((name) => name.trim()))
     .pipe(z.array(z.string().min(1)).min(1));
 
+/** Keys are base64url text for a fixed number of bytes. */
+const key = (bytes: number) =>
+  z
+    .string()
+    .refine(
+      (text) => /^[\w-]+$/.test(text) && Buffer.from(text, "base64url").length === bytes,
+      `Must be ${bytes} bytes in base64url`,
+    );
+
 const schema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -30,6 +39,14 @@ const schema = z
     ASK_MODELS: modelList(
       "gemini-3.5-flash-lite,openai/gpt-oss-120b,gemini-3.1-flash-lite,openai/gpt-oss-20b",
     ),
+    /** The pair that signs wicket alerts. Without it, alerts are off. */
+    VAPID_PUBLIC_KEY: optional(key(65)),
+    VAPID_PRIVATE_KEY: optional(key(32)),
+    /** Where a push service can reach whoever runs this server. */
+    VAPID_SUBJECT: z
+      .string()
+      .regex(/^(mailto:|https:\/\/)\S+$/)
+      .default("mailto:admin@example.com"),
     HOST: z.string().min(1).default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     LOG_LEVEL: z
@@ -39,6 +56,10 @@ const schema = z
   .refine((env) => !env.ADMIN_EMAIL === !env.ADMIN_PASSWORD, {
     path: ["ADMIN_PASSWORD"],
     message: "Set both ADMIN_EMAIL and ADMIN_PASSWORD, or neither",
+  })
+  .refine((env) => !env.VAPID_PUBLIC_KEY === !env.VAPID_PRIVATE_KEY, {
+    path: ["VAPID_PRIVATE_KEY"],
+    message: "Set both VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY, or neither",
   });
 
 export type Config = z.infer<typeof schema>;
