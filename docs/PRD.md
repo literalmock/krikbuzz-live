@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v1, awaiting review |
+| Status | Draft v2, awaiting review |
 | Last updated | 2026-12-24 |
 | Next step | Agree the open questions (section 13), then scaffold (milestone 1) |
 
@@ -11,6 +11,8 @@
 Krikbuzz Live is a mobile-first match centre that a fan keeps open for a whole match. Every ball reaches every connected fan within one second. A fan who loses network gets each missed ball, in order. Predictions, chat, and AI commentary and Q&A sit around the live score and never slow it down.
 
 A built-in simulator keeps a match with id `demo` live at all times.
+
+**The project brief wins.** If this document and the brief disagree, the brief is right and this document has a bug.
 
 ### Principles
 
@@ -179,8 +181,9 @@ If the AI is unavailable, the local filter decides. The message is queued for a 
 
 - The ball is broadcast first. A background worker then produces the line and sends it as a `commentary` message.
 - The AI receives only that ball's stored fields. Output is rejected if it contains a number or player name that is not in the input.
-- If the AI fails, is rejected or runs out of quota, a template line is used. Every line is stored with its source, `ai` or `template`, and the UI labels AI lines.
-- **Quota:** a ball every 2.5 s is about 34,500 balls a day. The worker therefore groups waiting balls into one request, stops AI calls when nobody is watching, and has a daily cap.
+- Every ball gets an AI line, whether or not anyone is watching.
+- A template line appears only while the AI is failing or its output was rejected. That ball stays queued, and the AI line replaces the template once it succeeds. Each line is stored with its source, `ai` or `template`.
+- **Quota:** a ball every 2.5 s is about 34,500 balls a day. The worker groups waiting balls into one request to save tokens. At an estimated 200 tokens a ball that is about 7 million tokens a day, far above the roughly 200,000 a day reported for Groq's free plan. See open question 2.
 
 ### M6b: Ask the match
 
@@ -209,7 +212,7 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
 - After a restart, the simulator resumes from the stored state.
 - With several instances, a database lock ensures only one simulator runs.
 
-**History limit:** `since=0` would eventually return hundreds of thousands of balls. The proposal is to keep the current run and the previous one replayable, and to archive older demo runs. See open question 3.
+**History:** every ball is kept and stays replayable, so `since=0` returns every ball since launch, as the brief requires. Storage is an estimated 1 GB a month. Long replays are read and sent in pages so they do not fill memory or delay live balls for others. The UI never needs a long replay: it loads the snapshot and connects from its `seq`.
 
 ## 7. Architecture
 
@@ -223,8 +226,8 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
    |  AI worker (background)     |
    +---+-----------+----------+--+
        |           |          |
-   Postgres      Redis     LLM provider
-   (truth)    (pub/sub,    (primary and
+   Postgres      Redis     Groq
+   (truth)    (pub/sub,    (LLM)
               limits)       fallback)
 ```
 
@@ -236,10 +239,21 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
 | Realtime | `ws` | The contract is plain WebSocket. Socket.IO uses its own protocol |
 | Database | Postgres | Transactions and unique constraints enforce seq, locking and no duplicates |
 | Pub/sub | Redis, behind an interface | In-memory for local development, Redis for 2 instances |
-| AI | Provider behind an interface | Swap or fall back without touching features |
+| AI | Groq, behind an interface | Fast responses. The provider can change without touching features |
+| Hosting | One VPS (4 GB RAM, 32 GB disk) with Docker Compose | Always on, and enough for two app instances, Postgres, Redis and Caddy |
 | Tests | Vitest, Playwright | Unit, contract and browser tests |
 
 The server must run as an **always-on process**: the simulator never stops and sockets stay open. A host that sleeps when idle will not work. Serving the web app and API from one origin avoids CORS and gives the evaluator a single link.
+
+**AI models** (set by environment variables, checked against Groq's current list when the AI work starts):
+
+| Job | Model |
+|---|---|
+| Commentary | `openai/gpt-oss-20b` |
+| Ask the match, innings summary | `openai/gpt-oss-120b` |
+| Chat moderation | `openai/gpt-oss-safeguard-20b`, or `openai/gpt-oss-20b` if unavailable |
+
+**VPS setup:** Caddy provides HTTPS and passes WebSockets through. HTTPS on a domain name is needed for the PWA, push and voice. Images are built in CI, not on the server. Only ports 22, 80 and 443 are open, log size is capped, and Postgres is backed up daily to somewhere off the server.
 
 ### Repository layout (created in milestone 1)
 
@@ -337,10 +351,10 @@ Deployment comes first because realtime behaviour depends on the host, and 20 po
 | Risk | Mitigation |
 |---|---|
 | Host sleeps, or drops idle sockets | Always-on host, heartbeats, checked in milestone 1 |
-| AI quota runs out during evaluation | Batching, viewer check, daily cap, second provider, templates |
+| AI quota runs out during evaluation | Paid Groq plan with a spend limit, batching, queued retries, templates as a stopgap |
 | Slow AI delays chat | Short timeout, local filter first |
 | Over-strict moderation blocks cricket slang | Labelled test set with cricket phrases |
-| Hidden tests read the brief differently | Open questions below, tolerant inputs, extra fields only |
+| Evaluators' tests read the brief differently | Open questions below, tolerant inputs, extra fields only |
 
 **How does a reconnecting fan get missed balls?** The client sends its last `seq`. The server buffers live balls for that socket, sends the stored balls after `seq`, then sends the buffer without duplicates.
 
@@ -350,13 +364,13 @@ Deployment comes first because realtime behaviour depends on the host, and 20 po
 
 ## 13. Open questions
 
-Work can start on the proposed defaults. Questions 1 and 2 need an answer before the first deployment and the AI work.
+Work can start on the proposed defaults. Question 1 needs an answer before the first deployment, and question 2 before the AI work.
 
 | # | Question | Proposed default |
 |---|---|---|
-| 1 | Where will it be hosted? | One always-on container with managed Postgres and Redis |
-| 2 | Which AI provider and key? | Not chosen. The app runs on templates and local filters until a key is added |
-| 3 | Must `since=0` return every ball since launch? | No: the current and previous runs only. This departs from the literal wording ("every ball after seq"), so check with the evaluators if possible |
+| 1 | VPS details: provider, region, CPU count, operating system, domain name? | Region in or near India, Ubuntu LTS, at least 2 CPUs |
+| 2 | Will Groq be on the paid plan? | Yes, with a spend limit. On the free plan, only a small share of balls could have their own AI line |
+| 3 | Should "Ask the match" need a login? The brief does not say | Yes, to protect the AI quota |
 | 4 | Does "3 for the next one" mean either neighbour, or only the next bucket up? | Either neighbour |
 | 5 | Are over numbers 0-based or 1-based in the tests? | 1-based, and the same in ball messages and predictions |
 | 6 | What should `/simulate` do on `demo`, which is always live? | Make sure it is running and return its status. It never stops the demo |
