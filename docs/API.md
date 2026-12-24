@@ -1,0 +1,238 @@
+# API design
+
+The reference for the HTTP and WebSocket API. Paths and required fields come from the project brief and must not change. Extra response fields are allowed.
+
+**Status:** ✅ built and tested. 📝 designed, not built yet, so details may still change.
+
+## Overview
+
+| Status | Method and path | Access | Purpose |
+|---|---|---|---|
+| ✅ | [`GET /api/health`](#health) | Public | Is the server running? |
+| ✅ | [`GET /api/ready`](#health) | Public | Can it reach the database? |
+| 📝 | [`POST /api/auth/signup`](#auth) | Public | Create a fan account |
+| 📝 | [`POST /api/auth/login`](#auth) | Public | Get a token |
+| ✅ | [`GET /api/matches`](#matches) | Public | List matches with scores |
+| ✅ | [`GET /api/matches/:id`](#matches) | Public | One match with its full scorecard |
+| ✅ | [`GET /api/matches/:id/balls?since=<seq>`](#balls) | Public | Every ball after `seq` |
+| 📝 | [`WS /ws?matchId=<id>&since=<seq>`](#websocket) | Public | Missed balls, then live ones |
+| 📝 | [`POST /api/matches/:id/predictions`](#predictions) | Logged in | Predict an over |
+| 📝 | [`GET /api/matches/:id/predictions/me`](#predictions) | Logged in | My predictions |
+| 📝 | [`GET /api/matches/:id/leaderboard`](#leaderboard) | Public | Top predictors |
+| 📝 | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
+| 📝 | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
+| 📝 | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
+| 📝 | [`POST /api/matches/:id/simulate`](#simulator-control) | Admin | Control the simulator |
+
+`ready`, `matches/:id`, `predictions/me` and `GET chat` are additions to the brief that the UI or operations need.
+
+## Conventions
+
+- Requests and responses are JSON. Times are ISO 8601 in UTC.
+- Logged-in requests send `Authorization: Bearer <token>`.
+- The demo match has the id `demo`.
+- Overs and innings are numbered from 1 everywhere.
+
+Every error has the same shape. `code` is for programs and does not change; `message` is for people.
+
+```json
+{ "error": { "code": "MATCH_NOT_FOUND", "message": "Match not found" } }
+```
+
+| HTTP | Meaning | Codes |
+|---|---|---|
+| 400 | Invalid input | ✅ `INVALID_SINCE`, 📝 `INVALID_INPUT` |
+| 401 | Missing or invalid login | 📝 `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
+| 403 | Not allowed for this role | 📝 `FORBIDDEN` |
+| 404 | Does not exist | ✅ `NOT_FOUND`, `MATCH_NOT_FOUND` |
+| 409 | Conflicts with current state | 📝 `EMAIL_TAKEN`, `PREDICTION_LOCKED`, `ALREADY_PREDICTED` |
+| 422 | Blocked by moderation | 📝 `MESSAGE_BLOCKED` |
+| 429 | Too many requests, with a `Retry-After` header | 📝 `RATE_LIMITED` |
+| 500 | Server fault. Details are logged, never returned | ✅ `INTERNAL` |
+| 503 | Database unreachable | ✅ `DATABASE_UNAVAILABLE` |
+
+Requests the web framework rejects itself, such as malformed JSON, return 400 with a code starting `FST_`.
+
+## Health
+
+✅ `GET /api/health` always returns exactly `{ "status": "ok" }` while the process runs.
+
+✅ `GET /api/ready` returns the same, or 503 if the database cannot be reached.
+
+## Auth
+
+📝 `POST /api/auth/signup`
+
+```json
+{ "email": "fan@example.com", "password": "at least 8 characters", "name": "Asha" }
+```
+
+📝 `POST /api/auth/login` takes `email` and `password`. Both return:
+
+```json
+{ "token": "...", "user": { "id": "...", "email": "fan@example.com", "name": "Asha", "role": "fan" } }
+```
+
+- Signup always creates a `fan`. A `role` in the request is ignored.
+- A failed login gives the same 401 whether or not the email exists.
+- Errors: 400, 401 (login), 409 `EMAIL_TAKEN` (signup), 429.
+
+## Matches
+
+✅ `GET /api/matches`
+
+```json
+{
+  "matches": [
+    {
+      "id": "demo",
+      "homeTeam": "Mumbai Monsoons",
+      "awayTeam": "Chennai Comets",
+      "status": "live",
+      "seq": 7,
+      "run": 1,
+      "innings": 1,
+      "battingTeam": "Mumbai Monsoons",
+      "score": { "runs": 11, "wickets": 1, "overs": "1.1", "runRate": 9.43, "target": null },
+      "result": null
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `seq` | The latest ball included in this response |
+| `run` | Which playing of the match this is. The demo starts a new run when a match ends |
+| `score.overs` | Cricket notation: `"6.3"` is 6 completed overs and 3 legal balls |
+| `score.target` | Runs needed to win in the second innings, otherwise `null` |
+| `result` | `{ "winner": "...", "text": "... won by 5 runs" }` when finished. `winner` is `null` for a tie |
+
+`run`, `innings`, `battingTeam` and `score` are `null` until the first ball.
+
+✅ `GET /api/matches/:id` returns `{ "match": {...} }` with the same fields plus `state`, the full scorecard: teams, and for each innings the batters, bowlers, extras, over totals and who is at the crease. The type is `MatchState` in [`packages/shared/src/match.ts`](../packages/shared/src/match.ts).
+
+`state` and `seq` always belong together. A client can load this once, then connect with that `seq` and apply each new ball using the shared `applyBall` function. When a ball arrives with a different `run`, a new match has begun and the client loads the match again.
+
+## Balls
+
+✅ `GET /api/matches/:id/balls?since=<seq>` returns `{ "balls": [...] }`: every stored ball with a higher `seq`, oldest first.
+
+- `since` defaults to 0, which returns every ball since launch. The response is streamed, so its size does not affect server memory.
+- A `since` at or beyond the latest ball returns an empty list.
+- Errors: 400 `INVALID_SINCE`, 404 `MATCH_NOT_FOUND`.
+
+### Ball
+
+The same object is stored, returned here and sent over the WebSocket.
+
+```json
+{
+  "type": "ball",
+  "seq": 7,
+  "matchId": "demo",
+  "run": 1,
+  "innings": 1,
+  "over": 2,
+  "ballInOver": 1,
+  "legal": true,
+  "battingTeam": "Mumbai Monsoons",
+  "striker": "Devrat Solane",
+  "nonStriker": "Ishan Varekar",
+  "bowler": "Dinesh Oviyan",
+  "runs": { "batter": 1, "extras": 0, "total": 1 },
+  "extraType": null,
+  "wicket": null,
+  "score": { "runs": 11, "wickets": 1, "overs": "1.1", "runRate": 9.43, "target": null },
+  "ts": "2026-12-24T03:10:01.847Z"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `seq` | Rises by exactly 1 per ball and never resets, even when a new match starts |
+| `over` | From 1. The same number the predictions API uses |
+| `ballInOver` | From 1. A ball bowled again after a wide or no-ball keeps its number |
+| `legal` | `false` for wides and no-balls, which do not count towards the over |
+| `extraType` | `wide`, `noball`, `bye`, `legbye` or `null` |
+| `wicket` | `null`, or `{ kind, playerOut, fielder }`. `kind` is `bowled`, `caught`, `lbw`, `stumped` or `runout` |
+| `score` | The score after this ball |
+
+## WebSocket
+
+📝 `/ws?matchId=<id>&since=<seq>`
+
+1. The server sends every stored ball after `since`, in order.
+2. It then sends live balls as they happen, with no gap or repeat between the two.
+
+To reconnect, use the `seq` of the last ball received. Without `since`, only live balls are sent.
+
+Each message is one JSON object with a `type`. Clients must ignore types they do not know.
+
+| `type` | Content |
+|---|---|
+| `ball` | A [ball](#ball) |
+| `commentary` | `{ seq, text, source }`. `source` is `ai` or `template`. A later message for the same `seq` replaces the earlier line |
+| `chat` | `{ id, user: { name }, text, ts }` |
+| `chat_removed` | `{ id }`: hide this message |
+| `leaderboard` | `{ run, leaderboard: [...] }`, after an over is scored |
+| `innings_summary` | `{ run, innings, summary, highlights }`, with 3 highlights |
+
+Only balls have a match `seq` that is replayed. After reconnecting, a client reloads chat and the leaderboard over HTTP.
+
+The server pings idle connections. A connection is closed with 4400 for bad parameters, 4404 for an unknown match, or 1013 when the client is too slow and should reconnect. Fans send chat over HTTP; anything sent on the socket is ignored.
+
+## Predictions
+
+📝 `POST /api/matches/:id/predictions`
+
+```json
+{ "innings": 1, "over": 8, "bucket": "6-10" }
+```
+
+`bucket` is `0-5`, `6-10` or `11+`: all runs in the over, extras included. Returns 201:
+
+```json
+{ "prediction": { "run": 1, "innings": 1, "over": 8, "bucket": "6-10", "status": "pending", "points": null } }
+```
+
+- An over locks when its first delivery is stored, even if that is a wide: 409 `PREDICTION_LOCKED`.
+- One prediction per fan per over, which cannot be changed: 409 `ALREADY_PREDICTED`.
+- 10 points for the right bucket, 3 for a neighbouring one, otherwise 0. An over never bowled becomes `void`.
+- Other errors: 400, 401, 404.
+
+📝 `GET /api/matches/:id/predictions/me` returns `{ "predictions": [...] }` for the current run.
+
+**To settle when this is built:** a new match is created together with its first ball, so its opening over currently has no time in which to be predicted.
+
+## Leaderboard
+
+📝 `GET /api/matches/:id/leaderboard` covers the current run. Ties are broken by exact hits.
+
+```json
+{ "leaderboard": [{ "rank": 1, "name": "Asha", "points": 43, "exact": 4, "predictions": 6 }] }
+```
+
+## Chat
+
+📝 `POST /api/matches/:id/chat` with `{ "text": "What a catch!" }`, 1 to 300 characters. Returns 201 `{ "message": { "id": "...", "user": { "name": "Asha" }, "text": "...", "ts": "..." } }` and sends it to everyone watching.
+
+- More than 5 messages in 10 seconds: 429. Blocked messages count too.
+- Abuse: 422 `MESSAGE_BLOCKED`.
+- Other errors: 400, 401, 404.
+
+📝 `GET /api/matches/:id/chat` returns `{ "messages": [...] }`: the latest 50, oldest first.
+
+## Ask the match
+
+📝 `POST /api/matches/:id/ask` with `{ "question": "Who is the top scorer?" }`, 1 to 300 characters:
+
+```json
+{ "answer": "Aarav Kulmi is the top scorer with 10 runs from 4 balls." }
+```
+
+A question the match data cannot answer still returns 200, with an answer that says so. Errors: 400, 401, 404, 429.
+
+## Simulator control
+
+📝 `POST /api/matches/:id/simulate`, admin only. For `demo` it makes sure the simulator is running and returns `{ "matchId": "demo", "status": "running" }`. It never stops the demo. Errors: 401 without a token, 403 for fans, 404.

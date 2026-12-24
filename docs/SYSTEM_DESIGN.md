@@ -1,0 +1,197 @@
+# System design
+
+How Krikbuzz Live is put together and why. See also the [API design](API.md), [database design](DATABASE.md) and [requirements](PRD.md).
+
+**Status:** ✅ built. 📝 designed, not built yet.
+
+## What shapes the design
+
+- Every ball reaches every fan within 1 second.
+- A fan who reconnects gets every missed ball, in order.
+- The demo match never stops, with a ball at least every 3 seconds.
+- AI adds to the match but never delays it or invents a number.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  web["Web app<br/>React"]
+  caddy["Caddy 📝<br/>HTTPS"]
+
+  subgraph server["Node server, 1 or more instances"]
+    api["HTTP API ✅"]
+    hub["WebSocket hub 📝"]
+    sim["Ball simulator ✅<br/>one active at a time"]
+    ai["AI worker 📝"]
+  end
+
+  pg[("Postgres ✅<br/>source of truth")]
+  redis[("Redis 📝<br/>pub/sub, rate limits")]
+  llm["Gemini and Groq 📝"]
+
+  web -->|HTTPS and WebSocket| caddy
+  caddy --> api
+  caddy --> hub
+  api --> pg
+  hub -->|replay| pg
+  sim -->|1. store ball| pg
+  sim -->|2. publish ball| redis
+  redis -->|3. every instance| hub
+  api -->|chat| redis
+  ai --> pg
+  ai --> llm
+  api -->|ask, moderation| llm
+```
+
+It is one application, not a set of services. The parts are separate modules in one process, which keeps deployment simple while allowing more instances to be added.
+
+| Part | Job |
+|---|---|
+| ✅ Scoring engine | One pure function that applies cricket's rules to a ball. Used by server and client |
+| ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
+| ✅ HTTP API | Matches and balls now. Login, predictions, chat and Ask to come |
+| 📝 WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
+| 📝 AI worker | Writes commentary and summaries in the background |
+| 📝 Web app | Placeholder page today |
+
+## Tech stack
+
+| Area | Choice | Why |
+|---|---|---|
+| ✅ Language | TypeScript on Node 26 | Server and client share the scoring engine and types. Node runs it without a build step |
+| ✅ Web | React, Vite | One live screen, so server rendering would add little |
+| ✅ API | Fastify, Zod | Fast, easy to test, validated input |
+| ✅ Database | PostgreSQL 18, plain SQL with `pg` | Transactions and constraints guarantee ball order and stop double predictions |
+| 📝 Realtime | `ws` | The brief needs plain WebSocket. Socket.IO uses its own protocol |
+| 📝 Pub/sub | Redis, behind an interface | Links hubs on several instances. One instance can work in memory |
+| 📝 AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
+| 📝 Login | argon2id, signed tokens | Standard password hashing. Any instance can check a token |
+| ✅ Tests | Vitest | 📝 Playwright joins with the real UI |
+| ✅ Tooling | npm workspaces, Biome, GitHub Actions, Docker Compose | |
+| 📝 Hosting | One VPS (4 GB RAM, 32 GB disk), Docker Compose, Caddy | Always on, with room for two instances |
+
+## Key flows
+
+### A ball reaches the fans
+
+```mermaid
+sequenceDiagram
+  participant S as Simulator
+  participant P as Postgres
+  participant H as Hub
+  participant F as Fans
+  participant A as AI worker
+  S->>P: Store ball and scorecard (one transaction)
+  P-->>S: Committed
+  S->>H: Publish ball
+  H->>F: Ball
+  S-->>A: Queue ball
+  A->>A: Write line, check its numbers and names
+  A-->>H: Commentary for that seq
+  H-->>F: Commentary, seconds later
+```
+
+A ball is stored before it is sent, so nobody can see a ball that a reconnecting fan could not get. Commentary is a separate message, so a slow AI cannot hold up the score.
+
+### A fan reconnects 📝
+
+```mermaid
+sequenceDiagram
+  participant F as Fan
+  participant H as Hub
+  participant P as Postgres
+  F->>H: Connect with since=120
+  H->>H: Start holding live balls for this fan
+  H->>P: Balls after 120
+  P-->>H: 121 to 125
+  H->>F: 121 to 125
+  H->>F: Held balls, skipping any already sent
+  Note over H,F: Now live
+```
+
+The hub starts holding live balls **before** it reads the database. In the other order, a ball stored between the two steps would be lost. Because `seq` rises by exactly 1, the hub and the client can both detect a gap.
+
+### A prediction meets the start of an over 📝
+
+Saving a prediction and storing a ball both lock the same match row, so one always finishes before the other starts. Either the prediction is saved before the over begins, or it is refused as locked.
+
+### Ask the match 📝
+
+```mermaid
+flowchart LR
+  q[Question] --> m["AI picks one of a<br/>fixed set of queries"]
+  m -->|supported| c["Code runs it<br/>on stored balls"]
+  m -->|unsupported| r["Clear refusal"]
+  c --> w["AI phrases<br/>the result"]
+  w --> v{"Every number and<br/>name in the result?"}
+  v -->|yes| a[Answer]
+  v -->|no| t["Template answer"]
+```
+
+The AI never writes SQL and never supplies a number.
+
+## AI models 📝
+
+Model names are set by environment variables and will be checked against the providers' current lists before this is built.
+
+| Job | First choice | Backup |
+|---|---|---|
+| Commentary | Gemma 4 (Gemini API) | Template, then retry |
+| Ask the match, innings summary | Gemini Flash-Lite | Groq `openai/gpt-oss-20b` |
+| Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Gemma 4, then the local filter |
+
+- Commentary is requested for about 4 balls at a time to stay within free limits, so a line arrives roughly 10 to 15 s after its ball.
+- OpenRouter's free models are an optional last backup. They allow 50 requests a day, or 1,000 after buying 10 credits, which is too few for commentary.
+- Google may use free-tier content to improve its products. Only match data, question text and chat text are sent, never a fan's name, email or ID.
+
+## When things fail
+
+| Failure | What happens |
+|---|---|
+| ✅ Server restarts | Play resumes from the stored scorecard, with no gap in `seq` |
+| ✅ The server running the simulator dies | Another instance takes over, checking every 0.5 s |
+| ✅ Database connection drops | The simulator retries. A half-finished ball is rolled back |
+| 📝 Fan loses network | The client reconnects with its last `seq`, after a short random delay |
+| 📝 One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
+| 📝 Redis misses a message | The hub sees the gap in `seq` and reads the ball from Postgres |
+| 📝 AI is slow, down or out of quota | Templates and local filters take over. The score is not affected |
+
+If Postgres is down, play stops until it returns. That is deliberate: the alternative is sending balls that cannot be replayed.
+
+## Security
+
+- ✅ SQL is always parameterised. Server errors are logged, and clients see only a general message.
+- ✅ Secrets live in environment variables. `.env` is never committed.
+- 📝 Roles are checked on the server for every admin request, against the database.
+- 📝 Login, chat and Ask are rate limited.
+- 📝 Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
+
+## Growing to 100,000 fans
+
+These are estimates, not measurements.
+
+1. **Chat breaks first.** Each message goes to every fan, so 100 messages a second would mean 10 million sends a second. It would need smaller rooms, batching or sampling.
+2. **Sending balls** is next. One ball is about 0.5 KB, so about 50 MB per ball across all fans. More hub instances share this, linked by Redis.
+3. **Mass reconnects** come third. After a network blip, everyone asks Postgres for replay at once. Random reconnect delays and an in-memory buffer of recent balls would absorb most of it.
+
+The simulator and scoring do not change with audience size: it is still one ball every 2.5 s.
+
+## Deployment 📝
+
+On hold until the owner asks for it. The plan is one VPS running Docker Compose: Caddy, two app instances, Postgres and Redis.
+
+- The server must always be on, because the simulator never stops. A host that sleeps when idle will not work.
+- Web app and API share one address, which avoids cross-origin setup.
+- A domain name is required, since the offline app, push and voice need HTTPS.
+- Images are built in CI. Only ports 22, 80 and 443 are open, logs are size-limited, and the database is backed up daily to another place.
+
+## Code layout
+
+| Path | Contents |
+|---|---|
+| `packages/shared` | Scoring engine, match types, prediction buckets |
+| `apps/server/src/match` | Storing balls, match queries and routes |
+| `apps/server/src/simulator` | Teams, ball generation, the loop that keeps the demo live |
+| `apps/server/src/db` | Connection and migrations |
+| `apps/web` | React client |
+| `tests/contract` | Tests that run against any server address |

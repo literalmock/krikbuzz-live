@@ -63,49 +63,9 @@ Paths and required fields come from the project brief and must not change. Extra
 | `POST /api/matches/:id/chat` `{text}` | Fan | The message | 400, 401, 422 blocked, 429 |
 | `POST /api/matches/:id/ask` `{question}` | Fan | `{ "answer": "..." }` | 400, 401, 429 |
 | `POST /api/matches/:id/simulate` | Admin | Simulator status | 401, 403 for fans, 404 |
-| `WS /ws?matchId=<id>&since=<seq>` | Public | Message stream (below) | Closed with a reason if invalid |
+| `WS /ws?matchId=<id>&since=<seq>` | Public | Message stream | Closed with a reason if invalid |
 
-Additional endpoints the UI needs:
-
-- `GET /api/matches/:id`: scoreboard and scorecard snapshot, including the latest `seq`
-- `GET /api/matches/:id/chat`: recent messages
-- `GET /api/matches/:id/predictions/me`: my picks and results
-
-Errors share one shape: `{ "error": { "code": "PREDICTION_LOCKED", "message": "..." } }`.
-
-### WebSocket messages
-
-| `type` | Content |
-|---|---|
-| `ball` | One delivery with its `seq`, plus the score after it |
-| `commentary` | Commentary line for an earlier ball, matched by `seq` |
-| `chat` | New message, or removal of one |
-| `leaderboard` | Updated top entries after an over is scored |
-| `innings_summary` | G2 output |
-
-Only `ball` messages use the match `seq`. It rises by exactly 1 each time, so a client can detect a gap.
-
-```json
-{
-  "type": "ball",
-  "seq": 4182,
-  "matchId": "demo",
-  "run": 12,
-  "innings": 1,
-  "over": 7,
-  "ballInOver": 3,
-  "legal": true,
-  "battingTeam": "...",
-  "striker": "...", "nonStriker": "...", "bowler": "...",
-  "runs": { "batter": 4, "extras": 0, "total": 4 },
-  "extraType": null,
-  "wicket": null,
-  "score": { "runs": 58, "wickets": 2, "overs": "6.3", "runRate": 8.92, "target": null },
-  "ts": "2026-12-24T07:36:00.000Z"
-}
-```
-
-`over` starts at 1 and means the same thing here and in the predictions API. `score.overs` uses normal cricket notation (completed overs, then legal balls).
+Full requests, responses, errors and WebSocket messages are in the [API design](API.md).
 
 ## 5. Functional requirements
 
@@ -218,74 +178,13 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
 
 ## 7. Architecture
 
-```
-          Browser (React PWA)
-           |  HTTPS     |  WebSocket
-   +-------v------------v--------+
-   |  Node server (1..n)         |
-   |  API | WS hub | web assets  |
-   |  Simulator (one leader)     |
-   |  AI worker (background)     |
-   +---+-----------+----------+--+
-       |           |          |
-   Postgres      Redis     Gemini, Groq
-   (truth)    (pub/sub,    (LLM)
-              limits)
-```
+One TypeScript application (React, Fastify, `ws`) with Postgres as the source of truth, Redis to link instances, and free AI tiers for commentary, answers and moderation. It must run on an always-on host.
 
-| Area | Choice | Reason |
-|---|---|---|
-| Language | TypeScript throughout | One scoring function and one set of types for server and client |
-| Web | React and Vite | The app is one live screen, so server rendering adds little |
-| API | Fastify | Schema validation built in, easy to test |
-| Realtime | `ws` | The contract is plain WebSocket. Socket.IO uses its own protocol |
-| Database | Postgres | Transactions and unique constraints enforce seq, locking and no duplicates |
-| Pub/sub | Redis, behind an interface | In-memory for local development, Redis for 2 instances |
-| AI | Free tiers of Gemini API and Groq, behind an interface | No cost, separate quotas, and each can cover for the other |
-| Hosting | One VPS (4 GB RAM, 32 GB disk) with Docker Compose | Always on, and enough for two app instances, Postgres, Redis and Caddy |
-| Tests | Vitest, Playwright | Unit, contract and browser tests |
-
-The server must run as an **always-on process**: the simulator never stops and sockets stay open. A host that sleeps when idle will not work. Serving the web app and API from one origin avoids CORS and gives the evaluator a single link.
-
-**AI models** (set by environment variables, checked against Groq's current list when the AI work starts):
-
-| Job | First choice | Backup |
-|---|---|---|
-| Commentary | Gemma 4 (Gemini API) | Template, then retry |
-| Ask the match, innings summary | Gemini Flash-Lite | Groq `openai/gpt-oss-20b` |
-| Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Gemma 4, then the local filter |
-
-OpenRouter's free models are an optional last backup. They allow 50 requests a day, or 1,000 after buying 10 credits, which is too few for commentary.
-
-Google may use free-tier content to improve its products, so only match data, question text and chat text are sent, never a fan's name, email or ID.
-
-**VPS setup:** Caddy provides HTTPS and passes WebSockets through. HTTPS on a domain name is needed for the PWA, push and voice. Images are built in CI, not on the server. Only ports 22, 80 and 443 are open, log size is capped, and Postgres is backed up daily to somewhere off the server.
-
-### Repository layout (created in milestone 1)
-
-```
-apps/server       API, hub, simulator, AI worker
-apps/web          React client
-packages/shared   scoring function, message types, schemas
-tests/contract    black-box tests that run against any URL
-tests/load        50-client latency and replay test
-docs/             PRD, architecture notes, walkthrough
-```
+Architecture, tech stack, AI models, failure handling and deployment are in the [system design](SYSTEM_DESIGN.md).
 
 ## 8. Data model
 
-| Table | Key fields | Constraints |
-|---|---|---|
-| `users` | email, password_hash, name, role | unique email (case-insensitive) |
-| `matches` | id, teams, status, current_run_id, last_seq | locked for each ball |
-| `match_runs` | match_id, run_no, state (full scorecard) | unique (match, run_no) |
-| `balls` | match_id, seq, run_id, innings, over, data (the full ball message) | primary key (match_id, seq) |
-| `commentary` | match_id, seq, text, source | primary key (match_id, seq) |
-| `predictions` | user_id, run_id, innings, over, bucket, points | unique (user_id, run_id, innings, over) |
-| `chat_messages` | match_id, user_id, text, status | index (match_id, id) |
-| `innings_summaries` | run_id, innings, summary, highlights | unique (run_id, innings) |
-
-`run_id` separates loops of the demo. Without it, a fan who predicted over 5 once could never predict over 5 again.
+Tables, constraints and locking are in the [database design](DATABASE.md).
 
 ## 9. Non-functional requirements
 

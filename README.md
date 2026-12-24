@@ -4,7 +4,10 @@ A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predi
 
 **Status:** the `demo` match plays non-stop. Every ball is scored, stored and replayable over REST. Realtime delivery comes next, and the web app is still a placeholder.
 
-- [Product requirements (PRD)](docs/PRD.md): scope, API contract, architecture, data model, milestones and open questions
+- [Product requirements](docs/PRD.md): scope, milestones and open questions
+- [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows
+- [API design](docs/API.md): HTTP endpoints and WebSocket messages
+- [Database design](docs/DATABASE.md): tables, constraints and locking
 
 ## Run it locally
 
