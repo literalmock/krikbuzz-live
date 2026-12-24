@@ -123,7 +123,7 @@ Saving a prediction and storing a ball both lock the same match row, so one alwa
 ### Ask the match 📝
 
 ```mermaid
-flowchart LR
+flowchart TB
   q["&nbsp;&nbsp;&nbsp;Question&nbsp;&nbsp;&nbsp;"] --> m["&nbsp;&nbsp;&nbsp;AI picks a query&nbsp;&nbsp;&nbsp;"]
   m -->|supported| c["&nbsp;&nbsp;&nbsp;Code runs it&nbsp;&nbsp;&nbsp;"]
   m -->|unsupported| r["&nbsp;&nbsp;&nbsp;Clear refusal&nbsp;&nbsp;&nbsp;"]
