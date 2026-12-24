@@ -16,6 +16,8 @@ interface FeedOptions {
 
 const BASE_DELAY_MS = 500;
 const MAX_DELAY_MS = 10_000;
+/** A live match bowls every 3 s at most, so this much silence means the connection is dead. */
+const SILENCE_MS = 10_000;
 
 /** A random wait that grows with each failure, so fans do not all return at the same moment. */
 export function reconnectDelay(failures: number, random: () => number = Math.random): number {
@@ -30,48 +32,64 @@ export function followMatch(options: FeedOptions): () => void {
   const { url, matchId, onBall, onStatus, random } = options;
   let last = options.since;
   let failures = 0;
-  let stopped = false;
   let socket: WebSocket | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let silence: ReturnType<typeof setTimeout> | undefined;
+
+  /** Lets go of the socket at once. On a dead network its own close event can take minutes. */
+  function discard() {
+    clearTimeout(silence);
+    if (!socket) return;
+    socket.onopen = socket.onmessage = socket.onclose = null;
+    socket.close();
+    socket = undefined;
+  }
+
+  function reconnect() {
+    discard();
+    onStatus?.("reconnecting");
+    clearTimeout(retry);
+    retry = setTimeout(connect, reconnectDelay(failures++, random));
+  }
+
+  function expectBall() {
+    clearTimeout(silence);
+    silence = setTimeout(reconnect, SILENCE_MS);
+  }
 
   function connect() {
-    timer = undefined;
-    const current = new WebSocket(`${url}?${new URLSearchParams({ matchId, since: `${last}` })}`);
-    socket = current;
-    current.onopen = () => onStatus?.("live");
-    current.onmessage = ({ data }) => {
-      if (stopped || current !== socket) return;
+    clearTimeout(retry);
+    retry = undefined;
+    socket = new WebSocket(`${url}?${new URLSearchParams({ matchId, since: `${last}` })}`);
+    expectBall();
+    socket.onopen = () => onStatus?.("live");
+    socket.onclose = reconnect;
+    socket.onmessage = ({ data }) => {
       const message = JSON.parse(data) as Ball | { type: "other" };
       if (message.type !== "ball" || message.seq <= last) return;
       if (message.seq !== last + 1) {
-        current.close(); // Something is missing, so ask again from the last good ball.
+        reconnect(); // Something is missing, so ask again from the last good ball.
         return;
       }
       failures = 0; // Only a ball proves the connection works.
       last = message.seq;
+      expectBall();
       onBall(message);
-    };
-    current.onclose = () => {
-      if (stopped || current !== socket) return;
-      onStatus?.("reconnecting");
-      timer = setTimeout(connect, reconnectDelay(failures++, random));
     };
   }
 
   // Try at once when the network returns, instead of waiting out the delay.
   const onOnline = () => {
-    if (timer === undefined) return;
-    clearTimeout(timer);
-    connect();
+    if (retry !== undefined) connect();
   };
   globalThis.addEventListener?.("online", onOnline);
   onStatus?.("connecting");
   connect();
 
   return () => {
-    stopped = true;
-    clearTimeout(timer);
+    clearTimeout(retry);
+    retry = undefined;
+    discard();
     globalThis.removeEventListener?.("online", onOnline);
-    socket?.close();
   };
 }

@@ -61,6 +61,7 @@ test("balls are stored in sequence and replay to the stored scoreboard, across r
     expect(replayed).toEqual(state);
   }
   expect(await snapshot()).toMatchObject({ seq: bowled.length, score: bowled.at(-1)?.score });
+  expect((await snapshot()).previousResult).toEqual(rows[4]?.state.result);
 }, 30_000);
 
 test("a failed ball leaves no trace", async () => {

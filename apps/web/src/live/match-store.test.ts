@@ -1,0 +1,144 @@
+import {
+  type Ball,
+  currentInnings,
+  type Delivery,
+  type MatchState,
+  newMatch,
+  play,
+} from "@krikbuzz/shared";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { MatchStore } from "./match-store.ts";
+
+const side = (letter: string) => ({
+  name: `Team ${letter}`,
+  players: Array.from({ length: 11 }, (_, i) => `${letter}${i + 1}`),
+});
+
+/** A stand-in for the server: a list of stored balls, and the scorecard they lead to. */
+class FakeServer {
+  balls: Ball[] = [];
+  state!: MatchState;
+  run = 0;
+  constructor() {
+    this.newRun();
+  }
+  newRun() {
+    this.run++;
+    this.state = newMatch(side("A"), side("B"));
+  }
+  bowl(): Ball {
+    const innings = currentInnings(this.state);
+    const over = Math.floor(innings.legalBalls / 6);
+    const delivery: Delivery = {
+      striker: innings.striker ?? "",
+      nonStriker: innings.nonStriker ?? "",
+      bowler: innings.bowler ?? `B${11 - (over % 5)}`,
+      runs: { batter: 1, extras: 0 },
+      extraType: null,
+      wicket: null,
+    };
+    const { state, placement, score } = play(this.state, delivery);
+    this.state = state;
+    const ball: Ball = {
+      ...delivery,
+      ...placement,
+      type: "ball",
+      seq: this.balls.length + 1,
+      matchId: "demo",
+      run: this.run,
+      runs: { batter: 1, extras: 0, total: 1 },
+      score,
+      ts: "",
+    };
+    this.balls.push(ball);
+    return ball;
+  }
+  respond(path: string) {
+    const since = /since=(\d+)/.exec(path)?.[1];
+    if (since !== undefined) return { balls: this.balls.filter((b) => b.seq > Number(since)) };
+    const { state, run } = this;
+    return { match: { state, run, seq: this.balls.length, previousResult: null } };
+  }
+}
+
+class FakeSocket {
+  static current: FakeSocket;
+  onmessage: ((event: { data: string }) => void) | null = null;
+  constructor() {
+    FakeSocket.current = this;
+  }
+  close() {}
+}
+const send = (ball: Ball) => FakeSocket.current.onmessage?.({ data: JSON.stringify(ball) });
+
+let server: FakeServer;
+let store: MatchStore;
+let unsubscribe: () => void;
+let failing = false;
+const match = () => {
+  const { match: current } = store.getSnapshot();
+  if (!current) throw new Error("Not loaded");
+  return current;
+};
+
+beforeEach(() => {
+  failing = false;
+  vi.stubGlobal("window", { location: { protocol: "http:", host: "test" } });
+  vi.stubGlobal("WebSocket", FakeSocket);
+  vi.stubGlobal("fetch", async (path: string) => {
+    if (failing) throw new Error("offline");
+    return Response.json(server.respond(path));
+  });
+  server = new FakeServer();
+  store = new MatchStore("demo");
+});
+afterEach(() => {
+  unsubscribe();
+  vi.unstubAllGlobals();
+});
+async function open() {
+  unsubscribe = store.subscribe(() => {});
+  await vi.waitFor(() => expect(store.getSnapshot().match).not.toBeNull());
+}
+
+test("live balls bring the page to exactly the server's scorecard", async () => {
+  for (let i = 0; i < 10; i++) server.bowl();
+  await open();
+  for (let i = 0; i < 10; i++) send(server.bowl());
+  expect(match().state).toEqual(server.state);
+  expect(match().balls).toEqual(server.balls);
+});
+
+test("earlier balls join the list without gaps or repeats, back to the start", async () => {
+  for (let i = 0; i < 80; i++) server.bowl();
+  await open();
+  expect(match().hasEarlier).toBe(true);
+  send(server.bowl());
+  await store.loadEarlier();
+  await store.loadEarlier();
+  expect(match().hasEarlier).toBe(false);
+  expect(match().balls).toEqual(server.balls);
+});
+
+test("a new match replaces the old one and its balls", async () => {
+  for (let i = 0; i < 5; i++) server.bowl();
+  await open();
+  server.newRun();
+  send(server.bowl());
+  await vi.waitFor(() => expect(match().run).toBe(2));
+  expect(match().balls.map((ball) => ball.seq)).toEqual([6]);
+  expect(match().hasEarlier).toBe(false);
+  send(server.bowl());
+  expect(match().state).toEqual(server.state);
+});
+
+test("a failed load is reported, and trying again works", async () => {
+  server.bowl();
+  failing = true;
+  unsubscribe = store.subscribe(() => {});
+  await vi.waitFor(() => expect(store.getSnapshot().failed).toBe(true));
+  failing = false;
+  store.retry();
+  await vi.waitFor(() => expect(store.getSnapshot().failed).toBe(false));
+  expect(match().seq).toBe(1);
+});

@@ -16,3 +16,6 @@ coverage/
 .idea/
 .vercel/
 .claude/settings.local.json
+
+test-results/
+playwright-report/

@@ -1,4 +1,4 @@
-import { currentInnings, type MatchState, scoreOf } from "@krikbuzz/shared";
+import { currentInnings, type MatchResult, type MatchState, scoreOf } from "@krikbuzz/shared";
 import type { Pool } from "pg";
 
 const PAGE_SIZE = 1000;
@@ -41,8 +41,16 @@ export async function listMatches(db: Pool) {
 
 /** The match with its full scorecard. Applying balls after `seq` to `state` keeps it current. */
 export async function getMatch(db: Pool, id: string) {
-  const { rows } = await db.query<MatchRow>(`${SELECT_MATCH} WHERE m.id = $1`, [id]);
-  return rows[0] ? { ...summary(rows[0]), state: rows[0].state } : null;
+  const { rows } = await db.query<MatchRow & { previous_result: MatchResult | null }>(
+    `SELECT current.*, previous.state->'result' AS previous_result
+     FROM (${SELECT_MATCH} WHERE m.id = $1) current
+     LEFT JOIN match_runs previous
+       ON previous.match_id = current.id AND previous.run_no = current.run_no - 1`,
+    [id],
+  );
+  const row = rows[0];
+  // The next match starts seconds after one ends, so the last result would be easy to miss.
+  return row ? { ...summary(row), state: row.state, previousResult: row.previous_result } : null;
 }
 
 export async function lastSeq(db: Pool, id: string): Promise<number | null> {

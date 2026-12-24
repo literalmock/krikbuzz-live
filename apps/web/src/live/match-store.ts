@@ -1,0 +1,140 @@
+import { applyBall, type Ball, type MatchResult, type MatchState } from "@krikbuzz/shared";
+import { type FeedStatus, followMatch } from "./feed.ts";
+
+/** Balls loaded at first, and each time the fan asks for earlier ones. About five overs. */
+const PAGE = 32;
+const RETRY_MS = 3000;
+
+export interface LiveMatch {
+  state: MatchState;
+  seq: number;
+  run: number;
+  previousResult: MatchResult | null;
+  /** This match's balls that have been loaded, oldest first and without gaps. */
+  balls: Ball[];
+  /** False once the first ball of this match is loaded. */
+  hasEarlier: boolean;
+}
+
+export interface Snapshot {
+  match: LiveMatch | null;
+  status: FeedStatus;
+  /** The match could not be loaded. It is tried again by itself. */
+  failed: boolean;
+  /** The latest ball that arrived live, not from loading or catching up. */
+  latest: Ball | null;
+}
+
+async function getJson(path: string, signal: AbortSignal) {
+  const response = await fetch(path, { signal });
+  if (!response.ok) throw new Error(`${path} returned ${response.status}`);
+  return response.json();
+}
+
+/** Keeps one match current: loads the scorecard once, then applies each live ball to it. */
+export class MatchStore {
+  readonly #id: string;
+  readonly #listeners = new Set<() => void>();
+  #snapshot: Snapshot = { match: null, status: "connecting", failed: false, latest: null };
+  #controller = new AbortController();
+  #stopFeed = () => {};
+  #retry: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(id: string) {
+    this.#id = id;
+  }
+
+  readonly getSnapshot = (): Snapshot => this.#snapshot;
+
+  /** Runs only while someone is listening. */
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.#listeners.add(listener);
+    if (this.#listeners.size === 1) void this.#load();
+    return () => {
+      this.#listeners.delete(listener);
+      if (this.#listeners.size === 0) this.#stop();
+    };
+  };
+
+  readonly retry = (): void => void this.#load();
+
+  readonly loadEarlier = async (): Promise<void> => {
+    const { match } = this.#snapshot;
+    const first = match?.balls[0];
+    if (!match?.hasEarlier || !first) return;
+    const loaded = await this.#fetchBalls(first.seq - 1 - PAGE, match.run, first.seq);
+    const now = this.#snapshot.match;
+    // The match may have moved on, or ended, while this was loading.
+    if (now?.run !== match.run || now.balls[0]?.seq !== first.seq) return;
+    this.#set({ match: { ...now, ...loaded, balls: [...loaded.balls, ...now.balls] } });
+  };
+
+  #set(change: Partial<Snapshot>): void {
+    this.#snapshot = { ...this.#snapshot, ...change };
+    for (const listener of this.#listeners) listener();
+  }
+
+  #stop(): void {
+    this.#controller.abort();
+    clearTimeout(this.#retry);
+    this.#stopFeed();
+    this.#stopFeed = () => {};
+  }
+
+  /** Balls of one run after `since` and before `before`. */
+  async #fetchBalls(since: number, run: number, before: number) {
+    const from = Math.max(0, since);
+    const path = `/api/matches/${this.#id}/balls?since=${from}`;
+    const { balls } = await getJson(path, this.#controller.signal);
+    const wanted = (balls as Ball[]).filter((ball) => ball.seq < before);
+    const mine = wanted.filter((ball) => ball.run === run);
+    return { balls: mine, hasEarlier: from > 0 && mine.length === wanted.length };
+  }
+
+  async #load(): Promise<void> {
+    this.#stop();
+    this.#controller = new AbortController();
+    const { signal } = this.#controller;
+    try {
+      const { match } = await getJson(`/api/matches/${this.#id}`, signal);
+      if (!match.state) throw new Error("The match has not started");
+      const { state, seq, run, previousResult } = match;
+      const recent = await this.#fetchBalls(seq - PAGE, run, seq + 1);
+      if (signal.aborted) return;
+      this.#set({ failed: false, match: { state, seq, run, previousResult, ...recent } });
+      this.#follow(seq);
+    } catch {
+      if (signal.aborted) return;
+      this.#set({ failed: true });
+      this.#retry = setTimeout(() => void this.#load(), RETRY_MS);
+    }
+  }
+
+  #follow(since: number): void {
+    const { protocol, host } = window.location;
+    this.#stopFeed = followMatch({
+      url: `${protocol === "https:" ? "wss" : "ws"}://${host}/ws`,
+      matchId: this.#id,
+      since,
+      onStatus: (status) => this.#set({ status }),
+      onBall: (ball) => {
+        const { match } = this.#snapshot;
+        if (!match) return;
+        if (ball.run !== match.run) {
+          // A new match has begun, with its own teams and toss.
+          void this.#load();
+          return;
+        }
+        this.#set({
+          latest: ball,
+          match: {
+            ...match,
+            seq: ball.seq,
+            state: applyBall(match.state, ball),
+            balls: [...match.balls, ball],
+          },
+        });
+      },
+    });
+  }
+}

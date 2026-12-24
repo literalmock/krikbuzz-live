@@ -3,17 +3,15 @@ import { followMatch, reconnectDelay } from "./feed.ts";
 
 class FakeSocket {
   static all: FakeSocket[] = [];
-  onopen?: () => void;
-  onmessage?: (event: { data: string }) => void;
-  onclose?: () => void;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: { data: string }) => void) | null = null;
+  onclose: (() => void) | null = null;
   readonly url: string;
   constructor(url: string) {
     this.url = url;
     FakeSocket.all.push(this);
   }
-  close() {
-    this.onclose?.();
-  }
+  close() {} // Like a dead network: the close event never comes.
   ball(seq: number) {
     this.onmessage?.({ data: JSON.stringify({ type: "ball", seq }) });
   }
@@ -49,7 +47,7 @@ test("reconnects from the last ball received and ignores repeats", () => {
   latest().onopen?.();
   latest().ball(11);
   latest().ball(12);
-  latest().close();
+  latest().onclose?.();
   vi.advanceTimersByTime(500);
   expect(latest().url).toBe("ws://test/ws?matchId=demo&since=12");
   latest().onopen?.();
@@ -68,6 +66,21 @@ test("a gap triggers a fresh connection instead of a skipped ball", () => {
   expect(seen).toEqual([11]);
 });
 
+test("a connection that goes silent is replaced, even if it never reports closing", () => {
+  const { seen, statuses } = follow();
+  const first = latest();
+  first.onopen?.();
+  first.ball(11);
+  vi.advanceTimersByTime(9_999);
+  expect(FakeSocket.all).toHaveLength(1);
+  vi.advanceTimersByTime(1 + 500);
+  expect(FakeSocket.all).toHaveLength(2);
+  expect(statuses.at(-1)).toBe("reconnecting");
+  first.ball(12); // The old socket no longer counts.
+  latest().ball(12);
+  expect(seen).toEqual([11, 12]);
+});
+
 test("ignores other message types", () => {
   const { seen } = follow();
   latest().onmessage?.({ data: '{"type":"chat"}' });
@@ -76,7 +89,7 @@ test("ignores other message types", () => {
 
 test("stops for good when asked", () => {
   const { stop } = follow();
-  latest().close();
+  latest().onclose?.();
   stop();
   vi.advanceTimersByTime(60_000);
   expect(FakeSocket.all).toHaveLength(1);
