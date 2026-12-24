@@ -1,4 +1,12 @@
-import { type Ball, ballLabel, currentInnings, plural, surname } from "@krikbuzz/shared";
+import {
+  type Ball,
+  ballLabel,
+  currentInnings,
+  formatOvers,
+  type Innings,
+  plural,
+  surname,
+} from "@krikbuzz/shared";
 import { answerTo, type MatchData, markOf } from "./queries.ts";
 
 /** One over: who bowled, who faced each ball, and what each batter made in it. */
@@ -19,12 +27,67 @@ function overLines({ state, balls }: MatchData): string[] {
   );
 }
 
+function cardLines(innings: Innings, data: MatchData): string[] {
+  const { battingTeam, bowlingTeam, batters, bowlers } = innings;
+  return [
+    ...batters.map(
+      ({ name }) => `${battingTeam} batting: ${answerTo({ query: "batter", player: name }, data)}`,
+    ),
+    ...bowlers.map(
+      ({ name }) => `${bowlingTeam} bowling: ${answerTo({ query: "bowler", player: name }, data)}`,
+    ),
+  ];
+}
+
+const wicketLines = ({ balls }: MatchData): string[] =>
+  balls.flatMap((ball) =>
+    ball.wicket
+      ? `Wicket ${ball.score.wickets} of the ${ball.battingTeam} innings: ${ball.wicket.playerOut} at ${ball.score.runs}/${ball.score.wickets}, ball ${ballLabel(ball)}, in over ${ball.over}.`
+      : [],
+  );
+
+/**
+ * The facts of one finished innings. `balls` holds only its balls. The headline is about the innings
+ * as a whole: the teams, the total and the result.
+ */
+export function inningsFactsOf(data: MatchData, number: 1 | 2) {
+  const { state } = data;
+  const innings = state.innings[number - 1];
+  if (!innings) throw new Error(`Innings ${number} has not been played`);
+  const { battingTeam, bowlingTeam, target } = innings;
+  const about = (
+    [
+      "run_rate",
+      "top_scorer",
+      "top_bowler",
+      "best_over",
+      "last_wicket",
+      "extras",
+      "boundaries",
+    ] as const
+  ).map((query) => answerTo({ query, innings: number }, data));
+  const headline = [
+    target === null
+      ? `${battingTeam} batted first, against the bowling of ${bowlingTeam}.`
+      : `${battingTeam} batted second, against the bowling of ${bowlingTeam}, with a target of ${target}.`,
+    `${battingTeam} ended on ${innings.runs}/${innings.wickets} after ${formatOvers(innings.legalBalls).replace(/\.0$/, "")} overs.`,
+    ...(number === 2 && state.result ? [`${state.result.text}.`] : []),
+  ];
+  const details = [
+    ...about,
+    ...cardLines(innings, data),
+    ...wicketLines(data),
+    ...overLines({ ...data, state: { ...state, innings: [innings] } }),
+  ];
+  return { headline, details };
+}
+
 /**
  * Everything known about the match, as short true sentences worked out by code. The AI answers from
  * these, and names the ones it used.
  */
 export function factsOf(data: MatchData): string[] {
-  const { state, balls } = data;
+  const { state } = data;
   const [first, second] = state.teams;
   const now = currentInnings(state);
   const only = (query: "run_rate" | "top_scorer" | "top_bowler" | "best_over" | "last_wicket") =>
@@ -34,11 +97,6 @@ export function factsOf(data: MatchData): string[] {
         (i) =>
           `In innings ${i.number} (${i.battingTeam}): ${answerTo({ query, innings: i.number === 1 ? 1 : 2 }, data)}`,
       );
-  const wickets = balls.flatMap((ball) =>
-    ball.wicket
-      ? `Wicket ${ball.score.wickets} of the ${ball.battingTeam} innings: ${ball.wicket.playerOut} at ${ball.score.runs}/${ball.score.wickets}, ball ${ballLabel(ball)}, in over ${ball.over}.`
-      : [],
-  );
   const waiting = state.innings
     .filter((i) => !i.complete)
     .map((i) => {
@@ -64,17 +122,8 @@ export function factsOf(data: MatchData): string[] {
     answerTo({ query: "extras" }, data),
     answerTo({ query: "boundaries" }, data),
     ...waiting,
-    ...state.innings.flatMap((i) => [
-      ...i.batters.map(
-        ({ name }) =>
-          `${i.battingTeam} batting: ${answerTo({ query: "batter", player: name }, data)}`,
-      ),
-      ...i.bowlers.map(
-        ({ name }) =>
-          `${i.bowlingTeam} bowling: ${answerTo({ query: "bowler", player: name }, data)}`,
-      ),
-    ]),
-    ...wickets,
+    ...state.innings.flatMap((i) => cardLines(i, data)),
+    ...wicketLines(data),
     ...overLines(data),
   ];
 }

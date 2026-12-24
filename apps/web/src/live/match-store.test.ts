@@ -23,6 +23,7 @@ class FakeServer {
   run = 0;
   board: LeaderboardRow[] = [];
   chat: ChatMessage[] = [];
+  summaries: object[] = [];
   lines: { seq: number; text: string; source: string }[] = [];
   constructor() {
     this.newRun();
@@ -60,6 +61,7 @@ class FakeServer {
   }
   respond(path: string) {
     if (path.endsWith("/leaderboard")) return { run: this.run, leaderboard: this.board };
+    if (path.endsWith("/summaries")) return { summaries: this.summaries };
     if (path.includes("/commentary")) return { commentary: this.lines };
     if (path.endsWith("/chat")) return { messages: this.chat };
     const since = /since=(\d+)/.exec(path)?.[1];
@@ -216,4 +218,22 @@ test("AI lines join their balls, loaded or live, and plain ones are left out", a
   send({ type: "commentary", seq: 2, text: "They keep it moving.", source: "ai" });
   expect(store.getSnapshot().commentary.get(2)).toBe("They keep it moving.");
   expect(match().state).toEqual(server.state);
+});
+
+test("an innings summary loads, is replaced live, and is loaded again when told to", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  const plain = { run: 1, innings: 1, summary: "Plain", highlights: ["a", "b", "c"] };
+  server.bowl();
+  server.summaries = [plain];
+  await open();
+  send({ type: "ready" });
+  await vi.waitFor(() => expect(store.getSnapshot().summary).toEqual(plain));
+  send({ type: "innings_summary", ...plain, summary: "Better" });
+  expect(store.getSnapshot().summary).toEqual({ ...plain, summary: "Better" });
+  server.summaries = [{ ...plain, summary: "Missed" }];
+  server.board = [{ rank: 1, name: "Asha", points: 3, exact: 0, predictions: 1 }];
+  send({ type: "reload" });
+  await vi.waitFor(() => expect(store.getSnapshot().summary?.summary).toBe("Missed"));
+  await vi.waitFor(() => expect(store.getSnapshot().leaderboard?.leaderboard).toHaveLength(1));
+  vi.restoreAllMocks();
 });

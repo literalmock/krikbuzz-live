@@ -164,9 +164,31 @@ The same object is stored, returned here and sent over the WebSocket.
 | `wicket` | `null`, or `{ kind, playerOut, fielder }`. `kind` is `bowled`, `caught`, `lbw`, `stumped` or `runout` |
 | `score` | The score after this ball |
 
+## Innings summaries
+
+✅ `GET /api/matches/:id/summaries` returns the latest two finished innings, newest first. They can be from this match or the one before.
+
+```json
+{
+  "summaries": [
+    {
+      "run": 1,
+      "innings": 1,
+      "battingTeam": "Mumbai Monsoons",
+      "score": "182/4",
+      "summary": "Mumbai Monsoons reached 182/4 in their 20 overs. ...",
+      "highlights": ["...", "...", "..."],
+      "source": "ai"
+    }
+  ]
+}
+```
+
+There are always 3 highlights. `source` is `template` for the summary taken from the scorecard, which stands until the AI has written one.
+
 ## WebSocket
 
-✅ `/ws?matchId=<id>&since=<seq>`. `innings_summary` is not sent yet; it arrives with its feature.
+✅ `/ws?matchId=<id>&since=<seq>`
 
 1. The server sends every stored ball after `since`, in order.
 2. It sends one `ready` message, which means you have caught up.
@@ -184,9 +206,10 @@ Each message is one JSON object with a `type`. Clients must ignore types they do
 | `chat` | `{ id, user: { name }, text, ball, ts }` |
 | `chat_removed` | `{ id }`: hide this message, which a later AI check blocked |
 | `leaderboard` | `{ run, leaderboard: [...] }`, after an over is scored |
-| `innings_summary` | `{ run, innings, summary, highlights }`, with 3 highlights |
+| `innings_summary` | An [innings summary](#innings-summaries): once when the innings ends, and again when the AI has written a better one |
+| `reload` | Nothing else. Messages other than balls may have been missed, so load them again over HTTP |
 
-Only balls have a match `seq` that is replayed. After reconnecting, a client reloads chat and the leaderboard over HTTP.
+Only balls have a match `seq` that is replayed. After reconnecting, a client reloads chat, commentary, the innings summary and the leaderboard over HTTP.
 
 The server pings idle connections. A connection is closed with 4400 for bad parameters, 4404 for an unknown match, 1013 when the client is too slow or a replay failed, or 1001 when the server is restarting. After 1013 or 1001, reconnect with the last `seq`. Fans send chat over HTTP; anything sent on the socket is ignored.
 

@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Guard } from "../auth/guard.ts";
 import { HttpError, parseBody, rateLimited } from "../http-error.ts";
 import { matchNotFound } from "../match/routes.ts";
-import { RateLimiter } from "../rate-limit.ts";
+import type { CreateLimiter } from "../rate-limit.ts";
 import { latestMessages, saveMessage } from "./chat.ts";
 import type { Moderator } from "./moderator.ts";
 
@@ -30,10 +30,12 @@ interface Options {
   moderator: Moderator;
   /** Sends a message to everyone watching a match. */
   publish: (matchId: string, message: object) => void;
+  createLimiter: CreateLimiter;
 }
 
-export function chatRoutes(app: FastifyInstance, { db, guard, moderator, publish }: Options) {
-  const perFan = new RateLimiter(5, 10_000);
+export function chatRoutes(app: FastifyInstance, options: Options) {
+  const { db, guard, moderator, publish, createLimiter } = options;
+  const perFan = createLimiter("chat", 5, 10_000);
 
   app.post<MatchRoute>(
     "/api/matches/:id/chat",
@@ -43,7 +45,7 @@ export function chatRoutes(app: FastifyInstance, { db, guard, moderator, publish
       const { id: userId } = guard.userOf(request);
       const { text } = parseBody(schema, request.body);
       // Before the AI is asked, so that nobody can use up its allowance.
-      const wait = perFan.attempt(userId);
+      const wait = await perFan.attempt(userId);
       if (wait > 0) throw rateLimited(wait);
       const match = await db.query("SELECT 1 FROM matches WHERE id = $1", [matchId]);
       if (match.rowCount === 0) throw matchNotFound();

@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Guard } from "../auth/guard.ts";
 import { HttpError, parseBody, rateLimited } from "../http-error.ts";
 import { matchNotFound } from "../match/routes.ts";
-import { RateLimiter } from "../rate-limit.ts";
+import type { CreateLimiter } from "../rate-limit.ts";
 import { leaderboard, predict, predictionsOf, type Refusal } from "./predictions.ts";
 
 const schema = z.object({
@@ -24,15 +24,20 @@ const REFUSALS: Record<Refusal, () => HttpError> = {
 
 type MatchRoute = { Params: { id: string } };
 
-export function predictionRoutes(app: FastifyInstance, db: Pool, guard: Guard) {
-  const perFan = new RateLimiter(60, 60_000);
+export function predictionRoutes(
+  app: FastifyInstance,
+  db: Pool,
+  guard: Guard,
+  createLimiter: CreateLimiter,
+) {
+  const perFan = createLimiter("predict", 60, 60_000);
 
   app.post<MatchRoute>(
     "/api/matches/:id/predictions",
     { onRequest: guard.loggedIn },
     async (request, reply) => {
       const { id: userId } = guard.userOf(request);
-      const wait = perFan.attempt(userId);
+      const wait = await perFan.attempt(userId);
       if (wait > 0) throw rateLimited(wait);
       const body = parseBody(schema, request.body);
       const outcome = await predict(db, request.params.id, userId, body);

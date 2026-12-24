@@ -35,18 +35,19 @@ flowchart TB
   api --> pg
   hub -->|replay| pg
   sim -->|1. store ball| pg
-  sim -->|2. publish ball| redis
-  redis -->|3. every instance| hub
-  api -->|chat| redis
+  sim -->|2. own fans| hub
+  sim -->|2. other instances| redis
+  redis --> hub
+  api -->|chat, rate limits| redis
   ai --> pg
   ai --> llm
   api -->|ask, moderation| llm
 
   classDef planned stroke-dasharray: 6 4
-  class caddy,ai,redis,llm planned
+  class caddy planned
 ```
 
-Dashed boxes are not built yet. Until Redis is added, the simulator hands each ball straight to the hub in the same process, so only one instance can be used. Only one simulator is active at a time, however many instances run.
+The dashed box is not built yet. Only one simulator, AI worker and chat recheck is active at a time, however many instances run.
 
 It is one application, not a set of services. The parts are separate modules in one process, which keeps deployment simple while allowing more instances to be added.
 
@@ -56,7 +57,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
 | ✅ HTTP API | Matches, balls, login, roles, predictions, leaderboard, chat, commentary and Ask |
 | ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
-| ✅ AI worker | Writes commentary in the background. Summaries to come |
+| ✅ AI worker | Writes commentary and innings summaries in the background |
 | ✅ Web app | Live score, ball-by-ball feed, scorecard, predictions, leaderboard, chat, Ask, sign up and log in |
 
 ## Tech stack
@@ -68,7 +69,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ API | Fastify, Zod | Fast, easy to test, validated input |
 | ✅ Database | PostgreSQL 18, plain SQL with `pg` | Transactions and constraints guarantee ball order and stop double predictions |
 | ✅ Realtime | `ws` | The brief needs plain WebSocket. Socket.IO uses its own protocol |
-| 📝 Pub/sub | Redis, behind an interface | Links hubs on several instances. One instance can work in memory |
+| ✅ Pub/sub | Redis | Links hubs on several instances, and shares rate limits. One instance works without it |
 | ✅ AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
 | ✅ Login | argon2id (built into Node), signed tokens with `jose` | Standard password hashing. Any instance can check a token |
 | ✅ Tests | Vitest, Playwright with axe | Fast logic tests, plus real browser runs that include accessibility checks |
@@ -138,9 +139,20 @@ Code turns the stored match into short true sentences: the score, every player, 
 
 The first version had the AI only choose from fixed answers, and used keywords to skip it. It answered "who was the batsman in over 1?" with that over's score. Keywords now only help when every AI model is unavailable.
 
+### Several instances
+
+- An instance sends each message to its own fans at once, and to the others through Redis. A message carries its sender's id, so nobody hears it twice.
+- Redis is only a shortcut for balls. Postgres stays the source of truth: each instance also looks there for balls it has not seen, every 5 s, or every second while Redis is away.
+- When an instance finds Redis again, it tells its web clients to reload chat, commentary, the summary and the leaderboard, because changes to those may have been missed.
+- `REDIS_URL` turns this on. Every instance must have it. Servers with different database names can share one Redis without mixing.
+
+`npm run test:scale` runs two real instances, and kills the one that bowls while 20 fans watch.
+
 ### Commentary is checked
 
 The AI gets the facts of a few balls and writes one line for each. Code then refuses a line that has a wrong result, a number or name that is not in that ball's data, or a detail the data does not hold, such as a shot name or the crowd. A refused ball is written again, up to 5 times. Until a line passes, the plain description stands.
+
+An innings summary is checked in the same spirit. Each sentence must name the facts it came from, and every number and player in it must be in those facts or in the innings total and result. The check cannot catch a true number tied to the wrong player. Until a summary passes, one taken straight from the scorecard stands.
 
 ## AI models
 
@@ -150,7 +162,7 @@ Model names are set by environment variables and are checked against the provide
 |---|---|---|
 | ✅ Commentary | Gemma 4 `gemma-4-26b-a4b-it` (Gemini API) | `gemini-3.1-flash-lite`, then the plain line and a retry |
 | ✅ Ask the match | `gemini-3.5-flash-lite` | `openai/gpt-oss-120b`, `gemini-3.1-flash-lite`, `openai/gpt-oss-20b`, then common questions only |
-| 📝 Innings summary | Gemini Flash-Lite | Groq |
+| ✅ Innings summary | The same models as commentary | The summary taken from the scorecard, and a retry |
 | ✅ Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Groq `openai/gpt-oss-20b`, then the word filter |
 
 - Commentary is requested every 7.5 s for up to 8 waiting balls, newest first. That is about 11,500 requests a day. Google does not publish free limits; trackers report 14,400 a day for Gemma 4 and 500 for Flash-Lite. Gemma is sometimes overloaded (HTTP 503), and those balls simply wait for the next request.
@@ -167,6 +179,7 @@ Model names are set by environment variables and are checked against the provide
 | ✅ Fan loses network | The client reconnects with its last `seq`, after a short random delay. The page says it is catching up until every missed ball is in |
 | ✅ Connection goes silent without closing | After 10 s without a ball, the client reconnects |
 | ✅ One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
+| ✅ Redis is down | Fans on every instance still get each ball, up to about a second later on those that did not bowl it. Chat reaches only fans of the same instance until Redis is back, and limits count per instance |
 | ✅ A ball never reaches the hub | The hub sees the gap in `seq` and reads the ball from Postgres |
 | ✅ Chat AI is slow, down or out of quota | The word filter decides within 2.5 s. The AI checks those messages again within about a minute of returning, and bad ones are removed from every page |
 | ✅ Commentary AI is slow, down or out of quota | The plain line stands, and the AI catches up later. The score is not affected |
@@ -181,7 +194,7 @@ If Postgres is down, play stops until it returns. That is deliberate: the altern
 - ✅ Passwords are stored as argon2id hashes. A token holds only the user's id and expires after 7 days.
 - ✅ Roles are checked on the server for every request, against the database, so a change applies at once.
 - ✅ The admin account comes from environment variables. Signing up always creates a fan.
-- ✅ Signup, login, predictions, chat and Ask are rate limited. Limits are held in memory per instance until Redis is added.
+- ✅ Signup, login, predictions, chat and Ask are rate limited. Redis counts across all instances, and holds emails and addresses only as hashes.
 - ✅ Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
 
 ## Growing to 100,000 fans

@@ -11,11 +11,23 @@ import { migrate } from "./db/migrate.ts";
 import { createPool } from "./db/pool.ts";
 import { createSettler } from "./predictions/settler.ts";
 import { Hub } from "./realtime/hub.ts";
+import { createLink } from "./realtime/link.ts";
 import { startSimulator } from "./simulator/runner.ts";
+import { endsInnings } from "./summary/summaries.ts";
+import { announceSummary } from "./summary/writer.ts";
 
 const config = loadConfig();
 const db = createPool(config.DATABASE_URL);
 const hub = new Hub(db);
+const link = createLink({
+  hub,
+  redisUrl: config.REDIS_URL,
+  scope: new URL(config.DATABASE_URL).pathname.slice(1),
+  log: {
+    info: (message) => app.log.info(message),
+    warn: (details, message) => app.log.warn(details, message),
+  },
+});
 const aiFrom = (names: string[]) =>
   createAskJson({
     models: modelsFor(names, config),
@@ -28,18 +40,20 @@ const app = buildApp({
   db,
   authSecret: config.AUTH_SECRET,
   hub,
+  link,
   moderator,
   asker: createAsker(db, aiFrom(config.ASK_MODELS)),
   logLevel: config.LOG_LEVEL,
 });
 db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
-const publish = (matchId: string, message: object) => hub.publish(matchId, message);
+const { publish } = link;
 const settle = createSettler({ db, log: app.log, publish });
 let stopSimulator = async () => {};
 let stopRechecker = async () => {};
 let stopCommentary = async () => {};
 app.addHook("onClose", async () => {
   await Promise.all([stopSimulator(), stopRechecker(), stopCommentary()]);
+  await link.close();
   await db.end();
 });
 
@@ -63,8 +77,11 @@ try {
     db,
     log: app.log,
     onBall: (ball) => {
-      hub.publishBall(ball);
+      link.publishBall(ball);
       void settle(ball.matchId);
+      if (endsInnings(ball)) {
+        announceSummary(db, ball.matchId, publish).catch((error) => app.log.error(error));
+      }
     },
   });
 } catch (error) {

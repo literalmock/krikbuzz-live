@@ -79,6 +79,27 @@ export class Hub {
     }
   }
 
+  /** The same message for the fans of every match. */
+  publishEverywhere(message: object): void {
+    for (const matchId of this.#rooms.keys()) this.publish(matchId, message);
+  }
+
+  /**
+   * Sends balls that another instance bowled but that never reached this one, from the database.
+   * One read serves the whole room, however many fans are in it.
+   */
+  async fetchMissing(): Promise<void> {
+    for (const [matchId, room] of this.#rooms) {
+      const latest = await lastSeq(this.#db, matchId);
+      const cursors = [...room].flatMap(({ held, cursor }) => (held ? [] : cursor));
+      if (latest === null || cursors.length === 0) continue;
+      const from = Math.min(...cursors);
+      for await (const page of ballPages(this.#db, matchId, from, latest)) {
+        for (const text of page) this.publishBall(JSON.parse(text));
+      }
+    }
+  }
+
   /** Disconnects everyone, for shutdown. Clients reconnect and catch up. */
   close(): void {
     for (const room of [...this.#rooms.values()]) {

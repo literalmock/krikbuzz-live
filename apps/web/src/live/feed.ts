@@ -1,4 +1,4 @@
-import type { Ball, ChatMessage, LeaderboardRow } from "@krikbuzz/shared";
+import type { Ball, ChatMessage, InningsSummary, LeaderboardRow } from "@krikbuzz/shared";
 
 export type FeedStatus = "connecting" | "live" | "reconnecting" | "catching-up";
 
@@ -21,7 +21,9 @@ type Message =
   | ({ type: "leaderboard" } & Leaderboard)
   | ({ type: "chat" } & ChatMessage)
   | { type: "chat_removed"; id: string }
-  | ({ type: "commentary" } & CommentaryLine);
+  | ({ type: "commentary" } & CommentaryLine)
+  | ({ type: "innings_summary" } & InningsSummary)
+  | { type: "reload" };
 
 interface FeedOptions {
   /** Such as "wss://example.com/ws". */
@@ -35,6 +37,9 @@ interface FeedOptions {
   onChat?: (message: ChatMessage) => void;
   onChatRemoved?: (id: string) => void;
   onCommentary?: (line: CommentaryLine) => void;
+  onSummary?: (summary: InningsSummary) => void;
+  /** Messages other than balls may have been missed, so load them again. */
+  onReload?: () => void;
   /** Replaceable in tests. */
   random?: () => number;
 }
@@ -63,6 +68,8 @@ export function followMatch(options: FeedOptions): () => void {
     onChat,
     onChatRemoved,
     onCommentary,
+    onSummary,
+    onReload,
     random,
   } = options;
   let last = options.since;
@@ -106,6 +113,11 @@ export function followMatch(options: FeedOptions): () => void {
       if (message.type === "ready") onStatus?.("live"); // Every missed ball has arrived.
       if (message.type === "leaderboard") onLeaderboard?.(message);
       if (message.type === "commentary") onCommentary?.(message);
+      if (message.type === "innings_summary") {
+        const { type: _, ...summary } = message;
+        onSummary?.(summary);
+      }
+      if (message.type === "reload") onReload?.();
       if (message.type === "chat_removed") onChatRemoved?.(message.id);
       if (message.type === "chat") {
         const { type: _, ...chat } = message;

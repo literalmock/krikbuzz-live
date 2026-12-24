@@ -1,4 +1,5 @@
-import { type AskJson, within } from "../ai/ask-json.ts";
+import type { AskJson } from "../ai/ask-json.ts";
+import { within } from "../within.ts";
 import { isClearlyAbusive } from "./word-filter.ts";
 
 const POLICY = `You moderate the public chat of a live cricket match. Decide which messages to block.

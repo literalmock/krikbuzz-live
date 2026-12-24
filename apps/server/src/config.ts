@@ -16,6 +16,8 @@ const modelList = (names: string) =>
 const schema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Links several instances. One instance on its own does not need it. */
+    REDIS_URL: optional(z.url({ protocol: /^rediss?$/ })),
     AUTH_SECRET: z.string().min(32),
     ADMIN_EMAIL: optional(emailSchema),
     ADMIN_PASSWORD: optional(passwordSchema),

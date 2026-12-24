@@ -1,4 +1,11 @@
-import { type Ball, ballLabel, describe, plural, surname } from "@krikbuzz/shared";
+import {
+  type Ball,
+  ballLabel,
+  describe,
+  type InningsSummary,
+  plural,
+  surname,
+} from "@krikbuzz/shared";
 import { useState } from "react";
 import type { LiveMatch } from "../live/match-store.ts";
 import { BallMarker } from "./BallMarker.tsx";
@@ -30,16 +37,56 @@ function FeedBall({ ball, line, isNew }: { ball: Ball; line: string | undefined;
   );
 }
 
+/** Open while the innings has only just ended. After that it stays as the fan leaves it. */
+function SummaryCard({ summary, match }: { summary: InningsSummary; match: LiveMatch }) {
+  const { state, run } = match;
+  const current = state.innings.at(-1);
+  const fresh = state.result !== null || (current?.legalBalls ?? 0) < 12;
+  const [open, setOpen] = useState(fresh);
+  const earlier = summary.run !== run;
+  return (
+    <details
+      className="card summary"
+      open={open}
+      onToggle={({ currentTarget }) => setOpen(currentTarget.open)}
+    >
+      <summary>
+        <span className="summary-title">
+          {earlier ? "Last match: " : ""}
+          {summary.battingTeam} innings
+        </span>
+        <span className="feed-tags">
+          {summary.source === "ai" && (
+            <span className="feed-ai">
+              AI<span className="sr-only"> summary</span>
+            </span>
+          )}
+          <span className="mono">{summary.score}</span>
+        </span>
+      </summary>
+      <p>{summary.summary}</p>
+      <h3>Highlights</h3>
+      <ol>
+        {summary.highlights.map((highlight) => (
+          <li key={highlight}>{highlight}</li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 export function Feed({
   match,
   latest,
   commentary,
+  summary,
   onLoadEarlier,
 }: {
   match: LiveMatch;
   latest: Ball | null;
   /** AI lines by the seq of their ball. */
   commentary: ReadonlyMap<number, string>;
+  summary: InningsSummary | null;
   onLoadEarlier: () => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
@@ -64,6 +111,9 @@ export function Feed({
           </p>
         )}
       </header>
+      {summary && (
+        <SummaryCard key={`${summary.run}-${summary.innings}`} summary={summary} match={match} />
+      )}
       {!current && (
         <p className="card empty">The first ball is on its way. Every ball will be listed here.</p>
       )}

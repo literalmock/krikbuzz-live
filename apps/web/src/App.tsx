@@ -40,10 +40,8 @@ const show = (view: View) => {
 };
 
 export function App() {
-  const { match, status, problem, latest, leaderboard, chat, commentary } = useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-  );
+  const { match, status, problem, latest, leaderboard, chat, commentary, summary } =
+    useSyncExternalStore(store.subscribe, store.getSnapshot);
   const session = useSession();
   const hash = useHash();
   const wide = useMediaQuery("(min-width: 60rem)");
@@ -83,7 +81,13 @@ export function App() {
     </div>
   );
   const feed = match ? (
-    <Feed match={match} latest={latest} commentary={commentary} onLoadEarlier={store.loadEarlier} />
+    <Feed
+      match={match}
+      latest={latest}
+      commentary={commentary}
+      summary={summary}
+      onLoadEarlier={store.loadEarlier}
+    />
   ) : (
     loading
   );

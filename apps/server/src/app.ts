@@ -14,9 +14,12 @@ import { commentaryRoutes } from "./commentary/routes.ts";
 import { HttpError } from "./http-error.ts";
 import { matchRoutes } from "./match/routes.ts";
 import { predictionRoutes } from "./predictions/routes.ts";
+import { inMemory } from "./rate-limit.ts";
 import type { Hub } from "./realtime/hub.ts";
+import type { Link } from "./realtime/link.ts";
 import { attachWebSocket } from "./realtime/socket.ts";
 import { simulatorRoutes } from "./simulator/routes.ts";
+import { summaryRoutes } from "./summary/routes.ts";
 
 const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 
@@ -26,6 +29,8 @@ interface AppOptions {
   authSecret: string;
   /** Without a hub, the app serves HTTP only. */
   hub?: Hub;
+  /** Sends to fans of every instance. Without one, only to those of the hub. */
+  link?: Pick<Link, "publish" | "limiter">;
   /** Without one, only the word filter checks chat. */
   moderator?: Moderator;
   /** Without one, Ask understands only common questions. */
@@ -34,7 +39,14 @@ interface AppOptions {
 }
 
 export function buildApp(options: AppOptions) {
-  const { db, authSecret, hub, moderator = createModerator(null), logLevel = "silent" } = options;
+  const {
+    db,
+    authSecret,
+    hub,
+    link,
+    moderator = createModerator(null),
+    logLevel = "silent",
+  } = options;
   const app = Fastify({ logger: { level: logLevel } });
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
@@ -82,18 +94,21 @@ export function buildApp(options: AppOptions) {
     }
   });
 
+  const createLimiter = link?.limiter ?? inMemory;
   const guard = createGuard(db, authSecret);
-  authRoutes(app, db, guard);
+  authRoutes(app, db, guard, createLimiter);
   matchRoutes(app, db);
-  predictionRoutes(app, db, guard);
+  predictionRoutes(app, db, guard, createLimiter);
   chatRoutes(app, {
     db,
     guard,
     moderator,
-    publish: (matchId, message) => hub?.publish(matchId, message),
+    publish: (matchId, message) => (link ?? hub)?.publish(matchId, message),
+    createLimiter,
   });
   commentaryRoutes(app, db);
-  askRoutes(app, guard, options.asker ?? createAsker(db, null));
+  summaryRoutes(app, db);
+  askRoutes(app, guard, options.asker ?? createAsker(db, null), createLimiter);
   simulatorRoutes(app, db, guard);
   if (hub) attachWebSocket(app, hub);
 

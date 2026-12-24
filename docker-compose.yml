@@ -15,5 +15,17 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  # Links several servers. Port 6380, because 6379 is often taken by another Redis.
+  redis:
+    image: redis:8-alpine
+    # Only passes messages on and counts attempts, so there is nothing to keep on disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 volumes:
   postgres-data:

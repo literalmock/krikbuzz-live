@@ -79,6 +79,7 @@ erDiagram
     smallint innings PK
     text summary
     jsonb highlights
+    text source
   }
 ```
 
@@ -173,9 +174,9 @@ Primary key `(match_id, seq)`, which also references the ball. Holds `body`, `so
 
 The plain line is stored in the same transaction as its ball. The `template` rows are therefore the list of balls still waiting for the AI, which survives restarts and outages. A partial index covers them.
 
-### 📝 `innings_summaries`
+### ✅ `innings_summaries`
 
-Primary key `(run_id, innings)`. Holds `summary` and `highlights`, a list of 3.
+Primary key `(run_id, innings)`. Holds `summary`, `highlights` (a list of 3, enforced by a check), `source` and `refused`, which work as in `commentary`. The plain version is stored in the same transaction as the last ball of the innings.
 
 ### ✅ `schema_migrations`
 

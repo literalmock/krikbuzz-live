@@ -29,3 +29,12 @@ test("unknown matches and bad input give errors in the shared shape", async () =
   expect((await missing.json()).error.code).toBeTypeOf("string");
   expect((await get("/api/matches/demo/balls?since=abc")).status).toBe(400);
 });
+
+test("innings summaries always have three highlights", async () => {
+  const { summaries } = await (await get("/api/matches/demo/summaries")).json();
+  expect(summaries).toBeInstanceOf(Array);
+  for (const { summary, highlights } of summaries) {
+    expect(summary.length).toBeGreaterThan(0);
+    expect(highlights).toHaveLength(3);
+  }
+});

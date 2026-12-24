@@ -5,4 +5,5 @@ export * from "./errors.ts";
 export * from "./match.ts";
 export * from "./predictions.ts";
 export * from "./scoring.ts";
+export * from "./summary.ts";
 export * from "./user.ts";

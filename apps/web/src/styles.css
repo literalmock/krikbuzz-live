@@ -672,6 +672,71 @@ abbr {
   text-wrap: pretty;
 }
 
+.summary {
+  padding-inline: 1rem;
+}
+
+.summary summary {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron, so it is clear that this opens. */
+.summary summary::before {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-inline: 0.125rem 0.25rem;
+  content: "";
+  border: solid var(--ink-soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.summary[open] summary::before {
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+
+.summary-title {
+  flex: 1;
+  min-width: 0;
+  font: var(--label);
+  letter-spacing: 0.1px;
+}
+
+.summary > p {
+  text-wrap: pretty;
+}
+
+.summary h3 {
+  margin-top: 0.75rem;
+  font: var(--label-sm);
+  letter-spacing: 0.2px;
+  color: var(--ink-soft);
+}
+
+.summary ol {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0 1rem 1.25rem;
+  margin-top: 0.25rem;
+  list-style: decimal;
+}
+
+.summary li::marker {
+  font: var(--mono-sm);
+  color: var(--primary);
+}
+
 .feed-tags {
   display: flex;
   flex: none;

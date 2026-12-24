@@ -2,6 +2,7 @@ import {
   applyBall,
   type Ball,
   type ChatMessage,
+  type InningsSummary,
   type MatchResult,
   type MatchState,
 } from "@krikbuzz/shared";
@@ -39,6 +40,8 @@ export interface Snapshot {
   chat: ChatMessage[] | null;
   /** AI lines by the seq of their ball. They come some seconds after it. */
   commentary: ReadonlyMap<number, string>;
+  /** The latest finished innings, of this match or the one before. */
+  summary: InningsSummary | null;
 }
 
 async function getJson(path: string, signal: AbortSignal) {
@@ -59,6 +62,7 @@ export class MatchStore {
     leaderboard: null,
     chat: null,
     commentary: new Map(),
+    summary: null,
   };
   /** Removed messages, in case one is in a list that was already on its way. */
   readonly #removed = new Set<string>();
@@ -66,6 +70,7 @@ export class MatchStore {
   #stopFeed = () => {};
   #retry: ReturnType<typeof setTimeout> | undefined;
   #chatRetry: ReturnType<typeof setTimeout> | undefined;
+  #reload: ReturnType<typeof setTimeout> | undefined;
 
   constructor(id: string) {
     this.#id = id;
@@ -121,6 +126,7 @@ export class MatchStore {
     this.#controller.abort();
     clearTimeout(this.#retry);
     clearTimeout(this.#chatRetry);
+    clearTimeout(this.#reload);
     this.#stopFeed();
     this.#stopFeed = () => {};
   }
@@ -157,6 +163,16 @@ export class MatchStore {
     const kept = [...commentary].filter(([seq]) => seq >= first);
     const added = lines.filter(({ source }) => source === "ai");
     this.#set({ commentary: new Map([...kept, ...added.map((l) => [l.seq, l.text] as const)]) });
+  }
+
+  async #loadSummary(): Promise<void> {
+    try {
+      const path = `/api/matches/${this.#id}/summaries`;
+      const { summaries } = await getJson(path, this.#controller.signal);
+      this.#set({ summary: summaries[0] ?? null });
+    } catch {
+      // The next connection tries again.
+    }
   }
 
   /** Lines for every listed ball. Those written from now on arrive over the live connection. */
@@ -228,9 +244,21 @@ export class MatchStore {
         if (status === "live") {
           void this.#loadChat();
           void this.#loadCommentary();
+          void this.#loadSummary();
         }
       },
       onLeaderboard: ({ run, leaderboard }) => this.#set({ leaderboard: { run, leaderboard } }),
+      onReload: () => {
+        clearTimeout(this.#reload);
+        // Spread out, because every fan is told at the same moment.
+        this.#reload = setTimeout(() => {
+          void this.#loadChat();
+          void this.#loadCommentary();
+          void this.#loadSummary();
+          void this.#loadLeaderboard();
+        }, Math.random() * RETRY_MS);
+      },
+      onSummary: (summary) => this.#set({ summary }),
       onCommentary: (line) => this.#addCommentary([line]),
       onChat: this.addChat,
       onChatRemoved: (id) => {

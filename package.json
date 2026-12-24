@@ -25,6 +25,8 @@
     "test:contract": "vitest run --project contract",
     "test:e2e": "playwright test",
     "test:load": "node tests/load/realtime.ts",
+    "test:scale": "node --env-file-if-exists=.env tests/scale/two-servers.ts",
+    "test:summary": "node --env-file=.env tests/ai/summary.ts",
     "test:moderation": "node --env-file=.env tests/ai/moderation.ts",
     "test:commentary": "node --env-file=.env tests/ai/commentary.ts",
     "test:ask": "node --env-file=.env tests/ai/ask.ts"

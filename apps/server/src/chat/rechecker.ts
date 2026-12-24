@@ -1,14 +1,15 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import type { Pool } from "pg";
+import { type LeaderLog, pause, runAsLeader } from "../db/leader.ts";
 import type { Moderator } from "./moderator.ts";
 
+const LOCK_ID = 727_004;
 const BATCH = 20;
 
 interface Options {
   db: Pool;
   moderator: Moderator;
   publish: (matchId: string, message: object) => void;
-  log: { error(error: unknown, message: string): void };
+  log: LeaderLog;
   intervalMs?: number;
 }
 
@@ -35,19 +36,14 @@ export async function recheckOnce({ db, moderator, publish }: Omit<Options, "log
   return rows.length;
 }
 
-/** Runs the check above now and then. Returns a function that stops it. */
+/** Runs the check above now and then, on one instance. Returns a function that stops it. */
 export function startRechecker(options: Options): () => Promise<void> {
-  const { log, intervalMs = 60_000 } = options;
-  const controller = new AbortController();
-  const { signal } = controller;
-  const running = (async () => {
+  const { db, log, intervalMs = 60_000 } = options;
+  return runAsLeader({ db, log, name: "Chat recheck", lockId: LOCK_ID }, async (client, signal) => {
     while (!signal.aborted) {
-      await recheckOnce(options).catch((error) => log.error(error, "Chat recheck failed"));
-      await sleep(intervalMs, undefined, { signal }).catch(() => {});
+      await client.query("SELECT 1"); // Fails if the lock was lost with the connection.
+      await recheckOnce(options);
+      await pause(intervalMs, signal);
     }
-  })();
-  return async () => {
-    controller.abort();
-    await running;
-  };
+  });
 }

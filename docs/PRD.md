@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress. Milestones 0 to 8 are built |
+| Status | In progress. Milestones 0 to 9 are built |
 | Last updated | 2026-12-24 |
-| Next step | Two hub instances with Redis, and the innings summary (milestone 9) |
+| Next step | Bonus: offline scorecard, wicket push, voice (milestone 10) |
 
 ## 1. Summary
 

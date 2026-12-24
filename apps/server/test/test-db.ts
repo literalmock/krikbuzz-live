@@ -17,6 +17,7 @@ export async function createTestDb({ migrated = true } = {}) {
   if (migrated) await migrate(db);
   return {
     db,
+    url: url.href,
     async drop() {
       await db.end();
       await admin.query(`DROP DATABASE ${name}`);

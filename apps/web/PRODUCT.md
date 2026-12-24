@@ -26,7 +26,7 @@ One live match, `demo`, bowled by our own simulator every 2.5 seconds between tw
 
 - Works from 360 px wide. The score stays visible while the fan uses any section.
 - Loading, empty and error states everywhere, and a visible connection state.
-- The AI innings summary is not built yet. Never show a control for something that does not work.
+- Never show a control for something that does not work.
 - Overs use cricket notation. Requirements: [docs/PRD.md](../../docs/PRD.md).
 
 ## Brand Commitments

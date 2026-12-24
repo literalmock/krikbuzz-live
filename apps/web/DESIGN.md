@@ -399,6 +399,9 @@ A form in a card. Card padding is 1rem with a 0.75rem gap, and 1.25rem with a 1r
 - **Form:** the same field as Chat. The button has a 1rem inline SVG sparkle before "Ask".
 - **Answers:** newest first. Inset fill, hairline border, 0.75rem corners, 1rem padding. The question is in small label, cobalt. The answer is in body, ink.
 
+### Innings summary
+A card at the top of the feed that opens and closes. Its heading has a chevron, "<team> innings" ("Last match:" before it once a new match is on), the AI label and the score in mono. Inside: the summary in body, then "Highlights" in small label over a numbered list of three. It starts open until two overs of the next innings have been bowled, and closed after that. The fan can change it at any time.
+
 ### AI label on feed cards
 "AI" in small label, cobalt, at the right end of the card heading. It marks a line written by the AI, which takes the place of the plain description. On a wicket it stands after OUT.
 

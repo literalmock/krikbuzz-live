@@ -1,5 +1,15 @@
+export interface Limiter {
+  /** Records an attempt. Returns 0 if allowed, or the seconds to wait. Refusals do not count. */
+  attempt(key: string): number | Promise<number>;
+  reset(key: string): void | Promise<void>;
+}
+/** The name keeps the counts of one limit apart from those of another. */
+export type CreateLimiter = (name: string, max: number, windowMs: number) => Limiter;
+
+export const inMemory: CreateLimiter = (_name, max, windowMs) => new RateLimiter(max, windowMs);
+
 /** Allows up to `max` attempts per key in any `windowMs`. Kept in memory, so per instance. */
-export class RateLimiter {
+export class RateLimiter implements Limiter {
   readonly #max: number;
   readonly #windowMs: number;
   readonly #now: () => number;

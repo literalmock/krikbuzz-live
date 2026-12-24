@@ -1,6 +1,7 @@
 import { type Ball, describe, type MatchState, play } from "@krikbuzz/shared";
 import type { ClientBase } from "pg";
 import { newDemoMatch, nextDelivery, type Random } from "../simulator/engine.ts";
+import { plainSummary } from "../summary/summaries.ts";
 
 /**
  * Bowls and stores one ball, starting a new run if the last match has ended.
@@ -62,6 +63,14 @@ export async function bowl(
       seq,
       describe(ball),
     ]);
+    const ended = state.innings[ball.innings - 1]?.complete === true;
+    if (ended) {
+      const { summary, highlights } = plainSummary(state, ball.innings === 1 ? 1 : 2);
+      await client.query(
+        "INSERT INTO innings_summaries (run_id, innings, summary, highlights) VALUES ($1, $2, $3, $4)",
+        [run.id, ball.innings, summary, JSON.stringify(highlights)],
+      );
+    }
     await client.query(
       "UPDATE match_runs SET state = $2, completed_at = CASE WHEN $3 THEN now() END WHERE id = $1",
       [run.id, JSON.stringify(state), state.result !== null],

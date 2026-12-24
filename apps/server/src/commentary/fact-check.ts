@@ -6,7 +6,7 @@ import { type Ball, ballLabel, surname } from "@krikbuzz/shared";
  */
 
 /** Details that sound natural in commentary, but that our data does not hold. */
-const INVENTED = new RegExp(
+export const INVENTED = new RegExp(
   `\\b(?:${[
     "covers?|mid-?wicket|mid-?o(?:n|ff)|square leg|fine leg|third man|long-?o(?:n|ff)|point|slips?|gully",
     "fence|ropes?|stands|crowd|stadium|spectators?|fans|roars?|cheers?|pitch|turf|weather",

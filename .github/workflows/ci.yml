@@ -20,7 +20,14 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U krikbuzz -h 127.0.0.1"
           --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:8-alpine
+        ports: ["6380:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 30
     env:
+      REDIS_URL: redis://127.0.0.1:6380
       DATABASE_URL: postgres://krikbuzz:krikbuzz@127.0.0.1:5432/krikbuzz
       # Used only inside this throwaway CI run.
       AUTH_SECRET: ci-only-secret-0123456789-0123456789
@@ -36,6 +43,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:scale
       - run: npm run build
       - name: Contract, load and browser tests
         run: |

@@ -2,6 +2,7 @@ import type { Ball, MatchState } from "@krikbuzz/shared";
 import type { Pool } from "pg";
 import type { AskJson } from "../ai/ask-json.ts";
 import { type LeaderLog, pause, runAsLeader } from "../db/leader.ts";
+import { writeSummary } from "../summary/writer.ts";
 import { writeLines } from "./writer.ts";
 
 const LOCK_ID = 727_003;
@@ -64,10 +65,13 @@ export function startCommentary(options: Options): () => Promise<void> {
     while (!signal.aborted) {
       const started = Date.now();
       await client.query("SELECT 1"); // Fails if the lock was lost with the connection.
-      await writeCommentary(options).catch((error) =>
+      try {
+        await writeCommentary(options);
+        await writeSummary(options);
+      } catch (error) {
         // A model that did not answer has already been logged.
-        log.warn({ reason: (error as Error).name }, "Commentary has to wait"),
-      );
+        log.warn({ reason: (error as Error).name }, "Commentary has to wait");
+      }
       await pause(Math.max(0, started + intervalMs - Date.now()), signal);
     }
   });
