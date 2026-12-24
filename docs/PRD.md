@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v2, awaiting review |
+| Status | Draft v3, awaiting review |
 | Last updated | 2026-12-24 |
 | Next step | Agree the open questions (section 13), then scaffold (milestone 1) |
 
@@ -183,7 +183,7 @@ If the AI is unavailable, the local filter decides. The message is queued for a 
 - The AI receives only that ball's stored fields. Output is rejected if it contains a number or player name that is not in the input.
 - Every ball gets an AI line, whether or not anyone is watching.
 - A template line appears only while the AI is failing or its output was rejected. That ball stays queued, and the AI line replaces the template once it succeeds. Each line is stored with its source, `ai` or `template`.
-- **Quota:** a ball every 2.5 s is about 34,500 balls a day. The worker groups waiting balls into one request to save tokens. At an estimated 200 tokens a ball that is about 7 million tokens a day, far above the roughly 200,000 a day reported for Groq's free plan. See open question 2.
+- **Quota:** a ball every 2.5 s is about 34,500 balls a day. The worker sends about 4 balls per request, which is about 8,600 requests a day. This fits the free Gemma 4 limits reported for the Gemini API (14,400 requests a day, 30 a minute, 16,000 tokens a minute). An AI line therefore arrives roughly 10 to 15 s after its ball. The batch size is configurable.
 
 ### M6b: Ask the match
 
@@ -226,7 +226,7 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
    |  AI worker (background)     |
    +---+-----------+----------+--+
        |           |          |
-   Postgres      Redis     Groq
+   Postgres      Redis     Gemini, Groq
    (truth)    (pub/sub,    (LLM)
               limits)
 ```
@@ -239,7 +239,7 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
 | Realtime | `ws` | The contract is plain WebSocket. Socket.IO uses its own protocol |
 | Database | Postgres | Transactions and unique constraints enforce seq, locking and no duplicates |
 | Pub/sub | Redis, behind an interface | In-memory for local development, Redis for 2 instances |
-| AI | Groq, behind an interface | Fast responses. The provider can change without touching features |
+| AI | Free tiers of Gemini API and Groq, behind an interface | No cost, separate quotas, and each can cover for the other |
 | Hosting | One VPS (4 GB RAM, 32 GB disk) with Docker Compose | Always on, and enough for two app instances, Postgres, Redis and Caddy |
 | Tests | Vitest, Playwright | Unit, contract and browser tests |
 
@@ -247,11 +247,15 @@ The server must run as an **always-on process**: the simulator never stops and s
 
 **AI models** (set by environment variables, checked against Groq's current list when the AI work starts):
 
-| Job | Model |
-|---|---|
-| Commentary | `openai/gpt-oss-20b` |
-| Ask the match, innings summary | `openai/gpt-oss-120b` |
-| Chat moderation | `openai/gpt-oss-safeguard-20b`, or `openai/gpt-oss-20b` if unavailable |
+| Job | First choice | Backup |
+|---|---|---|
+| Commentary | Gemma 4 (Gemini API) | Template, then retry |
+| Ask the match, innings summary | Gemini Flash-Lite | Groq `openai/gpt-oss-20b` |
+| Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Gemma 4, then the local filter |
+
+OpenRouter's free models are an optional last backup. They allow 50 requests a day, or 1,000 after buying 10 credits, which is too few for commentary.
+
+Google may use free-tier content to improve its products, so only match data, question text and chat text are sent, never a fan's name, email or ID.
 
 **VPS setup:** Caddy provides HTTPS and passes WebSockets through. HTTPS on a domain name is needed for the PWA, push and voice. Images are built in CI, not on the server. Only ports 22, 80 and 443 are open, log size is capped, and Postgres is backed up daily to somewhere off the server.
 
@@ -313,9 +317,9 @@ Each milestone ends in working software, passing tests and pushed commits.
 | # | Milestone | Covers |
 |---|---|---|
 | 0 | PRD and repository | This document |
-| 1 | Scaffold: workspaces, database, health check, CI, minimal deployment | Engineering |
+| 1 | Scaffold: workspaces, local database, health check, CI | Engineering |
 | 2 | Scoring function, simulator, ball storage and REST replay | M2 |
-| 3 | WebSocket hub, reconnect, 50-client test on the live link | M3 |
+| 3 | WebSocket hub, reconnect, 50-client test run locally | M3 |
 | 4 | Auth and roles | M1 |
 | 5 | Match centre UI: scoreboard and feed | M7 |
 | 6 | Predictions and leaderboard | M4 |
@@ -325,7 +329,7 @@ Each milestone ends in working software, passing tests and pushed commits.
 | 10 | PWA offline scorecard, then push, then voice | Bonus |
 | 11 | Accessibility pass, docs, walkthrough preparation | M7, Engineering |
 
-Deployment comes first because realtime behaviour depends on the host, and 20 points are measured on the live link.
+**Deployment is on hold** until the owner asks for it. Until then, work is only committed and pushed to GitHub. It is still needed before evaluation, because the 20 realtime points are measured on a live link. The 50-client test must be repeated there.
 
 ### Evaluation coverage
 
@@ -350,8 +354,8 @@ Deployment comes first because realtime behaviour depends on the host, and 20 po
 
 | Risk | Mitigation |
 |---|---|
-| Host sleeps, or drops idle sockets | Always-on host, heartbeats, checked in milestone 1 |
-| AI quota runs out during evaluation | Paid Groq plan with a spend limit, batching, queued retries, templates as a stopgap |
+| Host sleeps, or drops idle sockets | Always-on host, heartbeats, checked at first deployment |
+| AI quota runs out during evaluation | Batching, two free providers with separate quotas, queued retries, templates as a stopgap |
 | Slow AI delays chat | Short timeout, local filter first |
 | Over-strict moderation blocks cricket slang | Labelled test set with cricket phrases |
 | Evaluators' tests read the brief differently | Open questions below, tolerant inputs, extra fields only |
@@ -369,7 +373,7 @@ Work can start on the proposed defaults. Question 1 needs an answer before the f
 | # | Question | Proposed default |
 |---|---|---|
 | 1 | VPS details: provider, region, CPU count, operating system, domain name? | Region in or near India, Ubuntu LTS, at least 2 CPUs |
-| 2 | Will Groq be on the paid plan? | Yes, with a spend limit. On the free plan, only a small share of balls could have their own AI line |
+| 2 | What limits do the owner's Gemini and Groq accounts show? Published figures disagree | Use the free tiers above, confirm limits in both consoles before the AI work, and adjust the batch size |
 | 3 | Should "Ask the match" need a login? The brief does not say | Yes, to protect the AI quota |
 | 4 | Does "3 for the next one" mean either neighbour, or only the next bucket up? | Either neighbour |
 | 5 | Are over numbers 0-based or 1-based in the tests? | 1-based, and the same in ball messages and predictions |
