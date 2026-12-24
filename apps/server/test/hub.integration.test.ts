@@ -6,7 +6,7 @@ import { buildApp } from "../src/app.ts";
 import { bowl } from "../src/match/bowl.ts";
 import { Hub } from "../src/realtime/hub.ts";
 import { DEMO_MATCH_ID, startSimulator } from "../src/simulator/runner.ts";
-import { createTestDb } from "./test-db.ts";
+import { createTestDb, TEST_SECRET } from "./test-db.ts";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 let app: ReturnType<typeof buildApp>;
@@ -53,7 +53,7 @@ const range = (from: number, to: number) =>
 beforeAll(async () => {
   testDb = await createTestDb();
   hub = new Hub(testDb.db);
-  app = buildApp({ db: testDb.db, hub });
+  app = buildApp({ authSecret: TEST_SECRET, db: testDb.db, hub });
   await app.listen({ host: "127.0.0.1", port: 0 });
   base = `ws://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
   const stop = simulate(0);
@@ -169,7 +169,7 @@ test("a client that cannot keep up is dropped without holding up the others", as
 });
 
 test("shutting down tells clients and does not hang", async () => {
-  const other = buildApp({ db: testDb.db, hub: new Hub(testDb.db) });
+  const other = buildApp({ authSecret: TEST_SECRET, db: testDb.db, hub: new Hub(testDb.db) });
   await other.listen({ host: "127.0.0.1", port: 0 });
   const { port } = other.server.address() as AddressInfo;
   const socket = new WebSocket(`ws://127.0.0.1:${port}/ws?matchId=demo`);

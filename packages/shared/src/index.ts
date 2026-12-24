@@ -2,3 +2,4 @@ export * from "./buckets.ts";
 export * from "./errors.ts";
 export * from "./match.ts";
 export * from "./scoring.ts";
+export * from "./user.ts";

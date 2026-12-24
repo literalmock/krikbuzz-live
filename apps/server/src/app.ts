@@ -4,20 +4,26 @@ import fastifyStatic from "@fastify/static";
 import type { ApiError } from "@krikbuzz/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Pool } from "pg";
+import { createGuard } from "./auth/guard.ts";
+import { authRoutes } from "./auth/routes.ts";
+import { HttpError } from "./http-error.ts";
 import { matchRoutes } from "./match/routes.ts";
 import type { Hub } from "./realtime/hub.ts";
 import { attachWebSocket } from "./realtime/socket.ts";
+import { simulatorRoutes } from "./simulator/routes.ts";
 
 const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 
 interface AppOptions {
   db: Pool;
+  /** Signs login tokens. */
+  authSecret: string;
   /** Without a hub, the app serves HTTP only. */
   hub?: Hub;
   logLevel?: string;
 }
 
-export function buildApp({ db, hub, logLevel = "silent" }: AppOptions) {
+export function buildApp({ db, authSecret, hub, logLevel = "silent" }: AppOptions) {
   const app = Fastify({ logger: { level: logLevel } });
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
@@ -27,6 +33,7 @@ export function buildApp({ db, hub, logLevel = "silent" }: AppOptions) {
       status >= 500
         ? { error: { code: "INTERNAL", message: "Something went wrong" } }
         : { error: { code: error.code ?? "BAD_REQUEST", message: error.message } };
+    if (error instanceof HttpError) reply.headers(error.headers);
     return reply.status(status).send(body);
   });
 
@@ -34,6 +41,18 @@ export function buildApp({ db, hub, logLevel = "silent" }: AppOptions) {
     reply
       .status(404)
       .send({ error: { code: "NOT_FOUND", message: "Not found" } } satisfies ApiError),
+  );
+
+  // Some clients label an empty body as JSON. Treat it as no body, not as a mistake.
+  const parseJson = app.getDefaultJsonParser("error", "error");
+  app.removeContentTypeParser("application/json");
+  app.addContentTypeParser<string>(
+    "application/json",
+    { parseAs: "string" },
+    (request, body, done) => {
+      if (body === "") done(null, undefined);
+      else parseJson(request, body, done);
+    },
   );
 
   // Liveness: the exact response is part of the required contract.
@@ -52,7 +71,10 @@ export function buildApp({ db, hub, logLevel = "silent" }: AppOptions) {
     }
   });
 
+  const guard = createGuard(db, authSecret);
+  authRoutes(app, db, guard);
   matchRoutes(app, db);
+  simulatorRoutes(app, db, guard);
   if (hub) attachWebSocket(app, hub);
 
   // One origin for web and API once the web app is built. In development, Vite serves the web app.

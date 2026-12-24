@@ -4,7 +4,7 @@ import { buildApp } from "../src/app.ts";
 import { bowl } from "../src/match/bowl.ts";
 import { DEMO_MATCH_ID, startSimulator } from "../src/simulator/runner.ts";
 import { AWAY, HOME } from "../src/simulator/teams.ts";
-import { createTestDb } from "./test-db.ts";
+import { createTestDb, TEST_SECRET } from "./test-db.ts";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 let app: ReturnType<typeof buildApp>;
@@ -12,7 +12,7 @@ const silent = { info() {}, error() {} };
 
 beforeAll(async () => {
   testDb = await createTestDb();
-  app = buildApp({ db: testDb.db });
+  app = buildApp({ authSecret: TEST_SECRET, db: testDb.db });
   await testDb.db.query(
     "INSERT INTO matches (id, home_team, away_team, status) VALUES ($1, $2, $3, 'live')",
     [DEMO_MATCH_ID, HOME.name, AWAY.name],

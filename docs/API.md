@@ -10,8 +10,9 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 |---|---|---|---|
 | ✅ | [`GET /api/health`](#health) | Public | Is the server running? |
 | ✅ | [`GET /api/ready`](#health) | Public | Can it reach the database? |
-| 📝 | [`POST /api/auth/signup`](#auth) | Public | Create a fan account |
-| 📝 | [`POST /api/auth/login`](#auth) | Public | Get a token |
+| ✅ | [`POST /api/auth/signup`](#auth) | Public | Create a fan account |
+| ✅ | [`POST /api/auth/login`](#auth) | Public | Get a token |
+| ✅ | [`GET /api/auth/me`](#auth) | Logged in | Who am I? |
 | ✅ | [`GET /api/matches`](#matches) | Public | List matches with scores |
 | ✅ | [`GET /api/matches/:id`](#matches) | Public | One match with its full scorecard |
 | ✅ | [`GET /api/matches/:id/balls?since=<seq>`](#balls) | Public | Every ball after `seq` |
@@ -22,9 +23,9 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 | 📝 | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
 | 📝 | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
 | 📝 | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
-| 📝 | [`POST /api/matches/:id/simulate`](#simulator-control) | Admin | Control the simulator |
+| ✅ | [`POST /api/matches/:id/simulate`](#simulator-control) | Admin | Control the simulator |
 
-`ready`, `matches/:id`, `predictions/me` and `GET chat` are additions to the brief that the UI or operations need.
+`ready`, `auth/me`, `matches/:id`, `predictions/me` and `GET chat` are additions to the brief that the UI or operations need.
 
 ## Conventions
 
@@ -41,13 +42,13 @@ Every error has the same shape. `code` is for programs and does not change; `mes
 
 | HTTP | Meaning | Codes |
 |---|---|---|
-| 400 | Invalid input | ✅ `INVALID_SINCE`, 📝 `INVALID_INPUT` |
-| 401 | Missing or invalid login | 📝 `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
-| 403 | Not allowed for this role | 📝 `FORBIDDEN` |
+| 400 | Invalid input | ✅ `INVALID_SINCE`, `INVALID_INPUT` |
+| 401 | Missing or invalid login | ✅ `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
+| 403 | Not allowed for this role | ✅ `FORBIDDEN` |
 | 404 | Does not exist | ✅ `NOT_FOUND`, `MATCH_NOT_FOUND` |
-| 409 | Conflicts with current state | 📝 `EMAIL_TAKEN`, `PREDICTION_LOCKED`, `ALREADY_PREDICTED` |
+| 409 | Conflicts with current state | ✅ `EMAIL_TAKEN`, 📝 `PREDICTION_LOCKED`, `ALREADY_PREDICTED` |
 | 422 | Blocked by moderation | 📝 `MESSAGE_BLOCKED` |
-| 429 | Too many requests, with a `Retry-After` header | 📝 `RATE_LIMITED` |
+| 429 | Too many requests, with a `Retry-After` header | ✅ `RATE_LIMITED` |
 | 500 | Server fault. Details are logged, never returned | ✅ `INTERNAL` |
 | 503 | Database unreachable | ✅ `DATABASE_UNAVAILABLE` |
 
@@ -61,13 +62,13 @@ Requests the web framework rejects itself, such as malformed JSON, return 400 wi
 
 ## Auth
 
-📝 `POST /api/auth/signup`
+✅ `POST /api/auth/signup` returns 201
 
 ```json
 { "email": "fan@example.com", "password": "at least 8 characters", "name": "Asha" }
 ```
 
-📝 `POST /api/auth/login` takes `email` and `password`. Both return:
+✅ `POST /api/auth/login` takes `email` and `password`, and returns 200. Both respond with:
 
 ```json
 { "token": "...", "user": { "id": "...", "email": "fan@example.com", "name": "Asha", "role": "fan" } }
@@ -75,7 +76,12 @@ Requests the web framework rejects itself, such as malformed JSON, return 400 wi
 
 - Signup always creates a `fan`. A `role` in the request is ignored.
 - A failed login gives the same 401 whether or not the email exists.
+- Passwords are 8 to 200 characters and names 1 to 50. Emails ignore case.
+- Tokens last 7 days.
+- Limits: 300 signups and logins per address in 10 minutes, and 10 failed logins per address and account in 15 minutes.
 - Errors: 400, 401 (login), 409 `EMAIL_TAKEN` (signup), 429.
+
+✅ `GET /api/auth/me` returns `{ "user": {...} }` for the token sent, so the app can restore a session.
 
 ## Matches
 
@@ -235,4 +241,4 @@ A question the match data cannot answer still returns 200, with an answer that s
 
 ## Simulator control
 
-📝 `POST /api/matches/:id/simulate`, admin only. For `demo` it makes sure the simulator is running and returns `{ "matchId": "demo", "status": "running" }`. It never stops the demo. Errors: 401 without a token, 403 for fans, 404.
+✅ `POST /api/matches/:id/simulate`, admin only, no body needed. Returns `{ "matchId": "demo", "status": "running", "seq": 1112 }`. The demo always plays and restarts itself after a failure, so this only reports on it: `status` is `starting` if no ball was bowled in the last 5 seconds. It never stops the demo. Errors: 401 without a token, 403 for fans, 404.

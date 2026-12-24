@@ -54,7 +54,7 @@ It is one application, not a set of services. The parts are separate modules in 
 |---|---|
 | ✅ Scoring engine | One pure function that applies cricket's rules to a ball. Used by server and client |
 | ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
-| ✅ HTTP API | Matches and balls now. Login, predictions, chat and Ask to come |
+| ✅ HTTP API | Matches, balls, login and roles now. Predictions, chat and Ask to come |
 | ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
 | 📝 AI worker | Writes commentary and summaries in the background |
 | 📝 Web app | A plain live scoreboard today. The full design is to come |
@@ -70,7 +70,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ Realtime | `ws` | The brief needs plain WebSocket. Socket.IO uses its own protocol |
 | 📝 Pub/sub | Redis, behind an interface | Links hubs on several instances. One instance can work in memory |
 | 📝 AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
-| 📝 Login | argon2id, signed tokens | Standard password hashing. Any instance can check a token |
+| ✅ Login | argon2id (built into Node), signed tokens with `jose` | Standard password hashing. Any instance can check a token |
 | ✅ Tests | Vitest | 📝 Playwright joins with the real UI |
 | ✅ Tooling | npm workspaces, Biome, GitHub Actions, Docker Compose | |
 | 📝 Hosting | One VPS (4 GB RAM, 32 GB disk), Docker Compose, Caddy | Always on, with room for two instances |
@@ -169,8 +169,10 @@ If Postgres is down, play stops until it returns. That is deliberate: the altern
 
 - ✅ SQL is always parameterised. Server errors are logged, and clients see only a general message.
 - ✅ Secrets live in environment variables. `.env` is never committed.
-- 📝 Roles are checked on the server for every admin request, against the database.
-- 📝 Login, chat and Ask are rate limited.
+- ✅ Passwords are stored as argon2id hashes. A token holds only the user's id and expires after 7 days.
+- ✅ Roles are checked on the server for every request, against the database, so a change applies at once.
+- ✅ The admin account comes from environment variables. Signing up always creates a fan.
+- ✅ Signup and login are rate limited. 📝 Chat and Ask will be. Limits are held in memory per instance until Redis is added.
 - 📝 Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
 
 ## Growing to 100,000 fans
@@ -189,6 +191,7 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 
 - The server must always be on, because the simulator never stops. A host that sleeps when idle will not work.
 - Web app and API share one address, which avoids cross-origin setup.
+- The server must be told to trust Caddy's forwarded address, or every fan would share one rate limit.
 - A domain name is required, since the offline app, push and voice need HTTPS.
 - Images are built in CI. Only ports 22, 80 and 443 are open, logs are size-limited, and the database is backed up daily to another place.
 
@@ -199,6 +202,7 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `packages/shared` | Scoring engine, match types, prediction buckets |
 | `apps/server/src/match` | Storing balls, match queries and routes |
 | `apps/server/src/simulator` | Teams, ball generation, the loop that keeps the demo live |
+| `apps/server/src/auth` | Accounts, passwords, tokens and role checks |
 | `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |
 | `apps/server/src/db` | Connection and migrations |
 | `apps/web` | React client, including the reconnecting feed |

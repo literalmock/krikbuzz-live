@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app shows a plain live scoreboard for now. Login, predictions, chat and AI are still to come.
+**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The API has sign up, login and roles. The web app shows a plain live scoreboard for now. Predictions, chat and AI are still to come.
 
 - [Product requirements](docs/PRD.md): scope, milestones and open questions
 - [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows
@@ -16,6 +16,7 @@ You need Node 26 and Docker.
 ```sh
 npm install
 cp .env.example .env
+# Fill in AUTH_SECRET in .env (the file says how), then:
 npm run db:up     # Postgres in Docker
 npm run dev       # API on :4000, web on http://localhost:5173
 ```
@@ -29,7 +30,7 @@ Migrations run when the server starts. If port 4000 is taken, change `PORT` in `
 | `npm run lint` / `npm run format` | Check / fix style                                                               |
 | `npm run typecheck`               | Type-check every package                                                        |
 | `npm test`                        | Unit and integration tests (integration needs `db:up`)                          |
-| `npm run test:contract`           | API contract tests against a running server. Set `TARGET_URL` to test another one |
+| `npm run test:contract`           | API contract tests against a running server. Set `TARGET_URL` to test another one, and `ADMIN_EMAIL` and `ADMIN_PASSWORD` to include the admin test |
 | `npm run test:load` | 50 fans on a running server: speed, order and reconnects. Also uses `TARGET_URL` |
 | `npm run build` then `npm start`  | Serve web and API together on :4000                                             |
 

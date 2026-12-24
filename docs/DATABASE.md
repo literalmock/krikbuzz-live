@@ -126,12 +126,12 @@ One row per delivery. Rows are only ever added.
 
 Indexes: the primary key serves replay (`seq > since`, in order). `(run_id, innings, over)` finds the balls of one over.
 
-### 📝 `users`
+### ✅ `users`
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid | Primary key |
-| `email` | text | Unique, ignoring case |
+| `email` | text | Unique. Always stored in lowercase |
 | `password_hash` | text | argon2id |
 | `name` | text | Shown in chat and on the leaderboard |
 | `role` | text | `fan` or `admin`, default `fan` |
@@ -197,7 +197,7 @@ The lock allows one ball at a time, so `seq` has no gaps or repeats. If anything
 | ✅ One simulator across all servers | Advisory lock, released if its connection drops |
 | ✅ Each migration runs once | Advisory lock and `schema_migrations` |
 | 📝 One prediction per fan per over | Unique constraint |
-| 📝 One account per email | Unique index on lowercase email |
+| ✅ One account per email | Unique constraint, and a check that it is lowercase |
 
 ## Design decisions
 

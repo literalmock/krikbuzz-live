@@ -1,4 +1,5 @@
 import { buildApp } from "./app.ts";
+import { ensureAdmin } from "./auth/users.ts";
 import { loadConfig } from "./config.ts";
 import { migrate } from "./db/migrate.ts";
 import { createPool } from "./db/pool.ts";
@@ -8,7 +9,7 @@ import { startSimulator } from "./simulator/runner.ts";
 const config = loadConfig();
 const db = createPool(config.DATABASE_URL);
 const hub = new Hub(db);
-const app = buildApp({ db, hub, logLevel: config.LOG_LEVEL });
+const app = buildApp({ db, authSecret: config.AUTH_SECRET, hub, logLevel: config.LOG_LEVEL });
 db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
 let stopSimulator = async () => {};
 app.addHook("onClose", async () => {
@@ -23,6 +24,9 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 try {
   const applied = await migrate(db);
   if (applied.length > 0) app.log.info({ applied }, "Migrations applied");
+  if (config.ADMIN_EMAIL && config.ADMIN_PASSWORD) {
+    await ensureAdmin(db, config.ADMIN_EMAIL, config.ADMIN_PASSWORD);
+  }
   await app.listen({ host: config.HOST, port: config.PORT });
   stopSimulator = startSimulator({
     db,

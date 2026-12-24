@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { buildApp } from "../src/app.ts";
+import { TEST_SECRET } from "./test-db.ts";
 
 const healthy = { query: async () => ({ rows: [] }) } as never;
 const broken = {
@@ -9,26 +10,28 @@ const broken = {
 } as never;
 
 test("health returns exactly the contract response, even without a database", async () => {
-  const response = await buildApp({ db: broken }).inject("/api/health");
+  const response = await buildApp({ authSecret: TEST_SECRET, db: broken }).inject("/api/health");
   expect(response.statusCode).toBe(200);
   expect(response.json()).toEqual({ status: "ok" });
 });
 
 test("ready reports the database state without leaking details", async () => {
-  expect((await buildApp({ db: healthy }).inject("/api/ready")).statusCode).toBe(200);
-  const response = await buildApp({ db: broken }).inject("/api/ready");
+  expect(
+    (await buildApp({ authSecret: TEST_SECRET, db: healthy }).inject("/api/ready")).statusCode,
+  ).toBe(200);
+  const response = await buildApp({ authSecret: TEST_SECRET, db: broken }).inject("/api/ready");
   expect(response.statusCode).toBe(503);
   expect(response.body).not.toContain("secret-host");
 });
 
 test("unknown API routes use the shared error shape", async () => {
-  const response = await buildApp({ db: healthy }).inject("/api/nope");
+  const response = await buildApp({ authSecret: TEST_SECRET, db: healthy }).inject("/api/nope");
   expect(response.statusCode).toBe(404);
   expect(response.json()).toEqual({ error: { code: "NOT_FOUND", message: "Not found" } });
 });
 
 test("unexpected errors hide their message, client errors keep theirs", async () => {
-  const app = buildApp({ db: healthy });
+  const app = buildApp({ authSecret: TEST_SECRET, db: healthy });
   app.get("/boom", () => {
     throw new Error("secret detail");
   });

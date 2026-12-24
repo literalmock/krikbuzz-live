@@ -22,6 +22,10 @@ jobs:
           --health-interval 2s --health-timeout 3s --health-retries 30
     env:
       DATABASE_URL: postgres://krikbuzz:krikbuzz@127.0.0.1:5432/krikbuzz
+      # Used only inside this throwaway CI run.
+      AUTH_SECRET: ci-only-secret-0123456789-0123456789
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: ci-only-password
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
