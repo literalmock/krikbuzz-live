@@ -2,6 +2,7 @@ import { currentInnings, scoreOf } from "@krikbuzz/shared";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccountPanel } from "./account/AccountPanel.tsx";
 import { restoreSession, useSession } from "./account/session.ts";
+import { type Answered, AskPanel } from "./ask/AskPanel.tsx";
 import { ChatPanel } from "./chat/ChatPanel.tsx";
 import type { FeedStatus } from "./live/feed.ts";
 import { MatchStore } from "./live/match-store.ts";
@@ -14,12 +15,12 @@ import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { Tabs } from "./ui/Tabs.tsx";
 import { ThemeButton } from "./ui/ThemeButton.tsx";
 
-/** Ask joins these tabs when it is built. */
 const TABS = [
   { id: "feed", label: "Feed" },
   { id: "scorecard", label: "Scorecard" },
   { id: "predict", label: "Predict" },
   { id: "chat", label: "Chat" },
+  { id: "ask", label: "Ask" },
 ] as const;
 type View = (typeof TABS)[number]["id"];
 const isView = (hash: string): hash is View => TABS.some(({ id }) => id === hash);
@@ -39,7 +40,7 @@ const show = (view: View) => {
 };
 
 export function App() {
-  const { match, status, problem, latest, leaderboard, chat } = useSyncExternalStore(
+  const { match, status, problem, latest, leaderboard, chat, commentary } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
   );
@@ -48,6 +49,8 @@ export function App() {
   const wide = useMediaQuery("(min-width: 60rem)");
   const [board, setBoard] = useState<HTMLElement | null>(null);
   const boardGone = useScrolledPast(board);
+  // Kept here, so that looking at another tab does not lose the answers.
+  const [answers, setAnswers] = useState<Answered[]>([]);
   const content = useRef<HTMLDivElement>(null);
 
   useEffect(() => void restoreSession(), []);
@@ -80,7 +83,7 @@ export function App() {
     </div>
   );
   const feed = match ? (
-    <Feed match={match} latest={latest} onLoadEarlier={store.loadEarlier} />
+    <Feed match={match} latest={latest} commentary={commentary} onLoadEarlier={store.loadEarlier} />
   ) : (
     loading
   );
@@ -95,7 +98,14 @@ export function App() {
   ) : (
     loading
   );
-  const panels: Record<View, typeof feed> = { feed, scorecard, predict, chat: chatPanel };
+  const ask = (
+    <AskPanel
+      matchId={MATCH_ID}
+      answers={answers}
+      onAnswer={(answered) => setAnswers((list) => [answered, ...list].slice(0, 20))}
+    />
+  );
+  const panels: Record<View, typeof feed> = { feed, scorecard, predict, chat: chatPanel, ask };
   // On a wide screen the feed always shows, so only the others are tabs.
   const tabs = wide ? TABS.filter(({ id }) => id !== "feed") : TABS;
   const selected = wide && view === "feed" ? "scorecard" : view;

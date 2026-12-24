@@ -355,7 +355,7 @@ The only icons in the interface are the sun and moon on the theme button, drawn 
 
 ### Navigation
 - **Top bar:** 3.25rem high, chalk, with a hairline below. It holds the wordmark, team codes, connection badge, account link and theme button. When the scoreboard is out of view it shows the score. In a chase it also shows the runs needed, if there is room. Wide screens keep the wordmark.
-- **Tabs:** Feed, Scorecard, Predict and Chat, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. From 60rem the feed always shows, and the other tabs sit at the top of the right column.
+- **Tabs:** Feed, Scorecard, Predict, Chat and Ask, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. From 60rem the feed always shows, and the other tabs sit at the top of the right column.
 
 ### Scoreboard
 The most important card. It shows the batting side, innings badge, total, overs and run rates. Below come this over's balls, the match situation, the two batters and the bowler.
@@ -393,6 +393,15 @@ A form in a card. Card padding is 1rem with a 0.75rem gap, and 1.25rem with a 1r
 - **List:** scrolls by itself, so the field stays in reach. It follows new messages unless the fan has scrolled up.
 - **Form:** below a hairline, the field and a "Send" button in a row, 0.5rem apart. A visitor sees "Log in to chat" instead. If a message is refused, a sentence below says why and the text stays in the field.
 
+### Ask panel
+- **Header:** "Ask the match" in headline, and one line of small body in soft ink.
+- **Chips:** example questions as pills, 2.75rem high, inset fill, hairline border that turns cobalt on hover. One tap asks the question.
+- **Form:** the same field as Chat. The button has a 1rem inline SVG sparkle before "Ask".
+- **Answers:** newest first. Inset fill, hairline border, 0.75rem corners, 1rem padding. The question is in small label, cobalt. The answer is in body, ink.
+
+### AI label on feed cards
+"AI" in small label, cobalt, at the right end of the card heading. It marks a line written by the AI, which takes the place of the plain description. On a wicket it stands after OUT.
+
 ### Loading, empty and error states
 Loading shows raised grey shapes in place of the content. The scoreboard card holds the message when the match has not started or cannot be reached. An empty feed is one card with one plain sentence.
 
@@ -415,28 +424,3 @@ Loading shows raised grey shapes in place of the content. The scoreboard card ho
 - **Don't** write labels in capitals, except the few listed under Voice.
 - **Don't** add decorative motion.
 - **Don't** show a control for a feature that is not built.
-
-## Planned components
-
-**Not built yet.** Nothing in this section exists in the app. These are the values from the approved prototype, kept for later milestones. Colour names are the roles above, and sizes are in pixels as the prototype gives them. Text styles are the ones in Typography. When a component is built, move it to Components and delete it here.
-
-### Tabs still to come
-- Ask joins the tabs after Chat: Feed, Scorecard, Predict, Chat, Ask on a phone, and the last four in the right column on wide screens. The owner agreed this order, because the prototype has no scorecard.
-
-### Ask panel
-- **Header:** "Ask the match" in headline, `ink`. Below it, 4px away, "Verified answers computed directly from stored balls." in small body, `ink-soft`. Parts of the panel are 12px apart.
-- **Chips:** they wrap, with an 8px gap. Each is a pill (fully round) with `inset` fill, 1px `line` border, 4px by 12px padding and small label text in `ink`. The border turns `primary` on hover. Examples: "Top scorer?", "Last wicket?". A chip fills in the question and shows its answer.
-- **Form:** the same field as Chat, with no border above. The placeholder is "Ask about scores, overs, or wickets...".
-- **Ask button:** a main button with 8px by 12px padding. A 16px sparkle icon sits before the label with a 4px gap.
-- **Answer:** `inset` fill, 1px `line` border, 12px radius, 16px padding, 4px gap. The question is in small label, `primary`. The answer is in body, `ink`.
-
-### AI label on feed cards
-- The text "AI" in small label, `primary`. It sits at the right end of the card heading, where OUT sits for a wicket. It has no fill and no border.
-- The prototype puts it on cards with AI commentary. A wicket card shows OUT and no AI label. How to show both is still to be decided.
-
-### Where the app's rules differ
-The built app is stricter than the prototype in three places. Follow the app when building these.
-
-- Buttons, chips and fields need a 44px tap height. The prototype's are shorter.
-- Field text is 16px and field borders use `outline`.
-- The app loads no icon font. Draw the sparkle as an inline SVG.

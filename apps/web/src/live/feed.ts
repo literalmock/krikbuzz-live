@@ -8,12 +8,20 @@ export interface Leaderboard {
   leaderboard: LeaderboardRow[];
 }
 
+/** What was said about one ball. */
+export interface CommentaryLine {
+  seq: number;
+  text: string;
+  source: "ai" | "template";
+}
+
 type Message =
   | Ball
   | { type: "ready" }
   | ({ type: "leaderboard" } & Leaderboard)
   | ({ type: "chat" } & ChatMessage)
-  | { type: "chat_removed"; id: string };
+  | { type: "chat_removed"; id: string }
+  | ({ type: "commentary" } & CommentaryLine);
 
 interface FeedOptions {
   /** Such as "wss://example.com/ws". */
@@ -26,6 +34,7 @@ interface FeedOptions {
   onLeaderboard?: (leaderboard: Leaderboard) => void;
   onChat?: (message: ChatMessage) => void;
   onChatRemoved?: (id: string) => void;
+  onCommentary?: (line: CommentaryLine) => void;
   /** Replaceable in tests. */
   random?: () => number;
 }
@@ -45,7 +54,17 @@ export function reconnectDelay(failures: number, random: () => number = Math.ran
  * order, however often that happens. Returns a function that stops it.
  */
 export function followMatch(options: FeedOptions): () => void {
-  const { url, matchId, onBall, onStatus, onLeaderboard, onChat, onChatRemoved, random } = options;
+  const {
+    url,
+    matchId,
+    onBall,
+    onStatus,
+    onLeaderboard,
+    onChat,
+    onChatRemoved,
+    onCommentary,
+    random,
+  } = options;
   let last = options.since;
   let failures = 0;
   let reconnecting = false;
@@ -86,6 +105,7 @@ export function followMatch(options: FeedOptions): () => void {
       const message = JSON.parse(data) as Message;
       if (message.type === "ready") onStatus?.("live"); // Every missed ball has arrived.
       if (message.type === "leaderboard") onLeaderboard?.(message);
+      if (message.type === "commentary") onCommentary?.(message);
       if (message.type === "chat_removed") onChatRemoved?.(message.id);
       if (message.type === "chat") {
         const { type: _, ...chat } = message;

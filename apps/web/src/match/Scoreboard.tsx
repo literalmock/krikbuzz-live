@@ -3,13 +3,14 @@ import {
   currentInnings,
   formatOvers,
   OVERS_PER_INNINGS,
+  plural,
   scoreOf,
 } from "@krikbuzz/shared";
 import type { Ref } from "react";
 import type { LiveMatch } from "../live/match-store.ts";
 import { BallMarker } from "./BallMarker.tsx";
 import { Crease } from "./Crease.tsx";
-import { chaseOf, codeOf, plural, projectedOf } from "./describe.ts";
+import { chaseOf, codeOf, projectedOf } from "./describe.ts";
 
 /** The one sentence that says how the match stands. */
 function situation({ state, previousResult }: LiveMatch): string | null {

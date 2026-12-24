@@ -8,12 +8,12 @@ import {
   type OverStatus,
   overStatus,
   type Prediction,
+  plural,
   pointsFor,
 } from "@krikbuzz/shared";
 import { type FormEvent, useState } from "react";
 import { type Session, useSession } from "../account/session.ts";
 import type { Leaderboard, LiveMatch } from "../live/match-store.ts";
-import { plural } from "../match/describe.ts";
 import { usePredictions } from "./usePredictions.ts";
 
 const range = (bucket: Bucket) => bucket.replace("-", "–");

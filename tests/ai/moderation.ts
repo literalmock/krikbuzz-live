@@ -1,13 +1,15 @@
 /* Tries the labelled messages on the real AI. Needs GROQ_API_KEY and uses about 4 requests. */
-import { createGroq } from "../../apps/server/src/ai/groq.ts";
+import { createAskJson } from "../../apps/server/src/ai/ask-json.ts";
+import { modelsFor } from "../../apps/server/src/ai/models.ts";
 import { createModerator } from "../../apps/server/src/chat/moderator.ts";
 import { loadConfig } from "../../apps/server/src/config.ts";
-import { CLEAR_ABUSE, FINE, HIDDEN_ABUSE } from "./messages.ts";
+import { CLEAR_ABUSE, FINE, HIDDEN_ABUSE } from "./chat-messages.ts";
 
-const { GROQ_API_KEY: apiKey, MODERATION_MODELS: models } = loadConfig();
-if (!apiKey) throw new Error("Set GROQ_API_KEY in .env first");
+const config = loadConfig();
 const log = { warn: (details: object, message: string) => console.warn(message, details) };
-const moderator = createModerator(createGroq({ apiKey, models, log }), 15_000);
+const models = modelsFor(config.MODERATION_MODELS, config);
+if (models.length === 0) throw new Error("Set GROQ_API_KEY in .env first");
+const moderator = createModerator(createAskJson({ models, log }), 15_000);
 
 const cases = [
   ...FINE.map((text) => ({ text, blocked: false })),

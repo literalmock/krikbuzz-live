@@ -672,6 +672,18 @@ abbr {
   text-wrap: pretty;
 }
 
+.feed-tags {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.feed-ai {
+  font: var(--label-sm);
+  letter-spacing: 0.2px;
+  color: var(--primary);
+}
+
 .feed-out {
   font: var(--label-sm);
   letter-spacing: 0.2px;
@@ -1053,6 +1065,82 @@ abbr {
 
 .chat-form .button-main {
   flex: none;
+}
+
+/* Ask */
+
+.ask {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ask h2 {
+  font: var(--headline);
+  letter-spacing: -0.2px;
+}
+
+.ask-intro {
+  margin-top: 0.25rem;
+  font: var(--body-sm);
+  color: var(--ink-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chips button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  font: var(--label-sm);
+  letter-spacing: 0.2px;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: 99rem;
+  transition: border-color 120ms ease-out;
+}
+
+.chips button:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.ask-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ask-form .field {
+  flex: 1;
+}
+
+.ask-form .button-main {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.answers {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.answer {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.answer h3 {
+  font: var(--label-sm);
+  letter-spacing: 0.2px;
+  color: var(--primary);
 }
 
 /* Buttons and forms */

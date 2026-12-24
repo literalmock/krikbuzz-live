@@ -1,0 +1,147 @@
+import type { ApiError } from "@krikbuzz/shared";
+import { type FormEvent, useState } from "react";
+import { logOut, type Session, useSession } from "../account/session.ts";
+
+const EXAMPLES = ["Top scorer?", "Last wicket?", "What happened in over 1?", "Best bowler?"];
+
+export interface Answered {
+  id: number;
+  question: string;
+  answer: string;
+}
+
+async function ask(
+  matchId: string,
+  session: Session,
+  question: string,
+): Promise<{ answer: string } | { problem: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/matches/${matchId}/ask`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${session.token}`, "content-type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+  } catch {
+    return { problem: "Your question was not sent. Check your connection and try again." };
+  }
+  const body: { answer: string } | ApiError | null = await response.json().catch(() => null);
+  if (body && "answer" in body) return body;
+  switch (body?.error.code) {
+    case "RATE_LIMITED": {
+      const wait = response.headers.get("retry-after");
+      return { problem: `You are asking too fast. Try again in ${wait} s.` };
+    }
+    case "UNAUTHENTICATED":
+      logOut();
+      return { problem: "Your login has ended. Log in again to ask." };
+    default:
+      return { problem: "Your question was not answered. Try again in a moment." };
+  }
+}
+
+export function AskPanel({
+  matchId,
+  answers,
+  onAnswer,
+}: {
+  matchId: string;
+  /** Newest first. */
+  answers: Answered[];
+  onAnswer: (answered: Answered) => void;
+}) {
+  const session = useSession();
+  const [text, setText] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function submit(question: string) {
+    if (!session || asking || !question.trim()) return;
+    setAsking(true);
+    setProblem(null);
+    const result = await ask(matchId, session, question);
+    setAsking(false);
+    if ("problem" in result) {
+      setProblem(result.problem);
+      return;
+    }
+    setText("");
+    onAnswer({ id: Date.now(), question: question.trim(), answer: result.answer });
+  }
+
+  return (
+    <section className="ask" aria-labelledby="ask-title">
+      <header>
+        <h2 id="ask-title">Ask the match</h2>
+        <p className="ask-intro">Verified answers computed directly from stored balls.</p>
+      </header>
+      {session ? (
+        <>
+          {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields. */}
+          <div className="chips" role="group" aria-label="Example questions">
+            {EXAMPLES.map((question) => (
+              <button
+                key={question}
+                type="button"
+                disabled={asking}
+                onClick={() => {
+                  setText(question);
+                  void submit(question);
+                }}
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+          <form
+            className="ask-form"
+            onSubmit={(event: FormEvent) => {
+              event.preventDefault();
+              void submit(text);
+            }}
+          >
+            <label className="field">
+              <span className="sr-only">Your question</span>
+              <input
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                maxLength={300}
+                placeholder="Ask about scores, overs, or wickets..."
+                autoComplete="off"
+                enterKeyHint="send"
+              />
+            </label>
+            <button type="submit" className="button-main" disabled={asking || !text.trim()}>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M7 1.5 8.6 6l4.4 1.5L8.6 9 7 13.5 5.4 9 1 7.5 5.4 6zM13 10l.7 1.8 1.8.7-1.8.7L13 15l-.7-1.8-1.8-.7 1.8-.7z"
+                />
+              </svg>
+              {asking ? "Asking…" : "Ask"}
+            </button>
+          </form>
+        </>
+      ) : (
+        <div>
+          <a className="button-main" href="#account">
+            Log in to ask
+          </a>
+        </div>
+      )}
+      {problem && (
+        <p className="form-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <div className="answers" aria-live="polite">
+        {answers.map(({ id, question, answer }) => (
+          <article key={id} className="answer">
+            <h3>{question}</h3>
+            <p>{answer}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

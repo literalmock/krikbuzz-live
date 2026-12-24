@@ -5,7 +5,7 @@ import {
   type MatchResult,
   type MatchState,
 } from "@krikbuzz/shared";
-import { type FeedStatus, followMatch, type Leaderboard } from "./feed.ts";
+import { type CommentaryLine, type FeedStatus, followMatch, type Leaderboard } from "./feed.ts";
 
 export type { Leaderboard };
 
@@ -37,6 +37,8 @@ export interface Snapshot {
   leaderboard: Leaderboard | null;
   /** Oldest first. Null until it has loaded. */
   chat: ChatMessage[] | null;
+  /** AI lines by the seq of their ball. They come some seconds after it. */
+  commentary: ReadonlyMap<number, string>;
 }
 
 async function getJson(path: string, signal: AbortSignal) {
@@ -56,6 +58,7 @@ export class MatchStore {
     latest: null,
     leaderboard: null,
     chat: null,
+    commentary: new Map(),
   };
   /** Removed messages, in case one is in a list that was already on its way. */
   readonly #removed = new Set<string>();
@@ -91,6 +94,7 @@ export class MatchStore {
     // The match may have moved on, or ended, while this was loading.
     if (now?.run !== match.run || now.balls[0]?.seq !== first.seq) return;
     this.#set({ match: { ...now, ...loaded, balls: [...loaded.balls, ...now.balls] } });
+    void this.#loadCommentary();
   };
 
   /** Adds a message, such as the fan's own, which arrives both as a reply and as a broadcast. */
@@ -143,6 +147,27 @@ export class MatchStore {
       this.#set({ leaderboard: await getJson(path, this.#controller.signal) });
     } catch {
       // The next finished over brings a new one.
+    }
+  }
+
+  #addCommentary(lines: CommentaryLine[]): void {
+    const { commentary, match } = this.#snapshot;
+    const first = match?.balls[0]?.seq ?? 0;
+    // Lines for balls that are no longer listed are let go.
+    const kept = [...commentary].filter(([seq]) => seq >= first);
+    const added = lines.filter(({ source }) => source === "ai");
+    this.#set({ commentary: new Map([...kept, ...added.map((l) => [l.seq, l.text] as const)]) });
+  }
+
+  /** Lines for every listed ball. Those written from now on arrive over the live connection. */
+  async #loadCommentary(): Promise<void> {
+    const first = this.#snapshot.match?.balls[0]?.seq;
+    if (!first) return;
+    try {
+      const path = `/api/matches/${this.#id}/commentary?since=${first - 1}`;
+      this.#addCommentary((await getJson(path, this.#controller.signal)).commentary);
+    } catch {
+      // The plain descriptions stay. The next connection tries again.
     }
   }
 
@@ -200,9 +225,13 @@ export class MatchStore {
         const wasAway = this.#snapshot.status === "catching-up";
         this.#set({ status });
         if (status === "live" && wasAway) void this.#loadLeaderboard();
-        if (status === "live") void this.#loadChat();
+        if (status === "live") {
+          void this.#loadChat();
+          void this.#loadCommentary();
+        }
       },
       onLeaderboard: ({ run, leaderboard }) => this.#set({ leaderboard: { run, leaderboard } }),
+      onCommentary: (line) => this.#addCommentary([line]),
       onChat: this.addChat,
       onChatRemoved: (id) => {
         this.#removed.add(id);

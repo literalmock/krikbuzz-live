@@ -1,4 +1,4 @@
-import { type Ball, type MatchState, play } from "@krikbuzz/shared";
+import { type Ball, describe, type MatchState, play } from "@krikbuzz/shared";
 import type { ClientBase } from "pg";
 import { newDemoMatch, nextDelivery, type Random } from "../simulator/engine.ts";
 
@@ -56,6 +56,12 @@ export async function bowl(
       "INSERT INTO balls (match_id, seq, run_id, innings, over, data) VALUES ($1, $2, $3, $4, $5, $6)",
       [matchId, seq, run.id, ball.innings, ball.over, JSON.stringify(ball)],
     );
+    // The plain line stands until the AI has written a better one, so no ball is ever forgotten.
+    await client.query("INSERT INTO commentary (match_id, seq, body) VALUES ($1, $2, $3)", [
+      matchId,
+      seq,
+      describe(ball),
+    ]);
     await client.query(
       "UPDATE match_runs SET state = $2, completed_at = CASE WHEN $3 THEN now() END WHERE id = $1",
       [run.id, JSON.stringify(state), state.result !== null],

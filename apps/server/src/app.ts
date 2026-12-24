@@ -4,10 +4,13 @@ import fastifyStatic from "@fastify/static";
 import type { ApiError } from "@krikbuzz/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Pool } from "pg";
+import { type Asker, createAsker } from "./ask/ask.ts";
+import { askRoutes } from "./ask/routes.ts";
 import { createGuard } from "./auth/guard.ts";
 import { authRoutes } from "./auth/routes.ts";
 import { createModerator, type Moderator } from "./chat/moderator.ts";
 import { chatRoutes } from "./chat/routes.ts";
+import { commentaryRoutes } from "./commentary/routes.ts";
 import { HttpError } from "./http-error.ts";
 import { matchRoutes } from "./match/routes.ts";
 import { predictionRoutes } from "./predictions/routes.ts";
@@ -25,6 +28,8 @@ interface AppOptions {
   hub?: Hub;
   /** Without one, only the word filter checks chat. */
   moderator?: Moderator;
+  /** Without one, Ask understands only common questions. */
+  asker?: Asker;
   logLevel?: string;
 }
 
@@ -87,6 +92,8 @@ export function buildApp(options: AppOptions) {
     moderator,
     publish: (matchId, message) => hub?.publish(matchId, message),
   });
+  commentaryRoutes(app, db);
+  askRoutes(app, guard, options.asker ?? createAsker(db, null));
   simulatorRoutes(app, db, guard);
   if (hub) attachWebSocket(app, hub);
 

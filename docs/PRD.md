@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress. Milestones 0 to 7 are built |
+| Status | In progress. Milestones 0 to 8 are built |
 | Last updated | 2026-12-24 |
-| Next step | AI commentary and Ask the match (milestone 8) |
+| Next step | Two hub instances with Redis, and the innings summary (milestone 9) |
 
 ## 1. Summary
 
@@ -141,20 +141,19 @@ If the AI is unavailable, the local filter decides. The message is queued for a 
 
 ### M6a: Commentary
 
-- The ball is broadcast first. A background worker then produces the line and sends it as a `commentary` message.
-- The AI receives only that ball's stored fields. Output is rejected if it contains a number or player name that is not in the input.
-- Every ball gets an AI line, whether or not anyone is watching.
-- A template line appears only while the AI is failing or its output was rejected. That ball stays queued, and the AI line replaces the template once it succeeds. Each line is stored with its source, `ai` or `template`.
-- **Quota:** a ball every 2.5 s is about 34,500 balls a day. The worker sends about 4 balls per request, which is about 8,600 requests a day. This fits the free Gemma 4 limits reported for the Gemini API (14,400 requests a day, 30 a minute, 16,000 tokens a minute). An AI line therefore arrives roughly 10 to 15 s after its ball. The batch size is configurable.
+- The ball is broadcast first. A background worker then writes the line and sends it as a `commentary` message.
+- The AI receives only that ball's stored fields. A line is refused if it has the wrong result, or a number, player name or detail that is not in the ball's data.
+- Every ball gets an AI line, whether or not anyone is watching. Until then its plain description is shown.
+- A ball whose line was refused, or that came while the AI was failing, stays queued. After 5 refusals the plain description stays.
+- **Quota:** one request every 7.5 s covers all waiting balls, about 11,500 requests a day. This fits the free Gemma 4 limit that trackers report (14,400 a day).
 
 ### M6b: Ask the match
 
-1. The AI turns the question into one of a fixed set of typed queries (top scorer, a batter's score, bowling figures, current score, run rate, a specific over, last wicket, extras, target, and so on) or `unsupported`.
-2. The server validates the arguments and runs the query on stored balls.
-3. The answer is phrased from the result. Every number and name in it must appear in the result, otherwise a template answer is used.
-4. `unsupported` gets a clear refusal with examples of what can be asked.
+1. The AI turns the question into up to three of a fixed set of typed queries (top scorer, a batter's score, bowling figures, current score, run rate, a specific over, last wicket, extras, target, and so on), or none.
+2. The server validates the arguments, runs the queries on the stored match, and writes the answer itself. The AI never sees or phrases an answer.
+3. A question that no query fits gets a clear refusal with examples of what can be asked.
 
-The AI never writes SQL and never answers from its own knowledge. Text in a question that tries to give instructions is treated only as a question. If the AI is down, keyword matching covers the common questions.
+The AI never answers from its own knowledge. Text in a question that tries to give instructions is treated only as a question. If the AI is down, keyword matching covers the common questions.
 
 **Done when:** an evaluation set of answerable, unanswerable and prompt-injection questions passes with no number that is not in the data.
 
@@ -274,7 +273,7 @@ Work can start on the proposed defaults. Question 1 needs an answer before the f
 | # | Question | Proposed default |
 |---|---|---|
 | 1 | VPS details: provider, region, CPU count, operating system, domain name? | Region in or near India, Ubuntu LTS, at least 2 CPUs |
-| 2 | What limits do the owner's Gemini and Groq accounts show? Published figures disagree | Groq is confirmed: 100 requests a day per model, 3 a minute on the moderation model. Gemini is still to be confirmed before commentary is built |
+| 2 | What limits do the owner's Gemini and Groq accounts show? Published figures disagree | Groq is confirmed: 100 requests a day per model, 3 a minute on the moderation model. Google does not publish its free limits. Commentary ran on it without reaching a daily limit in testing, and a full day is still to be tried |
 | 3 | Should "Ask the match" need a login? The brief does not say | Yes, to protect the AI quota |
 | 4 | Does "3 for the next one" mean either neighbour, or only the next bucket up? | Either neighbour |
 | 5 | Are over numbers 0-based or 1-based in the tests? | 1-based, and the same in ball messages and predictions |

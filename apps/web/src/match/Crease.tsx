@@ -1,5 +1,4 @@
-import { currentInnings, formatOvers, type MatchState } from "@krikbuzz/shared";
-import { plural, surname } from "./describe.ts";
+import { currentInnings, formatOvers, type MatchState, plural, surname } from "@krikbuzz/shared";
 
 /** The two batters and the bowler in play now. */
 export function Crease({ state }: { state: MatchState }) {

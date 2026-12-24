@@ -23,6 +23,7 @@ class FakeServer {
   run = 0;
   board: LeaderboardRow[] = [];
   chat: ChatMessage[] = [];
+  lines: { seq: number; text: string; source: string }[] = [];
   constructor() {
     this.newRun();
   }
@@ -59,6 +60,7 @@ class FakeServer {
   }
   respond(path: string) {
     if (path.endsWith("/leaderboard")) return { run: this.run, leaderboard: this.board };
+    if (path.includes("/commentary")) return { commentary: this.lines };
     if (path.endsWith("/chat")) return { messages: this.chat };
     const since = /since=(\d+)/.exec(path)?.[1];
     if (since !== undefined) return { balls: this.balls.filter((b) => b.seq > Number(since)) };
@@ -197,4 +199,21 @@ test("chat keeps its order through loading, repeats, removals and reconnecting",
   server.chat = [say(9), say(10), say(11), say(12)];
   send({ type: "ready" });
   await vi.waitFor(() => expect(shown()).toEqual([10, 11, 12]));
+});
+
+test("AI lines join their balls, loaded or live, and plain ones are left out", async () => {
+  server.bowl();
+  server.bowl();
+  server.lines = [
+    { seq: 1, text: "A bright start.", source: "ai" },
+    { seq: 2, text: "1 run", source: "template" },
+  ];
+  await open();
+  send({ type: "ready" });
+  await vi.waitFor(() =>
+    expect([...store.getSnapshot().commentary]).toEqual([[1, "A bright start."]]),
+  );
+  send({ type: "commentary", seq: 2, text: "They keep it moving.", source: "ai" });
+  expect(store.getSnapshot().commentary.get(2)).toBe("They keep it moving.");
+  expect(match().state).toEqual(server.state);
 });

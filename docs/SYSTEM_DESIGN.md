@@ -54,10 +54,10 @@ It is one application, not a set of services. The parts are separate modules in 
 |---|---|
 | ✅ Scoring engine | One pure function that applies cricket's rules to a ball. Used by server and client |
 | ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
-| ✅ HTTP API | Matches, balls, login, roles, predictions, leaderboard and chat now. Ask to come |
+| ✅ HTTP API | Matches, balls, login, roles, predictions, leaderboard, chat, commentary and Ask |
 | ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
-| 📝 AI worker | Writes commentary and summaries in the background |
-| ✅ Web app | Live score, ball-by-ball feed, scorecard, predictions, leaderboard, chat, sign up and log in. Ask to come |
+| ✅ AI worker | Writes commentary in the background. Summaries to come |
+| ✅ Web app | Live score, ball-by-ball feed, scorecard, predictions, leaderboard, chat, Ask, sign up and log in |
 
 ## Tech stack
 
@@ -69,7 +69,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ Database | PostgreSQL 18, plain SQL with `pg` | Transactions and constraints guarantee ball order and stop double predictions |
 | ✅ Realtime | `ws` | The brief needs plain WebSocket. Socket.IO uses its own protocol |
 | 📝 Pub/sub | Redis, behind an interface | Links hubs on several instances. One instance can work in memory |
-| 📝 AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
+| ✅ AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
 | ✅ Login | argon2id (built into Node), signed tokens with `jose` | Standard password hashing. Any instance can check a token |
 | ✅ Tests | Vitest, Playwright with axe | Fast logic tests, plus real browser runs that include accessibility checks |
 | ✅ Tooling | npm workspaces, Biome, GitHub Actions, Docker Compose | |
@@ -122,36 +122,35 @@ Saving a prediction and storing a ball both lock the same match row, so one alwa
 
 When an over ends, its predictions are scored after the ball has gone out, and the new leaderboard is sent to every fan. If scoring fails, the next ball triggers it again.
 
-### Ask the match 📝
+### Ask the match
 
 ```mermaid
 flowchart TB
-  q["&nbsp;&nbsp;&nbsp;Question&nbsp;&nbsp;&nbsp;"] --> m["&nbsp;&nbsp;&nbsp;AI picks a query&nbsp;&nbsp;&nbsp;"]
-  m -->|supported| c["&nbsp;&nbsp;&nbsp;Code runs it&nbsp;&nbsp;&nbsp;"]
-  m -->|unsupported| r["&nbsp;&nbsp;&nbsp;Clear refusal&nbsp;&nbsp;&nbsp;"]
-  c --> w["&nbsp;&nbsp;&nbsp;AI phrases it&nbsp;&nbsp;&nbsp;"]
-  w --> v{"&nbsp;&nbsp;&nbsp;Facts match?&nbsp;&nbsp;&nbsp;"}
-  v -->|yes| a["&nbsp;&nbsp;&nbsp;Answer&nbsp;&nbsp;&nbsp;"]
-  v -->|no| t["&nbsp;&nbsp;&nbsp;Template answer&nbsp;&nbsp;&nbsp;"]
+  q["&nbsp;&nbsp;&nbsp;Question&nbsp;&nbsp;&nbsp;"] --> m["&nbsp;&nbsp;&nbsp;AI picks from fixed queries&nbsp;&nbsp;&nbsp;"]
+  m -->|none fit| r["&nbsp;&nbsp;&nbsp;Clear refusal&nbsp;&nbsp;&nbsp;"]
+  m -->|one to three| v["&nbsp;&nbsp;&nbsp;Code checks them&nbsp;&nbsp;&nbsp;"]
+  v --> c["&nbsp;&nbsp;&nbsp;Code writes the answer from the match&nbsp;&nbsp;&nbsp;"]
 ```
 
-The AI chooses from a fixed set of queries, and code runs the chosen one on the stored balls. "Facts match" means every number and name in the answer also appears in the result.
+The AI only works out what is being asked. It never sees the score and never writes the answer, so it cannot get a number wrong. Common questions such as "Top scorer?" are recognised without the AI, and also work while it is down. What a question means is remembered for the rest of the match.
 
-The AI never writes SQL and never supplies a number.
+### Commentary is checked
 
-## AI models 📝
+The AI gets the facts of a few balls and writes one line for each. Code then refuses a line that has a wrong result, a number or name that is not in that ball's data, or a detail the data does not hold, such as a shot name or the crowd. A refused ball is written again, up to 5 times. Until a line passes, the plain description stands.
+
+## AI models
 
 Model names are set by environment variables and are checked against the providers' current lists when each part is built.
 
 | Job | First choice | Backup |
 |---|---|---|
-| Commentary | Gemma 4 (Gemini API) | Template, then retry |
-| Ask the match, innings summary | Gemini Flash-Lite | Groq `openai/gpt-oss-20b` |
+| ✅ Commentary | Gemma 4 `gemma-4-26b-a4b-it` (Gemini API) | `gemini-3.1-flash-lite`, then the plain line and a retry |
+| ✅ Ask the match | `gemini-3.5-flash-lite` | Groq `openai/gpt-oss-120b`, then common questions only |
+| 📝 Innings summary | Gemini Flash-Lite | Groq |
 | ✅ Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Groq `openai/gpt-oss-20b`, then the word filter |
 
-- Commentary is requested for about 4 balls at a time to stay within free limits, so a line arrives roughly 10 to 15 s after its ball.
+- Commentary is requested every 7.5 s for up to 8 waiting balls, newest first. That is about 11,500 requests a day. Google does not publish free limits; trackers report 14,400 a day for Gemma 4 and 500 for Flash-Lite. Gemma is sometimes overloaded (HTTP 503), and those balls simply wait for the next request.
 - **Chat limits, measured on 2026-12-24:** the free Groq account allows each of the two chat models 100 requests a day. The first also allows only 3 requests and 2,000 tokens a minute. To live within that, clear abuse is caught by the word filter, messages that arrive together share a request (up to 20), repeated messages are remembered, and a model at its limit is skipped until it is free. A busy chat still outgrows about 200 requests a day, and the word filter then covers the gaps. A paid tier removes this limit.
-- OpenRouter's free models are an optional last backup. They allow 50 requests a day, or 1,000 after buying 10 credits, which is too few for commentary.
 - Google may use free-tier content to improve its products. Only match data, question text and chat text are sent, never a fan's name, email or ID.
 
 ## When things fail
@@ -166,7 +165,8 @@ Model names are set by environment variables and are checked against the provide
 | ✅ One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
 | ✅ A ball never reaches the hub | The hub sees the gap in `seq` and reads the ball from Postgres |
 | ✅ Chat AI is slow, down or out of quota | The word filter decides within 2.5 s. The AI checks those messages again within about a minute of returning, and bad ones are removed from every page |
-| 📝 Commentary AI is slow, down or out of quota | Templates take over. The score is not affected |
+| ✅ Commentary AI is slow, down or out of quota | The plain line stands, and the AI catches up later. The score is not affected |
+| ✅ Ask AI is slow, down or out of quota | A second provider takes over. After that, common questions still work, and others get an honest "not just now" |
 
 If Postgres is down, play stops until it returns. That is deliberate: the alternative is sending balls that cannot be replayed.
 
@@ -177,7 +177,7 @@ If Postgres is down, play stops until it returns. That is deliberate: the altern
 - ✅ Passwords are stored as argon2id hashes. A token holds only the user's id and expires after 7 days.
 - ✅ Roles are checked on the server for every request, against the database, so a change applies at once.
 - ✅ The admin account comes from environment variables. Signing up always creates a fan.
-- ✅ Signup, login, predictions and chat are rate limited. 📝 Ask will be. Limits are held in memory per instance until Redis is added.
+- ✅ Signup, login, predictions, chat and Ask are rate limited. Limits are held in memory per instance until Redis is added.
 - ✅ Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
 
 ## Growing to 100,000 fans
@@ -209,6 +209,8 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `apps/server/src/simulator` | Teams, ball generation, the loop that keeps the demo live |
 | `apps/server/src/predictions` | Saving and scoring predictions, leaderboard |
 | `apps/server/src/chat` | Chat, word filter, AI moderation and the later recheck |
+| `apps/server/src/commentary` | Writing a line for every ball, and checking it |
+| `apps/server/src/ask` | Understanding questions, and answering from the match |
 | `apps/server/src/ai` | Asking AI models, with limits and backups |
 | `apps/server/src/auth` | Accounts, passwords, tokens and role checks |
 | `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |

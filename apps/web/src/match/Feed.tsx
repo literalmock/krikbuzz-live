@@ -1,10 +1,10 @@
-import type { Ball } from "@krikbuzz/shared";
+import { type Ball, ballLabel, describe, plural, surname } from "@krikbuzz/shared";
 import { useState } from "react";
 import type { LiveMatch } from "../live/match-store.ts";
 import { BallMarker } from "./BallMarker.tsx";
-import { ballLabel, codeOf, describe, groupByOver, plural, surname } from "./describe.ts";
+import { codeOf, groupByOver } from "./describe.ts";
 
-function FeedBall({ ball, isNew }: { ball: Ball; isNew: boolean }) {
+function FeedBall({ ball, line, isNew }: { ball: Ball; line: string | undefined; isNew: boolean }) {
   return (
     <li className={`card feed-ball${isNew ? " arriving" : ""}`}>
       <span aria-hidden="true">
@@ -15,9 +15,16 @@ function FeedBall({ ball, isNew }: { ball: Ball; isNew: boolean }) {
           <span>
             {ballLabel(ball)} · {surname(ball.bowler)} to {surname(ball.striker)}
           </span>
-          {ball.wicket && <span className="feed-out">OUT</span>}
+          <span className="feed-tags">
+            {ball.wicket && <span className="feed-out">OUT</span>}
+            {line && (
+              <span className="feed-ai">
+                AI<span className="sr-only"> commentary</span>
+              </span>
+            )}
+          </span>
         </h3>
-        <p>{describe(ball)}</p>
+        <p>{line ?? describe(ball)}</p>
       </div>
     </li>
   );
@@ -26,10 +33,13 @@ function FeedBall({ ball, isNew }: { ball: Ball; isNew: boolean }) {
 export function Feed({
   match,
   latest,
+  commentary,
   onLoadEarlier,
 }: {
   match: LiveMatch;
   latest: Ball | null;
+  /** AI lines by the seq of their ball. */
+  commentary: ReadonlyMap<number, string>;
   onLoadEarlier: () => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
@@ -77,7 +87,12 @@ export function Feed({
             )}
             <ol>
               {balls.map((ball) => (
-                <FeedBall key={ball.seq} ball={ball} isNew={ball.seq === latest?.seq} />
+                <FeedBall
+                  key={ball.seq}
+                  ball={ball}
+                  line={commentary.get(ball.seq)}
+                  isNew={ball.seq === latest?.seq}
+                />
               ))}
             </ol>
           </section>

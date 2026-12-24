@@ -22,7 +22,7 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 | ✅ | [`GET /api/matches/:id/leaderboard`](#leaderboard) | Public | Top predictors |
 | ✅ | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
 | ✅ | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
-| 📝 | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
+| ✅ | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
 | ✅ | [`POST /api/matches/:id/simulate`](#simulator-control) | Admin | Control the simulator |
 
 `ready`, `auth/me`, `matches/:id`, `predictions/me` and `GET chat` are additions to the brief that the UI or operations need.
@@ -166,7 +166,7 @@ The same object is stored, returned here and sent over the WebSocket.
 
 ## WebSocket
 
-✅ `/ws?matchId=<id>&since=<seq>`. `commentary` and `innings_summary` are not sent yet; they arrive with their features.
+✅ `/ws?matchId=<id>&since=<seq>`. `innings_summary` is not sent yet; it arrives with its feature.
 
 1. The server sends every stored ball after `since`, in order.
 2. It sends one `ready` message, which means you have caught up.
@@ -180,7 +180,7 @@ Each message is one JSON object with a `type`. Clients must ignore types they do
 |---|---|
 | `ball` | A [ball](#ball) |
 | `ready` | Nothing else. Sent once per connection, after the stored balls. It has no `seq`, so only balls are numbered |
-| `commentary` | `{ seq, text, source }`. `source` is `ai` or `template`. A later message for the same `seq` replaces the earlier line |
+| `commentary` | `{ seq, text, source }`: the AI's line for that ball, some seconds after it. `source` is `ai` |
 | `chat` | `{ id, user: { name }, text, ball, ts }` |
 | `chat_removed` | `{ id }`: hide this message, which a later AI check blocked |
 | `leaderboard` | `{ run, leaderboard: [...] }`, after an over is scored |
@@ -235,13 +235,17 @@ The server pings idle connections. A connection is closed with 4400 for bad para
 
 ## Ask the match
 
-📝 `POST /api/matches/:id/ask` with `{ "question": "Who is the top scorer?" }`, 1 to 300 characters:
+✅ `POST /api/matches/:id/ask` with `{ "question": "Who is the top scorer?" }`, 1 to 300 characters:
 
 ```json
 { "answer": "Aarav Kulmi is the top scorer with 10 runs from 4 balls." }
 ```
 
-A question the match data cannot answer still returns 200, with an answer that says so. Errors: 400, 401, 404, 429.
+A question the match data cannot answer still returns 200, with an answer that says so. A fan can ask 10 questions a minute. Errors: 400, 401, 404, 429.
+
+## Commentary
+
+✅ `GET /api/matches/:id/commentary?since=<seq>` returns `{ "commentary": [{ "seq": 120, "text": "...", "source": "ai" }] }`: the lines for balls after `since`, oldest first, at most the latest 500. Every ball has a line from the moment it is stored. `source` is `template` for a plain description, until the AI has written a better one.
 
 ## Simulator control
 

@@ -5,6 +5,14 @@ import { emailSchema, passwordSchema } from "./auth/routes.ts";
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 
+/** Models to try in order, separated by commas. */
+const modelList = (names: string) =>
+  z
+    .string()
+    .default(names)
+    .transform((list) => list.split(",").map((name) => name.trim()))
+    .pipe(z.array(z.string().min(1)).min(1));
+
 const schema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -13,12 +21,11 @@ const schema = z
     ADMIN_PASSWORD: optional(passwordSchema),
     /** Without it, only the word filter checks chat. */
     GROQ_API_KEY: optional(z.string().min(1)),
-    /** Tried in order, separated by commas. */
-    MODERATION_MODELS: z
-      .string()
-      .default("openai/gpt-oss-safeguard-20b,openai/gpt-oss-20b")
-      .transform((list) => list.split(",").map((name) => name.trim()))
-      .pipe(z.array(z.string().min(1)).min(1)),
+    /** Without it, commentary stays plain, and Ask relies on Groq. */
+    GEMINI_API_KEY: optional(z.string().min(1)),
+    MODERATION_MODELS: modelList("openai/gpt-oss-safeguard-20b,openai/gpt-oss-20b"),
+    COMMENTARY_MODELS: modelList("gemma-4-26b-a4b-it,gemini-3.1-flash-lite"),
+    ASK_MODELS: modelList("gemini-3.5-flash-lite,openai/gpt-oss-120b"),
     HOST: z.string().min(1).default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     LOG_LEVEL: z

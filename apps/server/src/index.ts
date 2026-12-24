@@ -1,8 +1,11 @@
-import { createGroq } from "./ai/groq.ts";
+import { createAskJson } from "./ai/ask-json.ts";
+import { modelsFor } from "./ai/models.ts";
 import { buildApp } from "./app.ts";
+import { createAsker } from "./ask/ask.ts";
 import { ensureAdmin } from "./auth/users.ts";
 import { createModerator } from "./chat/moderator.ts";
 import { startRechecker } from "./chat/rechecker.ts";
+import { startCommentary } from "./commentary/worker.ts";
 import { loadConfig } from "./config.ts";
 import { migrate } from "./db/migrate.ts";
 import { createPool } from "./db/pool.ts";
@@ -13,19 +16,20 @@ import { startSimulator } from "./simulator/runner.ts";
 const config = loadConfig();
 const db = createPool(config.DATABASE_URL);
 const hub = new Hub(db);
-const askGroq = config.GROQ_API_KEY
-  ? createGroq({
-      apiKey: config.GROQ_API_KEY,
-      models: config.MODERATION_MODELS,
-      log: { warn: (details, message) => app.log.warn(details, message) },
-    })
-  : null;
-const moderator = createModerator(askGroq);
+const aiFrom = (names: string[]) =>
+  createAskJson({
+    models: modelsFor(names, config),
+    log: { warn: (details, message) => app.log.warn(details, message) },
+  });
+const moderationAi = aiFrom(config.MODERATION_MODELS);
+const commentaryAi = aiFrom(config.COMMENTARY_MODELS);
+const moderator = createModerator(moderationAi);
 const app = buildApp({
   db,
   authSecret: config.AUTH_SECRET,
   hub,
   moderator,
+  asker: createAsker(db, aiFrom(config.ASK_MODELS)),
   logLevel: config.LOG_LEVEL,
 });
 db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
@@ -33,8 +37,9 @@ const publish = (matchId: string, message: object) => hub.publish(matchId, messa
 const settle = createSettler({ db, log: app.log, publish });
 let stopSimulator = async () => {};
 let stopRechecker = async () => {};
+let stopCommentary = async () => {};
 app.addHook("onClose", async () => {
-  await Promise.all([stopSimulator(), stopRechecker()]);
+  await Promise.all([stopSimulator(), stopRechecker(), stopCommentary()]);
   await db.end();
 });
 
@@ -49,8 +54,11 @@ try {
     await ensureAdmin(db, config.ADMIN_EMAIL, config.ADMIN_PASSWORD);
   }
   await app.listen({ host: config.HOST, port: config.PORT });
-  if (askGroq) stopRechecker = startRechecker({ db, moderator, publish, log: app.log });
+  if (moderationAi) stopRechecker = startRechecker({ db, moderator, publish, log: app.log });
   else app.log.warn("GROQ_API_KEY is not set, so only the word filter checks chat");
+  if (commentaryAi)
+    stopCommentary = startCommentary({ db, ask: commentaryAi, publish, log: app.log });
+  else app.log.warn("GEMINI_API_KEY is not set, so commentary stays plain");
   stopSimulator = startSimulator({
     db,
     log: app.log,

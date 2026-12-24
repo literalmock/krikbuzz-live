@@ -1,16 +1,8 @@
 import type { Ball, BatterCard, Innings, MatchState } from "@krikbuzz/shared";
-import { currentInnings, OVERS_PER_INNINGS, runRate } from "@krikbuzz/shared";
-
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+import { currentInnings, describe, OVERS_PER_INNINGS, plural, runRate } from "@krikbuzz/shared";
 
 /** The short code on scoreboards: "Chennai Comets" is "CHE". */
 export const codeOf = (team: string) => team.slice(0, 3).toUpperCase();
-
-/** "Aarav Kulmi" is "Kulmi". No two players share a surname. */
-export const surname = (player: string) => player.slice(player.lastIndexOf(" ") + 1);
-
-/** Cricket's name for a delivery, such as "6.3". */
-export const ballLabel = (ball: Ball) => `${ball.over - 1}.${ball.ballInOver}`;
 
 export type Tone = "wicket" | "six" | "four" | "extra" | "run" | "dot";
 
@@ -26,38 +18,6 @@ export function markerOf(ball: Ball): { text: string; tone: Tone; words: string 
   if (runs.batter === 6) return { text: "6", tone: "six", words };
   if (runs.batter === 4) return { text: "4", tone: "four", words };
   return { text: String(runs.batter), tone: runs.batter === 0 ? "dot" : "run", words };
-}
-
-const DISMISSAL = {
-  bowled: "bowled",
-  caught: "caught",
-  lbw: "lbw",
-  stumped: "stumped",
-  runout: "run out",
-};
-
-/** What happened, in plain words. States only what the ball's data says. */
-export function describe(ball: Ball): string {
-  const { runs, extraType, wicket } = ball;
-  if (wicket) {
-    const how = DISMISSAL[wicket.kind];
-    const by = wicket.fielder ? ` by ${wicket.fielder}` : "";
-    const scored = runs.total > 0 ? ` ${plural(runs.total, "run")} completed.` : "";
-    return `Out! ${wicket.playerOut} ${how}${by}.${scored}`;
-  }
-  switch (extraType) {
-    case "wide":
-      return runs.total === 1 ? "Wide" : `Wide, ${runs.total} runs`;
-    case "noball":
-      return runs.batter > 0 ? `No-ball, and ${runs.batter} off the bat` : "No-ball";
-    case "bye":
-      return plural(runs.extras, "bye");
-    case "legbye":
-      return plural(runs.extras, "leg bye");
-  }
-  if (runs.batter === 6) return "Six";
-  if (runs.batter === 4) return "Four";
-  return runs.batter === 0 ? "No run" : plural(runs.batter, "run");
 }
 
 export function howOut({ dismissal }: BatterCard): string {

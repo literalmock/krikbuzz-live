@@ -167,9 +167,11 @@ Unique on `(user_id, match_id, run_no, innings, over)`. Two partial indexes: wai
 
 Two partial indexes: visible messages by match, and those waiting for an AI check. Blocked messages are not stored.
 
-### 📝 `commentary`
+### ✅ `commentary`
 
-Primary key `(match_id, seq)`, which also references the ball. Holds `body` and `source` (`ai` or `template`). It is separate from `balls` because it arrives later and may be replaced, while a ball never changes.
+Primary key `(match_id, seq)`, which also references the ball. Holds `body`, `source` (`ai` or `template`) and `refused`, the number of AI lines that did not match the ball. It is separate from `balls` because a line may be replaced, while a ball never changes.
+
+The plain line is stored in the same transaction as its ball. The `template` rows are therefore the list of balls still waiting for the AI, which survives restarts and outages. A partial index covers them.
 
 ### 📝 `innings_summaries`
 
@@ -185,7 +187,7 @@ The migration files already applied.
 
 1. Lock the `matches` row (`SELECT ... FOR UPDATE`).
 2. Take `last_seq + 1`, and score the ball against `match_runs.state`.
-3. Insert the ball, then update `state` and `last_seq`.
+3. Insert the ball and its plain line of commentary, then update `state` and `last_seq`.
 4. Commit. Only then is the ball broadcast.
 
 The lock allows one ball at a time, so `seq` has no gaps or repeats. If anything fails, nothing is saved and the number is used by the next attempt.

@@ -1,16 +1,22 @@
-import { type Ball, type Delivery, type MatchState, newMatch, play } from "@krikbuzz/shared";
+import {
+  type Ball,
+  type Delivery,
+  describe as describeBall,
+  type MatchState,
+  newMatch,
+  play,
+  surname,
+} from "@krikbuzz/shared";
 import { expect, test } from "vitest";
 import {
   announcementFor,
   chaseOf,
   codeOf,
-  describe as describeBall,
   groupByOver,
   howOut,
   markerOf,
   projectedOf,
   strikeRate,
-  surname,
 } from "./describe.ts";
 
 const side = (letter: string) => ({
