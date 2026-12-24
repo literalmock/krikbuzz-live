@@ -1,7 +1,10 @@
 import type { ApiError } from "@krikbuzz/shared";
 import { type FormEvent, useState } from "react";
 import { logOut, type Session, useSession } from "../account/session.ts";
+import { VoiceButton } from "./VoiceButton.tsx";
+import { useVoice } from "./voice.ts";
 
+const MAX_LENGTH = 300;
 const EXAMPLES = ["Top scorer?", "Last wicket?", "How did the last over go?", "Best bowler?"];
 
 export interface Answered {
@@ -57,7 +60,13 @@ export function AskPanel({
   const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  async function submit(question: string) {
+  const voice = useVoice({
+    onHearing: setText,
+    onHeard: (question) => void submit(question.slice(0, MAX_LENGTH), true),
+    onProblem: setProblem,
+  });
+
+  async function submit(question: string, aloud = false) {
     if (!session || asking || !question.trim()) return;
     setAsking(true);
     setProblem(null);
@@ -76,6 +85,7 @@ export function AskPanel({
       return;
     }
     setText("");
+    if (aloud) voice.say(result.answer);
     onAnswer({ id: Date.now(), question: question.trim(), answer: result.answer });
   }
 
@@ -112,17 +122,24 @@ export function AskPanel({
               void submit(text);
             }}
           >
-            <label className="field">
-              <span className="sr-only">Your question</span>
-              <input
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                maxLength={300}
-                placeholder="Ask about scores, overs, or wickets..."
-                autoComplete="off"
-                enterKeyHint="send"
-              />
-            </label>
+            <div className={`ask-box${voice.supported ? " ask-box-voice" : ""}`}>
+              <label className="field">
+                <span className="sr-only">Your question</span>
+                <input
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  maxLength={MAX_LENGTH}
+                  placeholder={
+                    voice.state === "listening"
+                      ? "Listening…"
+                      : "Ask about scores, overs, or wickets..."
+                  }
+                  autoComplete="off"
+                  enterKeyHint="send"
+                />
+              </label>
+              {voice.supported && <VoiceButton voice={voice} disabled={asking} />}
+            </div>
             <button type="submit" className="button-main" disabled={asking || !text.trim()}>
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path
@@ -146,7 +163,8 @@ export function AskPanel({
           {problem}
         </p>
       )}
-      <div className="answers" aria-live="polite">
+      {/* While an answer is read out, a screen reader would talk over it. */}
+      <div className="answers" aria-live={voice.state === "speaking" ? "off" : "polite"}>
         {answers.map(({ id, question, answer }) => (
           <article key={id} className="answer">
             <h3>{question}</h3>

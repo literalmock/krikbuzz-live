@@ -683,6 +683,34 @@ abbr {
   text-wrap: pretty;
 }
 
+/* The feed lays its sections out as grids. */
+.feed .alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+
+.alerts div {
+  flex: 1;
+}
+
+.alerts h3 {
+  font: var(--label);
+  letter-spacing: 0.1px;
+}
+
+.alerts div p {
+  font: var(--body-sm);
+  color: var(--ink-soft);
+}
+
+.alerts .form-error {
+  flex-basis: 100%;
+}
+
 .summary {
   padding-inline: 1rem;
 }
@@ -1187,8 +1215,44 @@ abbr {
   gap: 0.5rem;
 }
 
-.ask-form .field {
+.ask-box {
+  position: relative;
   flex: 1;
+}
+
+.ask-box input {
+  text-overflow: ellipsis;
+}
+
+.ask-box-voice .field input {
+  padding-right: 2.75rem;
+}
+
+.voice-button {
+  position: absolute;
+  inset: 0 0 auto auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--primary);
+  background: none;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.voice-button:focus-visible {
+  outline-offset: -4px;
+}
+
+.voice-active {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.voice-active:focus-visible {
+  outline-color: var(--on-primary);
 }
 
 .ask-form .button-main {

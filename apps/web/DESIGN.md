@@ -322,7 +322,7 @@ Corners are soft but crisp.
 
 Borders are 1px. A dashed border means the next ball, which has not been bowled. The selected tab has a 2px line below it.
 
-The only icons in the interface are the sun and moon on the theme button, drawn as inline SVG with a 1.75px line. The app icon is a white cricket ball with cobalt seams on a cobalt square.
+The icons in the interface are the sun and moon on the theme button and the microphone in the Ask field, drawn as inline SVG with a 1.75px line, and the sparkle on the Ask button. The app icon is a white cricket ball with cobalt seams on a cobalt square.
 
 ## Components
 
@@ -400,7 +400,11 @@ A form in a card. Card padding is 1rem with a 0.75rem gap, and 1.25rem with a 1r
 - **Header:** "Ask the match" in headline, and one line of small body in soft ink.
 - **Chips:** example questions as pills, 2.75rem high, inset fill, hairline border that turns cobalt on hover. One tap asks the question.
 - **Form:** the same field as Chat. The button has a 1rem inline SVG sparkle before "Ask".
+- **Microphone:** a cobalt icon inside the right end of the field, 2.75rem square. While listening or reading out it is filled cobalt and shows a square that stops it.
 - **Answers:** newest first. Inset fill, hairline border, 0.75rem corners, 1rem padding. The question is in small label, cobalt. The answer is in body, ink.
+
+### Wicket alerts
+One card at the top of the feed: the title in the label style with one line of small body below, and a quiet button, "Turn on" or "Turn off", on the right. It is left out where alerts cannot work. If the browser blocks notifications, a sentence says how to allow them and there is no button.
 
 ### Innings summary
 A card at the top of the feed that opens and closes. Its heading has a chevron, "<team> innings" ("Last match:" before it once a new match is on), the AI label and the score in mono. Inside: the summary in body, then "Highlights" in small label over a numbered list of three. It starts open until two overs of the next innings have been bowled, and closed after that. The fan can change it at any time.

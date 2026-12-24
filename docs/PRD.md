@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress. Milestones 0 to 9 are built |
+| Status | In progress. Milestones 0 to 10 are built |
 | Last updated | 2026-12-24 |
-| Next step | Bonus: offline scorecard, wicket push, voice (milestone 10) |
+| Next step | Accessibility pass, docs and walkthrough preparation (milestone 11) |
 
 ## 1. Summary
 
@@ -172,6 +172,24 @@ The AI never answers from its own knowledge. Text in a question that tries to gi
 - A saved score is never presented as live. Predict, Chat and Ask say that they need a connection.
 
 **Done when:** a page reloaded in flight mode shows the last score seen, and catches up by itself afterwards.
+
+### B2: Wicket alerts
+
+- A fan turns alerts on for a device with one tap, without logging in. They then come even while the app is closed.
+- An alert names the team, the score, who is out and how. The newest takes the place of the one before, because the demo loses a wicket about every 45 s.
+- An alert is sent after the ball has been broadcast, once, by the server that bowled it. One that cannot be delivered within 2 minutes is dropped.
+- The switch is hidden where alerts cannot work. On an iPhone, the app has to be added to the home screen first.
+
+**Done when:** a wicket shows a notification on a real device whose browser is in the background.
+
+### B3: Voice
+
+- A microphone in the Ask field turns speech into text, shown as it is heard, and asks the question when the fan stops talking.
+- The answer to a spoken question is also read out, and can be stopped. Answers to typed questions are not.
+- It uses the browser's own speech recognition. Chrome sends the sound to Google to do this. Our server only gets the text. The microphone is hidden in browsers without it, such as Firefox.
+- A blocked microphone, silence or a failure gets a sentence that says what to do. Typing always works.
+
+**Done when:** a fan can ask a question and hear the answer without typing.
 
 ## 6. Demo match simulator
 
