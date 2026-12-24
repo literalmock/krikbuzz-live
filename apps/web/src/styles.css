@@ -1,4 +1,4 @@
-/* "Chalk & Cobalt Matchday". Colour names and values come from the Stitch design system. */
+/* "Chalk & Cobalt Matchday". Colour values come from the Stitch design system; DESIGN.md has the names. */
 :root {
   color-scheme: light dark;
 
@@ -463,6 +463,7 @@ abbr {
 
 .board-message h1 {
   font: var(--headline);
+  letter-spacing: -0.2px;
   text-wrap: balance;
 }
 
@@ -583,7 +584,7 @@ abbr {
 .panel-title,
 .panel-title h2 {
   font: var(--headline);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.2px;
 }
 
 .panel-title p {
@@ -743,7 +744,7 @@ abbr {
 }
 
 .figures .strong {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -832,6 +833,7 @@ abbr {
 
 .account h2 {
   font: var(--headline);
+  letter-spacing: -0.2px;
 }
 
 .account h2:focus {
@@ -996,6 +998,7 @@ abbr {
     grid-area: team;
     gap: 0.75rem;
     font: var(--headline);
+    letter-spacing: -0.2px;
   }
 
   .badge {

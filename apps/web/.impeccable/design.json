@@ -1,429 +1,387 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T05:41:42.914Z",
-  "title": "Design System: Krikbuzz Live",
+  "generatedAt": "2026-12-24T06:12:32.000Z",
+  "title": "Design System: Chalk & Cobalt Matchday",
   "extensions": {
     "colorMeta": {
-      "marigold": {
+      "primary": {
         "role": "primary",
-        "displayName": "Marigold",
-        "canonical": "#f6b221",
+        "displayName": "Electric Cobalt",
+        "canonical": "light-dark(#0037b0, #b7c4ff)",
         "tonalRamp": [
-          "oklch(15% 0.088 79.5)",
-          "oklch(26% 0.128 79.5)",
-          "oklch(38% 0.161 79.5)",
-          "oklch(49% 0.161 79.5)",
-          "oklch(61% 0.144 79.5)",
-          "oklch(72% 0.104 79.5)",
-          "oklch(84% 0.056 79.5)",
-          "oklch(95% 0.024 79.5)"
+          "oklch(15% 0.089 262.7)",
+          "oklch(26% 0.138 262.7)",
+          "oklch(38% 0.198 262.7)",
+          "oklch(49% 0.198 262.7)",
+          "oklch(61% 0.168 262.7)",
+          "oklch(72% 0.128 262.7)",
+          "oklch(84% 0.079 262.7)",
+          "oklch(95% 0.03 262.7)"
         ]
       },
-      "marigold-hover": {
+      "on-primary": {
         "role": "primary",
-        "displayName": "Marigold, hover",
-        "canonical": "#ffc342",
+        "displayName": "On Cobalt",
+        "canonical": "light-dark(#ffffff, #002682)",
         "tonalRamp": [
-          "oklch(15% 0.085 82.5)",
-          "oklch(26% 0.123 82.5)",
-          "oklch(38% 0.154 82.5)",
-          "oklch(49% 0.154 82.5)",
-          "oklch(61% 0.139 82.5)",
-          "oklch(72% 0.100 82.5)",
-          "oklch(84% 0.054 82.5)",
-          "oklch(95% 0.023 82.5)"
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0.0 0)",
+          "oklch(72% 0.0 0)",
+          "oklch(84% 0.0 0)",
+          "oklch(95% 0.0 0)"
         ]
       },
-      "marigold-active": {
+      "primary-strong": {
         "role": "primary",
-        "displayName": "Marigold, pressed",
-        "canonical": "#e0a016",
+        "displayName": "Bright Cobalt",
+        "canonical": "#1d4ed8",
         "tonalRamp": [
-          "oklch(15% 0.083 79.0)",
-          "oklch(26% 0.121 79.0)",
-          "oklch(38% 0.151 79.0)",
-          "oklch(49% 0.151 79.0)",
-          "oklch(61% 0.136 79.0)",
-          "oklch(72% 0.098 79.0)",
-          "oklch(84% 0.053 79.0)",
-          "oklch(95% 0.023 79.0)"
+          "oklch(15% 0.098 264.4)",
+          "oklch(26% 0.152 264.4)",
+          "oklch(38% 0.217 264.4)",
+          "oklch(49% 0.217 264.4)",
+          "oklch(61% 0.185 264.4)",
+          "oklch(72% 0.141 264.4)",
+          "oklch(84% 0.087 264.4)",
+          "oklch(95% 0.033 264.4)"
         ]
       },
-      "on-marigold": {
+      "on-primary-strong": {
         "role": "primary",
-        "displayName": "Marigold Text",
-        "canonical": "#2a1c00",
-        "tonalRamp": [
-          "oklch(15% 0.027 82.5)",
-          "oklch(26% 0.039 82.5)",
-          "oklch(38% 0.049 82.5)",
-          "oklch(49% 0.049 82.5)",
-          "oklch(61% 0.044 82.5)",
-          "oklch(72% 0.032 82.5)",
-          "oklch(84% 0.017 82.5)",
-          "oklch(95% 0.007 82.5)"
-        ]
-      },
-      "field": {
-        "role": "secondary",
-        "displayName": "Petrol Field",
-        "canonical": "light-dark(#0c4a57, #0a3a45)",
-        "tonalRamp": [
-          "oklch(15% 0.034 215.9)",
-          "oklch(26% 0.050 215.9)",
-          "oklch(38% 0.062 215.9)",
-          "oklch(49% 0.062 215.9)",
-          "oklch(61% 0.056 215.9)",
-          "oklch(72% 0.040 215.9)",
-          "oklch(84% 0.022 215.9)",
-          "oklch(95% 0.009 215.9)"
-        ]
-      },
-      "on-field": {
-        "role": "secondary",
-        "displayName": "Field Text",
+        "displayName": "On Bright Cobalt",
         "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(15% 0.000 0.0)",
-          "oklch(26% 0.000 0.0)",
-          "oklch(38% 0.000 0.0)",
-          "oklch(49% 0.000 0.0)",
-          "oklch(61% 0.000 0.0)",
-          "oklch(72% 0.000 0.0)",
-          "oklch(84% 0.000 0.0)",
-          "oklch(95% 0.000 0.0)"
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0.0 0)",
+          "oklch(72% 0.0 0)",
+          "oklch(84% 0.0 0)",
+          "oklch(95% 0.0 0)"
         ]
       },
-      "on-field-soft": {
+      "amber": {
         "role": "secondary",
-        "displayName": "Pale Petrol",
-        "canonical": "#bfdade",
+        "displayName": "Boundary Amber",
+        "canonical": "light-dark(#ffeede, #653e00)",
         "tonalRamp": [
-          "oklch(15% 0.016 207.4)",
-          "oklch(26% 0.023 207.4)",
-          "oklch(38% 0.029 207.4)",
-          "oklch(49% 0.029 207.4)",
-          "oklch(61% 0.026 207.4)",
-          "oklch(72% 0.019 207.4)",
-          "oklch(84% 0.010 207.4)",
-          "oklch(95% 0.004 207.4)"
+          "oklch(15% 0.013 65.8)",
+          "oklch(26% 0.02 65.8)",
+          "oklch(38% 0.028 65.8)",
+          "oklch(49% 0.028 65.8)",
+          "oklch(61% 0.024 65.8)",
+          "oklch(72% 0.018 65.8)",
+          "oklch(84% 0.011 65.8)",
+          "oklch(95% 0.004 65.8)"
         ]
       },
-      "field-line": {
+      "on-amber": {
         "role": "secondary",
-        "displayName": "Field Line",
-        "canonical": "rgb(255 255 255 / 0.18)",
+        "displayName": "On Amber",
+        "canonical": "light-dark(#653e00, #ffeede)",
         "tonalRamp": [
-          "oklch(15% 0.000 0.0)",
-          "oklch(26% 0.000 0.0)",
-          "oklch(38% 0.000 0.0)",
-          "oklch(49% 0.000 0.0)",
-          "oklch(61% 0.000 0.0)",
-          "oklch(72% 0.000 0.0)",
-          "oklch(84% 0.000 0.0)",
-          "oklch(95% 0.000 0.0)"
+          "oklch(15% 0.039 70.0)",
+          "oklch(26% 0.061 70.0)",
+          "oklch(38% 0.087 70.0)",
+          "oklch(49% 0.087 70.0)",
+          "oklch(61% 0.074 70.0)",
+          "oklch(72% 0.056 70.0)",
+          "oklch(84% 0.035 70.0)",
+          "oklch(95% 0.013 70.0)"
         ]
       },
-      "link": {
-        "role": "secondary",
-        "displayName": "Link Petrol",
-        "canonical": "light-dark(#0c4a57, #7fd0de)",
-        "tonalRamp": [
-          "oklch(15% 0.034 215.9)",
-          "oklch(26% 0.050 215.9)",
-          "oklch(38% 0.062 215.9)",
-          "oklch(49% 0.062 215.9)",
-          "oklch(61% 0.056 215.9)",
-          "oklch(72% 0.040 215.9)",
-          "oklch(84% 0.022 215.9)",
-          "oklch(95% 0.009 215.9)"
-        ]
-      },
-      "focus": {
-        "role": "secondary",
-        "displayName": "Focus Outline",
-        "canonical": "light-dark(#0c4a57, #f6b221)",
-        "tonalRamp": [
-          "oklch(15% 0.034 215.9)",
-          "oklch(26% 0.050 215.9)",
-          "oklch(38% 0.062 215.9)",
-          "oklch(49% 0.062 215.9)",
-          "oklch(61% 0.056 215.9)",
-          "oklch(72% 0.040 215.9)",
-          "oklch(84% 0.022 215.9)",
-          "oklch(95% 0.009 215.9)"
-        ]
-      },
-      "four": {
+      "error": {
         "role": "tertiary",
-        "displayName": "Boundary Blue",
-        "canonical": "#1d5fbf",
+        "displayName": "Wicket Crimson",
+        "canonical": "light-dark(#ba1a1a, #ffb4ab)",
         "tonalRamp": [
-          "oklch(15% 0.091 258.7)",
-          "oklch(26% 0.132 258.7)",
-          "oklch(38% 0.165 258.7)",
-          "oklch(49% 0.165 258.7)",
-          "oklch(61% 0.148 258.7)",
-          "oklch(72% 0.107 258.7)",
-          "oklch(84% 0.058 258.7)",
-          "oklch(95% 0.025 258.7)"
+          "oklch(15% 0.087 27.7)",
+          "oklch(26% 0.135 27.7)",
+          "oklch(38% 0.193 27.7)",
+          "oklch(49% 0.193 27.7)",
+          "oklch(61% 0.164 27.7)",
+          "oklch(72% 0.125 27.7)",
+          "oklch(84% 0.077 27.7)",
+          "oklch(95% 0.029 27.7)"
         ]
       },
-      "four-tint": {
+      "on-error": {
         "role": "tertiary",
-        "displayName": "Four Tint",
-        "canonical": "light-dark(#edf4fd, #14253b)",
+        "displayName": "On Crimson",
+        "canonical": "light-dark(#ffffff, #690005)",
         "tonalRamp": [
-          "oklch(15% 0.008 254.6)",
-          "oklch(26% 0.011 254.6)",
-          "oklch(38% 0.014 254.6)",
-          "oklch(49% 0.014 254.6)",
-          "oklch(61% 0.013 254.6)",
-          "oklch(72% 0.009 254.6)",
-          "oklch(84% 0.005 254.6)",
-          "oklch(95% 0.002 254.6)"
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0.0 0)",
+          "oklch(72% 0.0 0)",
+          "oklch(84% 0.0 0)",
+          "oklch(95% 0.0 0)"
         ]
       },
-      "six": {
+      "error-soft": {
         "role": "tertiary",
-        "displayName": "Six Violet",
-        "canonical": "#6b3ab5",
+        "displayName": "Soft Crimson",
+        "canonical": "light-dark(#ffdad6, #93000a)",
         "tonalRamp": [
-          "oklch(15% 0.101 297.1)",
-          "oklch(26% 0.147 297.1)",
-          "oklch(38% 0.184 297.1)",
-          "oklch(49% 0.184 297.1)",
-          "oklch(61% 0.166 297.1)",
-          "oklch(72% 0.120 297.1)",
-          "oklch(84% 0.064 297.1)",
-          "oklch(95% 0.028 297.1)"
+          "oklch(15% 0.019 25.2)",
+          "oklch(26% 0.029 25.2)",
+          "oklch(38% 0.042 25.2)",
+          "oklch(49% 0.042 25.2)",
+          "oklch(61% 0.036 25.2)",
+          "oklch(72% 0.027 25.2)",
+          "oklch(84% 0.017 25.2)",
+          "oklch(95% 0.006 25.2)"
         ]
       },
-      "six-tint": {
+      "on-error-soft": {
         "role": "tertiary",
-        "displayName": "Six Tint",
-        "canonical": "light-dark(#f4effc, #251b38)",
+        "displayName": "On Soft Crimson",
+        "canonical": "light-dark(#93000a, #ffdad6)",
         "tonalRamp": [
-          "oklch(15% 0.010 303.4)",
-          "oklch(26% 0.014 303.4)",
-          "oklch(38% 0.018 303.4)",
-          "oklch(49% 0.018 303.4)",
-          "oklch(61% 0.016 303.4)",
-          "oklch(72% 0.012 303.4)",
-          "oklch(84% 0.006 303.4)",
-          "oklch(95% 0.003 303.4)"
+          "oklch(15% 0.077 27.4)",
+          "oklch(26% 0.119 27.4)",
+          "oklch(38% 0.17 27.4)",
+          "oklch(49% 0.17 27.4)",
+          "oklch(61% 0.145 27.4)",
+          "oklch(72% 0.111 27.4)",
+          "oklch(84% 0.068 27.4)",
+          "oklch(95% 0.026 27.4)"
         ]
       },
-      "wicket": {
+      "live": {
         "role": "tertiary",
-        "displayName": "Wicket Red",
-        "canonical": "#c0262d",
+        "displayName": "Pitch Teal",
+        "canonical": "#0f766e",
         "tonalRamp": [
-          "oklch(15% 0.104 24.7)",
-          "oklch(26% 0.151 24.7)",
-          "oklch(38% 0.189 24.7)",
-          "oklch(49% 0.189 24.7)",
-          "oklch(61% 0.170 24.7)",
-          "oklch(72% 0.123 24.7)",
-          "oklch(84% 0.066 24.7)",
-          "oklch(95% 0.028 24.7)"
+          "oklch(15% 0.039 186.4)",
+          "oklch(26% 0.06 186.4)",
+          "oklch(38% 0.086 186.4)",
+          "oklch(49% 0.086 186.4)",
+          "oklch(61% 0.073 186.4)",
+          "oklch(72% 0.056 186.4)",
+          "oklch(84% 0.034 186.4)",
+          "oklch(95% 0.013 186.4)"
         ]
       },
-      "wicket-ink": {
+      "on-live": {
         "role": "tertiary",
-        "displayName": "Wicket Ink",
-        "canonical": "light-dark(#a81e25, #ff9c98)",
+        "displayName": "On Teal",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(15% 0.095 24.8)",
-          "oklch(26% 0.138 24.8)",
-          "oklch(38% 0.173 24.8)",
-          "oklch(49% 0.173 24.8)",
-          "oklch(61% 0.155 24.8)",
-          "oklch(72% 0.112 24.8)",
-          "oklch(84% 0.060 24.8)",
-          "oklch(95% 0.026 24.8)"
-        ]
-      },
-      "wicket-tint": {
-        "role": "tertiary",
-        "displayName": "Wicket Tint",
-        "canonical": "light-dark(#fdeeed, #331a1c)",
-        "tonalRamp": [
-          "oklch(15% 0.009 22.1)",
-          "oklch(26% 0.013 22.1)",
-          "oklch(38% 0.016 22.1)",
-          "oklch(49% 0.016 22.1)",
-          "oklch(61% 0.015 22.1)",
-          "oklch(72% 0.011 22.1)",
-          "oklch(84% 0.006 22.1)",
-          "oklch(95% 0.002 22.1)"
-        ]
-      },
-      "live-dot": {
-        "role": "tertiary",
-        "displayName": "Live Green",
-        "canonical": "#5fe09a",
-        "tonalRamp": [
-          "oklch(15% 0.084 156.7)",
-          "oklch(26% 0.122 156.7)",
-          "oklch(38% 0.152 156.7)",
-          "oklch(49% 0.152 156.7)",
-          "oklch(61% 0.137 156.7)",
-          "oklch(72% 0.099 156.7)",
-          "oklch(84% 0.053 156.7)",
-          "oklch(95% 0.023 156.7)"
-        ]
-      },
-      "ground": {
-        "role": "neutral",
-        "displayName": "Cool Ground",
-        "canonical": "light-dark(#eef4f4, #0d1719)",
-        "tonalRamp": [
-          "oklch(15% 0.004 197.1)",
-          "oklch(26% 0.005 197.1)",
-          "oklch(38% 0.006 197.1)",
-          "oklch(49% 0.006 197.1)",
-          "oklch(61% 0.006 197.1)",
-          "oklch(72% 0.004 197.1)",
-          "oklch(84% 0.002 197.1)",
-          "oklch(95% 0.001 197.1)"
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0.0 0)",
+          "oklch(72% 0.0 0)",
+          "oklch(84% 0.0 0)",
+          "oklch(95% 0.0 0)"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Surface",
-        "canonical": "light-dark(#ffffff, #132124)",
+        "displayName": "Chalk",
+        "canonical": "light-dark(#faf8ff, #11131b)",
         "tonalRamp": [
-          "oklch(15% 0.000 0.0)",
-          "oklch(26% 0.000 0.0)",
-          "oklch(38% 0.000 0.0)",
-          "oklch(49% 0.000 0.0)",
-          "oklch(61% 0.000 0.0)",
-          "oklch(72% 0.000 0.0)",
-          "oklch(84% 0.000 0.0)",
-          "oklch(95% 0.000 0.0)"
+          "oklch(15% 0.004 299.2)",
+          "oklch(26% 0.007 299.2)",
+          "oklch(38% 0.009 299.2)",
+          "oklch(49% 0.009 299.2)",
+          "oklch(61% 0.008 299.2)",
+          "oklch(72% 0.006 299.2)",
+          "oklch(84% 0.004 299.2)",
+          "oklch(95% 0.001 299.2)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "light-dark(#ffffff, #0c0e16)",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0.0 0)",
+          "oklch(72% 0.0 0)",
+          "oklch(84% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "inset": {
+        "role": "neutral",
+        "displayName": "Inset Lilac",
+        "canonical": "light-dark(#f3f2fe, #1a1b23)",
+        "tonalRamp": [
+          "oklch(15% 0.007 289.9)",
+          "oklch(26% 0.011 289.9)",
+          "oklch(38% 0.016 289.9)",
+          "oklch(49% 0.016 289.9)",
+          "oklch(61% 0.014 289.9)",
+          "oklch(72% 0.01 289.9)",
+          "oklch(84% 0.006 289.9)",
+          "oklch(95% 0.002 289.9)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Grey",
+        "canonical": "light-dark(#e2e1ed, #33343d)",
+        "tonalRamp": [
+          "oklch(15% 0.007 289.9)",
+          "oklch(26% 0.011 289.9)",
+          "oklch(38% 0.016 289.9)",
+          "oklch(49% 0.016 289.9)",
+          "oklch(61% 0.014 289.9)",
+          "oklch(72% 0.011 289.9)",
+          "oklch(84% 0.006 289.9)",
+          "oklch(95% 0.002 289.9)"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "light-dark(#10262b, #e6eff0)",
+        "canonical": "light-dark(#1a1b23, #e2e1ed)",
         "tonalRamp": [
-          "oklch(15% 0.016 214.2)",
-          "oklch(26% 0.024 214.2)",
-          "oklch(38% 0.029 214.2)",
-          "oklch(49% 0.029 214.2)",
-          "oklch(61% 0.026 214.2)",
-          "oklch(72% 0.019 214.2)",
-          "oklch(84% 0.010 214.2)",
-          "oklch(95% 0.004 214.2)"
+          "oklch(15% 0.007 279.5)",
+          "oklch(26% 0.011 279.5)",
+          "oklch(38% 0.016 279.5)",
+          "oklch(49% 0.016 279.5)",
+          "oklch(61% 0.013 279.5)",
+          "oklch(72% 0.01 279.5)",
+          "oklch(84% 0.006 279.5)",
+          "oklch(95% 0.002 279.5)"
         ]
       },
       "ink-soft": {
         "role": "neutral",
         "displayName": "Soft Ink",
-        "canonical": "light-dark(#4a6066, #a3b8bc)",
+        "canonical": "light-dark(#434655, #c4c5d7)",
         "tonalRamp": [
-          "oklch(15% 0.016 216.2)",
-          "oklch(26% 0.023 216.2)",
-          "oklch(38% 0.028 216.2)",
-          "oklch(49% 0.028 216.2)",
-          "oklch(61% 0.025 216.2)",
-          "oklch(72% 0.018 216.2)",
-          "oklch(84% 0.010 216.2)",
-          "oklch(95% 0.004 216.2)"
+          "oklch(15% 0.012 276.3)",
+          "oklch(26% 0.018 276.3)",
+          "oklch(38% 0.026 276.3)",
+          "oklch(49% 0.026 276.3)",
+          "oklch(61% 0.022 276.3)",
+          "oklch(72% 0.017 276.3)",
+          "oklch(84% 0.01 276.3)",
+          "oklch(95% 0.004 276.3)"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "light-dark(#747686, #8e90a0)",
+        "tonalRamp": [
+          "oklch(15% 0.011 279.9)",
+          "oklch(26% 0.017 279.9)",
+          "oklch(38% 0.025 279.9)",
+          "oklch(49% 0.025 279.9)",
+          "oklch(61% 0.021 279.9)",
+          "oklch(72% 0.016 279.9)",
+          "oklch(84% 0.01 279.9)",
+          "oklch(95% 0.004 279.9)"
         ]
       },
       "line": {
         "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "light-dark(#d3dfe0, #27393d)",
+        "displayName": "Hairline",
+        "canonical": "light-dark(#c4c5d7, #434655)",
         "tonalRamp": [
-          "oklch(15% 0.007 202.9)",
-          "oklch(26% 0.010 202.9)",
-          "oklch(38% 0.013 202.9)",
-          "oklch(49% 0.013 202.9)",
-          "oklch(61% 0.012 202.9)",
-          "oklch(72% 0.008 202.9)",
-          "oklch(84% 0.005 202.9)",
-          "oklch(95% 0.002 202.9)"
-        ]
-      },
-      "input-border": {
-        "role": "neutral",
-        "displayName": "Input Border",
-        "canonical": "light-dark(#71878c, #6d8489)",
-        "tonalRamp": [
-          "oklch(15% 0.015 213.0)",
-          "oklch(26% 0.021 213.0)",
-          "oklch(38% 0.026 213.0)",
-          "oklch(49% 0.026 213.0)",
-          "oklch(61% 0.024 213.0)",
-          "oklch(72% 0.017 213.0)",
-          "oklch(84% 0.009 213.0)",
-          "oklch(95% 0.004 213.0)"
+          "oklch(15% 0.011 283.3)",
+          "oklch(26% 0.018 283.3)",
+          "oklch(38% 0.025 283.3)",
+          "oklch(49% 0.025 283.3)",
+          "oklch(61% 0.021 283.3)",
+          "oklch(72% 0.016 283.3)",
+          "oklch(84% 0.01 283.3)",
+          "oklch(95% 0.004 283.3)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The batting side's total only. 5rem from 60rem wide."
+        "purpose": "The total on a phone."
+      },
+      "display-wide": {
+        "displayName": "Display, wide",
+        "purpose": "The total from 60rem."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section titles and the batting team."
+        "purpose": "Wordmark and section, account and message titles."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The chase sentence. The size is shared by the wordmark, rates and overs."
+        "purpose": "Batting side on a phone, and feed card headings."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Tables, the feed and page text."
+        "purpose": "Commentary and messages."
+      },
+      "body-sm": {
+        "displayName": "Small Body",
+        "purpose": "Secondary batter, dismissals and hints."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "Text in form fields."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Column headings, rate names, connection state and hints."
+        "purpose": "Tabs, buttons, field labels and names in tables."
+      },
+      "label-sm": {
+        "displayName": "Small Label",
+        "purpose": "Badges, table headings and over summaries."
+      },
+      "mono-lg": {
+        "displayName": "Large Mono",
+        "purpose": "Overs, innings score and the score in the top bar."
+      },
+      "mono-sm": {
+        "displayName": "Small Mono",
+        "purpose": "Rates, ball markers, player figures and table cells."
       }
     },
-    "shadows": [
-      {
-        "name": "ball-landing",
-        "value": "0 6px 16px rgb(0 0 0 / 0.35)",
-        "purpose": "First frame of a new marker's arrival. Nothing has a shadow at rest."
-      }
-    ],
+    "shadows": [],
     "motion": [
       {
-        "name": "ease",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Shared easing for things that arrive."
+        "name": "state-change",
+        "value": "120ms ease-out",
+        "purpose": "Colour changes on tabs and buttons."
       },
       {
-        "name": "pinned-score",
-        "value": "transform 200ms var(--ease), visibility 200ms",
-        "purpose": "The pinned score slides in from the top."
+        "name": "settle",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Easing for things that arrive."
       },
       {
-        "name": "marker-arrive",
-        "value": "450ms var(--ease)",
-        "purpose": "A new ball marker shrinks from 1.5 times its size."
+        "name": "arrive",
+        "value": "200ms cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "The newest marker and feed card: from 0.5rem above and 40% opacity."
       },
       {
-        "name": "row-enter",
-        "value": "400ms var(--ease)",
-        "purpose": "A new feed row slides down by 0.75rem."
+        "name": "press",
+        "value": "scale(0.98)",
+        "purpose": "Main and quiet buttons while pressed. No transition."
       },
       {
-        "name": "skeleton-wait",
-        "value": "1.4s ease-in-out infinite alternate",
-        "purpose": "Loading shapes fade to 45% opacity and back."
+        "name": "wait",
+        "value": "1s ease-in-out infinite alternate",
+        "purpose": "Loading shapes fade to 50% opacity."
       },
       {
         "name": "reduced-motion",
         "value": "none",
-        "purpose": "All animation and transitions stop when the device asks for reduced motion."
+        "purpose": "All animations and transitions are off."
       }
     ],
     "breakpoints": [
@@ -438,141 +396,150 @@
       "name": "Main Button",
       "kind": "button",
       "refersTo": "button-main",
-      "description": "The one main action in a view.",
+      "description": "The main action. One per view.",
       "html": "<button type=\"button\" class=\"ds-btn-main\">Log in</button>",
-      "css": ".ds-btn-main { min-height: 2.75rem; padding-inline: 1.25rem; font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.9375rem; font-weight: 650; border: 1.5px solid transparent; border-radius: 0.5rem; cursor: pointer; } .ds-btn-main { color: var(--on-marigold); background: var(--marigold); } .ds-btn-main:hover:not(:disabled) { background: #ffc342; } .ds-btn-main:active:not(:disabled) { background: #e0a016; } .ds-btn-main:disabled { cursor: default; opacity: 0.65; } .ds-btn-main:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "css": ".ds-btn-main { min-height: 2.75rem; padding: 0.5rem 1rem; font: var(--label); letter-spacing: 0.1px; border: 1px solid transparent; border-radius: 0.75rem; cursor: pointer; transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; color: var(--on-primary); background: var(--primary); } .ds-btn-main:hover:not(:disabled) { color: var(--on-primary-strong); background: var(--primary-strong); } .ds-btn-main:active:not(:disabled) { transform: scale(0.98); } .ds-btn-main:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; } .ds-btn-main:disabled { cursor: default; opacity: 0.65; } @media (prefers-reduced-motion: reduce) { .ds-btn-main { transition: none; } }"
     },
     {
       "name": "Quiet Button",
       "kind": "button",
       "refersTo": "button-quiet",
-      "description": "Any action that is not the main one.",
+      "description": "A second action, such as showing earlier overs.",
       "html": "<button type=\"button\" class=\"ds-btn-quiet\">Show earlier overs</button>",
-      "css": ".ds-btn-quiet { min-height: 2.75rem; padding-inline: 1.25rem; font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.9375rem; font-weight: 650; border: 1.5px solid transparent; border-radius: 0.5rem; cursor: pointer; } .ds-btn-quiet { color: var(--link); background: none; border-color: var(--line); } .ds-btn-quiet:hover:not(:disabled) { border-color: currentColor; } .ds-btn-quiet:active:not(:disabled) { background: var(--ground); } .ds-btn-quiet:disabled { cursor: default; opacity: 0.65; } .ds-btn-quiet:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }"
+      "css": ".ds-btn-quiet { min-height: 2.75rem; padding: 0.5rem 1rem; font: var(--label); letter-spacing: 0.1px; border: 1px solid transparent; border-radius: 0.75rem; cursor: pointer; transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; color: var(--primary); background: var(--card); border-color: var(--line); } .ds-btn-quiet:hover:not(:disabled) { border-color: currentColor; } .ds-btn-quiet:active:not(:disabled) { transform: scale(0.98); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; } .ds-btn-quiet:disabled { cursor: default; opacity: 0.65; } @media (prefers-reduced-motion: reduce) { .ds-btn-quiet { transition: none; } }"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "A labelled field in the account forms.",
+      "description": "A labelled form field.",
       "html": "<label class=\"ds-field\"><span>Email</span><input type=\"email\"></label>",
-      "css": ".ds-field { display: grid; gap: 0.375rem; font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.9375rem; font-weight: 600; color: var(--ink); } .ds-field input { width: 100%; min-height: 2.875rem; box-sizing: border-box; padding-inline: 0.75rem; font: inherit; font-size: 1rem; font-weight: 400; color: inherit; caret-color: var(--link); background: var(--surface); border: 1.5px solid light-dark(#71878c, #6d8489); border-radius: 0.5rem; } .ds-field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }"
+      "css": ".ds-field { display: grid; gap: 0.375rem; font: var(--label); letter-spacing: 0.1px; color: var(--ink); } .ds-field input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: 0 0.75rem; font: 400 1rem / 1.375 var(--sans); color: inherit; caret-color: var(--primary); background: var(--card); border: 1px solid var(--outline); border-radius: 0.75rem; } .ds-field input:focus-visible { border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: 0; }"
     },
     {
       "name": "Section Tabs",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Switches between Live and Scorecard below 60rem.",
-      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Match sections\"><button type=\"button\" role=\"tab\" aria-selected=\"true\">Live</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Scorecard</button></div>",
-      "css": ".ds-tabs { display: flex; font-family: \"Archivo Variable\", system-ui, sans-serif; background: var(--surface); border-bottom: 1px solid var(--line); } .ds-tabs button { position: relative; flex: 1; min-height: 3rem; padding-inline: 1rem; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); background: none; border: 0; cursor: pointer; } .ds-tabs button:hover { color: var(--ink); } .ds-tabs button[aria-selected=\"true\"] { color: var(--link); } .ds-tabs button[aria-selected=\"true\"]::after { content: \"\"; position: absolute; inset: auto 1rem -1px; height: 3px; background: currentColor; } .ds-tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }"
+      "description": "Switches between sections below 60rem.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Match centre sections\"><button type=\"button\" role=\"tab\" aria-selected=\"true\">Feed</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Scorecard</button></div>",
+      "css": ".ds-tabs { display: flex; background: var(--surface); border-block: 1px solid var(--line); } .ds-tabs button { flex: 1; height: 2.8125rem; font: var(--label); letter-spacing: 0.1px; color: var(--ink-soft); background: none; border: solid transparent; border-width: 2px 0; cursor: pointer; transition: color 120ms ease-out; } .ds-tabs button:hover { color: var(--ink); } .ds-tabs button[aria-selected=\"true\"] { color: var(--primary); border-bottom-color: currentColor; } .ds-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; } @media (prefers-reduced-motion: reduce) { .ds-tabs button { transition: none; } }"
     },
     {
       "name": "Top Bar",
       "kind": "nav",
-      "description": "The logo, connection state and account link.",
-      "html": "<div class=\"ds-topbar\"><a class=\"ds-wordmark\" href=\"#live\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11\" fill=\"var(--marigold)\"/><path d=\"M10.6 2.2v19.6M13.4 2.2v19.6M7.6 5.5l1.6.7M7.2 9l2 .5M7.2 12.6h2M7.2 16.1l2-.5M16.4 5.5l-1.6.7M16.8 9l-2 .5M16.8 12.6h-2M16.8 16.1l-2-.5\" transform=\"rotate(32 12 12)\" fill=\"none\" stroke=\"var(--field)\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg><span>Krikbuzz Live</span></a><p class=\"ds-connection ds-connection-live\">Live</p><a class=\"ds-account-link\" href=\"#account\">Log in</a></div>",
-      "css": ".ds-topbar { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding-inline: 1rem; font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.9375rem; color: var(--on-field); background: var(--field); } .ds-wordmark { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 1.0625rem; font-weight: 750; letter-spacing: -0.01em; color: inherit; text-decoration: none; white-space: nowrap; } .ds-connection { display: flex; align-items: center; gap: 0.375rem; margin: 0; font-size: 0.8125rem; color: var(--on-field-soft); } .ds-connection::before { content: \"\"; box-sizing: border-box; width: 0.5rem; height: 0.5rem; border: 2px solid currentColor; border-radius: 50%; } .ds-connection-live::before { border-color: #5fe09a; background: #5fe09a; } .ds-connection-late { font-weight: 650; color: var(--marigold); } .ds-account-link { display: flex; align-items: center; min-height: 2.75rem; margin-left: auto; font-weight: 650; color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1px; text-decoration-color: var(--on-field-soft); } .ds-topbar a:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }"
+      "refersTo": "topbar",
+      "description": "Wordmark, teams, connection and account. Sticks to the top of the page.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-wordmark\" href=\"#feed\">KRIKBUZZ</a><span class=\"ds-teams\">MUM vs CHE</span><span class=\"ds-conn ds-conn-live\">Live</span><a class=\"ds-account\" href=\"#account\">Log in</a></header>",
+      "css": ".ds-topbar { box-sizing: border-box; display: flex; align-items: center; gap: 0.75rem; height: 3.25rem; padding-inline: 1rem; background: var(--surface); border-bottom: 1px solid var(--line); } .ds-wordmark { font: var(--headline); letter-spacing: -0.025em; color: var(--ink); text-decoration: none; } .ds-teams { margin-right: auto; font: var(--mono-sm); color: var(--ink-soft); white-space: nowrap; } .ds-account { display: flex; align-items: center; min-width: 2.75rem; height: 2.75rem; font: var(--label); letter-spacing: 0.1px; color: var(--primary); text-decoration: none; white-space: nowrap; } .ds-account:hover { text-decoration: underline; text-underline-offset: 0.25em; } .ds-wordmark:focus-visible, .ds-account:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; } .ds-conn { display: flex; flex: none; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem; font: var(--label-sm); letter-spacing: 0.2px; border-radius: 1rem; color: var(--on-amber); background: var(--amber); } .ds-conn::before { content: \"\"; width: 0.5rem; height: 0.5rem; border: 1.5px solid currentColor; border-radius: 50%; } .ds-conn-live { text-transform: uppercase; color: var(--on-live); background: var(--live); } .ds-conn-live::before { background: currentColor; } .ds-conn-wait { color: var(--ink-soft); background: var(--raised); }"
     },
     {
-      "name": "Connection States",
-      "kind": "custom",
-      "description": "Always written in words. Late states turn marigold.",
-      "html": "<div class=\"ds-states\"><p>Connecting</p><p class=\"ds-state-live\">Live</p><p class=\"ds-state-late\">Reconnecting</p><p class=\"ds-state-late\">Catching up</p></div>",
-      "css": ".ds-states { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.8125rem; color: var(--on-field-soft); background: var(--field); } .ds-states p { display: flex; align-items: center; gap: 0.375rem; margin: 0; } .ds-states p::before { content: \"\"; box-sizing: border-box; width: 0.5rem; height: 0.5rem; border: 2px solid currentColor; border-radius: 50%; } .ds-states .ds-state-live::before { border-color: #5fe09a; background: #5fe09a; } .ds-states .ds-state-late { font-weight: 650; color: var(--marigold); }"
+      "name": "Connection Badge",
+      "kind": "chip",
+      "refersTo": "connection",
+      "description": "Says whether the score is live, late or connecting.",
+      "html": "<div class=\"ds-conns\"><span class=\"ds-conn ds-conn-live\">Live</span><span class=\"ds-conn\">Reconnecting</span><span class=\"ds-conn\">Catching up</span><span class=\"ds-conn ds-conn-wait\">Connecting</span></div>",
+      "css": ".ds-conns { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ds-conn { display: flex; flex: none; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem; font: var(--label-sm); letter-spacing: 0.2px; border-radius: 1rem; color: var(--on-amber); background: var(--amber); } .ds-conn::before { content: \"\"; width: 0.5rem; height: 0.5rem; border: 1.5px solid currentColor; border-radius: 50%; } .ds-conn-live { text-transform: uppercase; color: var(--on-live); background: var(--live); } .ds-conn-live::before { background: currentColor; } .ds-conn-wait { color: var(--ink-soft); background: var(--raised); }"
     },
     {
       "name": "Ball Markers",
       "kind": "custom",
       "refersTo": "marker",
-      "description": "One marker for each ball. The text carries the meaning.",
-      "html": "<div class=\"ds-markers\"><span class=\"ds-marker ds-marker-dot\">0</span><span class=\"ds-marker\">1</span><span class=\"ds-marker ds-marker-extra\">wd</span><span class=\"ds-marker ds-marker-four\">4</span><span class=\"ds-marker ds-marker-six\">6</span><span class=\"ds-marker ds-marker-wicket\">W</span></div>",
-      "css": ".ds-markers { display: flex; flex-wrap: wrap; gap: 0.375rem; font-family: \"Archivo Variable\", system-ui, sans-serif; color: var(--ink); } .ds-marker { display: inline-grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding-inline: 0.3125rem; box-sizing: border-box; font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; border: 1.5px solid var(--line); border-radius: 1rem; animation: ds-arrive 450ms var(--ease); } .ds-marker-dot { font-weight: 500; } .ds-marker-extra { border-style: dashed; } .ds-marker-four, .ds-marker-six, .ds-marker-wicket { color: #ffffff; } .ds-marker-four { background: var(--four); } .ds-marker-six { background: var(--six); } .ds-marker-wicket { background: var(--wicket); } @keyframes ds-arrive { from { transform: scale(1.5); box-shadow: 0 6px 16px rgb(0 0 0 / 0.35); } } @media (prefers-reduced-motion: reduce) { .ds-marker { animation: none; transition: none; } }"
+      "description": "One marker for each ball: runs, dot, extra, four, six, wicket and next ball.",
+      "html": "<div class=\"ds-markers\"><span class=\"ds-marker\">1</span><span class=\"ds-marker ds-marker-dot\">0</span><span class=\"ds-marker\">wd</span><span class=\"ds-marker ds-marker-amber\">4</span><span class=\"ds-marker ds-marker-amber\">6</span><span class=\"ds-marker ds-marker-wicket\">W</span><span class=\"ds-marker ds-marker-next\">·</span></div>",
+      "css": ".ds-markers { display: flex; flex-wrap: wrap; gap: 0.25rem; } .ds-marker { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding-inline: 0.25rem; font: var(--mono-sm); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--inset); border: 1px solid var(--line); border-radius: 1.125rem; } .ds-marker-dot { color: var(--ink-soft); } .ds-marker-amber { color: var(--on-amber); background: var(--amber); } .ds-marker-wicket { color: var(--on-error); background: var(--error); border-color: transparent; } .ds-marker-next { color: var(--ink-soft); background: none; border: 1px dashed var(--outline); }"
     },
     {
-      "name": "Score Field",
-      "kind": "custom",
-      "refersTo": "score-field",
-      "description": "The match at a glance. The total is the largest thing on the page.",
-      "html": "<div class=\"ds-hero\"><p class=\"ds-hero-other\"><span>Team A</span><span>191/2 (20.0)</span></p><div class=\"ds-hero-main\"><p class=\"ds-hero-score\"><span class=\"ds-hero-team\">Team B</span><span class=\"ds-hero-total\">80/4</span><span class=\"ds-hero-overs\">9.3 overs</span></p><dl class=\"ds-hero-rates\"><div><dt>Run rate</dt><dd>8.42</dd></div><div><dt>Required rate</dt><dd>10.67</dd></div><div><dt>Target</dt><dd>192</dd></div></dl></div><p class=\"ds-hero-situation\">Need 112 runs from 63 balls</p></div>",
-      "css": ".ds-hero { padding: 0.875rem 1rem 1rem; font-family: \"Archivo Variable\", system-ui, sans-serif; line-height: 1.45; color: var(--on-field); background: var(--field); } .ds-hero p, .ds-hero dl, .ds-hero dd { margin: 0; } .ds-hero-other { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.0625rem; color: var(--on-field-soft); font-variant-numeric: tabular-nums; } .ds-hero-main { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 0.625rem; font-variant-numeric: tabular-nums; } .ds-hero-score { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.625rem; } .ds-hero-team { flex-basis: 100%; font-size: 1.25rem; font-weight: 700; line-height: 1.2; } .ds-hero-total { font-size: 4rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; } .ds-hero-overs { font-size: 1.0625rem; color: var(--on-field-soft); } .ds-hero-rates { display: flex; gap: 1.25rem; padding-bottom: 0.375rem; } .ds-hero-rates dt { font-size: 0.8125rem; color: var(--on-field-soft); } .ds-hero-rates dd { font-size: 1.0625rem; font-weight: 650; } .ds-hero .ds-hero-situation { margin-top: 0.5rem; font-size: 1.0625rem; font-weight: 600; text-wrap: pretty; } @media (min-width: 60rem) { .ds-hero { padding: 1.25rem 1.5rem 1.5rem; } .ds-hero-total { font-size: 5rem; } .ds-hero-other, .ds-hero-main { justify-content: start; } .ds-hero-main { column-gap: 3rem; } }"
+      "name": "Scoreboard",
+      "kind": "card",
+      "refersTo": "scoreboard",
+      "description": "The score at a glance. Phone layout.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-board-top\"><div><p class=\"ds-board-team\">Chennai Comets <span class=\"ds-badge\">2nd inn</span></p><p class=\"ds-board-score\"><span class=\"ds-board-total\">87/3</span><span class=\"ds-board-overs\">10.2</span></p></div><div class=\"ds-board-rates\"><span>CRR 8.42</span><span class=\"ds-strong\">RRR 9.41</span></div></div><div class=\"ds-board-row\"><span class=\"ds-board-label\">Over 11</span><span class=\"ds-board-balls\"><span class=\"ds-marker\">1</span><span class=\"ds-marker ds-marker-amber\">4</span><span class=\"ds-marker ds-marker-next\">·</span></span></div><p class=\"ds-board-row ds-board-need\"><span>Need 91 runs from 58 balls</span><span class=\"ds-board-first\">MUM 177/5</span></p></section>",
+      "css": ".ds-board { display: grid; gap: 0.75rem; padding: 1rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; } .ds-board p { margin: 0; } .ds-board-top { display: flex; justify-content: space-between; gap: 0.75rem; } .ds-board-team { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font: var(--title); } .ds-badge { padding: 0.25rem 0.5rem; font: var(--label-sm); letter-spacing: 0.2px; color: var(--primary); white-space: nowrap; background: var(--inset); border-radius: 0.5rem; } .ds-board .ds-board-score { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem; font-family: var(--mono); font-variant-numeric: tabular-nums; } .ds-board-total { font-size: 2rem; font-weight: 700; line-height: 1.125; letter-spacing: -0.75px; } .ds-board-overs { font: var(--mono-lg); color: var(--ink-soft); } .ds-board-rates { display: grid; align-content: start; gap: 0.25rem; font: var(--mono-sm); font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-soft); } .ds-strong { color: var(--ink); } .ds-board-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); } .ds-board-label { font: var(--label-sm); letter-spacing: 0.2px; color: var(--ink-soft); } .ds-board-balls { display: flex; gap: 0.25rem; } .ds-board-need { font: var(--label); letter-spacing: 0.1px; } .ds-board-first { font: var(--mono-sm); color: var(--ink-soft); } .ds-marker { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding-inline: 0.25rem; font: var(--mono-sm); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--inset); border: 1px solid var(--line); border-radius: 1.125rem; } .ds-marker-dot { color: var(--ink-soft); } .ds-marker-amber { color: var(--on-amber); background: var(--amber); } .ds-marker-wicket { color: var(--on-error); background: var(--error); border-color: transparent; } .ds-marker-next { color: var(--ink-soft); background: none; border: 1px dashed var(--outline); }"
     },
     {
-      "name": "Ball by Ball",
-      "kind": "custom",
-      "refersTo": "over-heading",
-      "description": "One over in the feed, newest ball first.",
-      "html": "<div class=\"ds-feed\"><h3><span>Over 9</span><span class=\"ds-feed-runs\">5 runs</span><span class=\"ds-feed-score\">Team B 70/4</span></h3><ol><li class=\"ds-feed-wicket\"><span class=\"ds-feed-label\">8.3</span><span class=\"ds-marker ds-marker-wicket\">W</span><p><strong>Out! Batter A bowled.</strong><span>Bowler to Batter A</span></p></li><li class=\"ds-feed-four\"><span class=\"ds-feed-label\">8.2</span><span class=\"ds-marker ds-marker-four\">4</span><p><strong>Four</strong><span>Bowler to Batter A</span></p></li><li><span class=\"ds-feed-label\">8.1</span><span class=\"ds-marker\">1</span><p><strong>1 run</strong><span>Bowler to Batter B</span></p></li></ol></div>",
-      "css": ".ds-feed { font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.45; color: var(--ink); background: var(--surface); } .ds-feed h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.625rem; margin: 0; padding: 0.5rem 1rem; font-size: 0.9375rem; font-weight: 700; background: var(--ground); } .ds-feed-runs { font-weight: 500; color: var(--ink-soft); } .ds-feed-score { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-feed ol { margin: 0; padding: 0; list-style: none; } .ds-feed li { display: grid; grid-template-columns: 2.25rem auto minmax(0, 1fr); align-items: center; gap: 0.625rem; padding: 0.5rem 1rem; } .ds-feed li + li { border-top: 1px solid var(--line); } .ds-feed p { margin: 0; } .ds-feed-label { color: var(--ink-soft); font-variant-numeric: tabular-nums; } .ds-feed strong { display: block; font-weight: 600; } .ds-feed p span { font-size: 0.8125rem; color: var(--ink-soft); } .ds-feed-four { background: var(--four-tint); } .ds-feed-six { background: var(--six-tint); } .ds-feed-wicket { background: var(--wicket-tint); } .ds-feed-wicket strong { font-weight: 750; color: var(--wicket-ink); } .ds-marker { display: inline-grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding-inline: 0.3125rem; box-sizing: border-box; font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; border: 1.5px solid var(--line); border-radius: 1rem; } .ds-marker-dot { font-weight: 500; } .ds-marker-extra { border-style: dashed; } .ds-marker-four, .ds-marker-six, .ds-marker-wicket { color: #ffffff; } .ds-marker-four { background: var(--four); } .ds-marker-six { background: var(--six); } .ds-marker-wicket { background: var(--wicket); }"
+      "name": "Feed Card",
+      "kind": "card",
+      "refersTo": "feed-card",
+      "description": "One ball in the feed, with the inset row that closes an over.",
+      "html": "<div class=\"ds-feed\"><article class=\"ds-feed-card\"><span class=\"ds-marker ds-marker-wicket\">W</span><div><h3><span>10.2 · Phadnavi to Seshan</span><span class=\"ds-out\">OUT</span></h3><p>Out! Pranav Seshan bowled.</p></div></article><p class=\"ds-over\"><span>End of over 10 · 7 runs</span><span class=\"ds-over-score\">CHE 82/2</span></p></div>",
+      "css": ".ds-feed { display: grid; gap: 0.75rem; } .ds-feed-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; padding: 1rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; } .ds-feed-card h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin: 0; font: var(--title); } .ds-feed-card p { margin: 0.25rem 0 0; font: var(--body); color: var(--ink-soft); text-wrap: pretty; } .ds-out { font: var(--label-sm); letter-spacing: 0.2px; color: var(--error); } .ds-over { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin: 0; padding: 0.75rem 1rem; font: var(--label-sm); letter-spacing: 0.2px; color: var(--ink); background: var(--inset); border: 1px solid var(--line); border-radius: 0.75rem; } .ds-over-score { font: var(--mono-sm); letter-spacing: 0; color: var(--ink-soft); } .ds-marker { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding-inline: 0.25rem; font: var(--mono-sm); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--inset); border: 1px solid var(--line); border-radius: 1.125rem; } .ds-marker-dot { color: var(--ink-soft); } .ds-marker-amber { color: var(--on-amber); background: var(--amber); } .ds-marker-wicket { color: var(--on-error); background: var(--error); border-color: transparent; } .ds-marker-next { color: var(--ink-soft); background: none; border: 1px dashed var(--outline); } .ds-feed-card .ds-marker { min-width: 2rem; height: 2rem; }"
     },
     {
       "name": "Figures Table",
       "kind": "custom",
-      "description": "Batting and bowling figures, split by thin rules.",
-      "html": "<table class=\"ds-figures\"><thead><tr><th scope=\"col\">Batter</th><th scope=\"col\">R</th><th scope=\"col\">B</th><th scope=\"col\">4s</th><th scope=\"col\">6s</th><th scope=\"col\">SR</th></tr></thead><tbody><tr><th scope=\"row\"><span class=\"ds-name\">Batter A</span><span class=\"ds-strike\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><g transform=\"rotate(40 8 8)\" fill=\"currentColor\"><rect x=\"7.1\" y=\"-0.5\" width=\"1.8\" height=\"5.5\" rx=\"0.9\"/><path d=\"M5.4 5.9c0-.8.6-1.4 1.4-1.4h2.4c.8 0 1.4.6 1.4 1.4v8.2c0 1-1.2 1.9-2.6 1.9s-2.6-.9-2.6-1.9Z\"/></g></svg></span></th><td class=\"ds-strong\">12</td><td>5</td><td>1</td><td>1</td><td>240.0</td></tr><tr><th scope=\"row\"><span class=\"ds-name\">Batter B</span></th><td class=\"ds-strong\">0</td><td>0</td><td>0</td><td>0</td><td>–</td></tr></tbody></table>",
-      "css": ".ds-figures { width: 100%; border-collapse: collapse; font-family: \"Archivo Variable\", system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.45; color: var(--ink); background: var(--surface); } .ds-figures th, .ds-figures td { width: 2.25rem; padding: 0.4375rem 0 0.4375rem 0.5rem; font-weight: 400; text-align: right; vertical-align: baseline; } .ds-figures td { font-variant-numeric: tabular-nums; } .ds-figures th:first-child { width: auto; padding-left: 0; text-align: left; } .ds-figures th:last-child, .ds-figures td:last-child { width: 3.25rem; } .ds-figures thead th { padding-block: 0.25rem; font-size: 0.8125rem; color: var(--ink-soft); } .ds-figures tbody tr { border-top: 1px solid var(--line); } .ds-name { font-weight: 600; } .ds-figures .ds-strong { font-weight: 750; } .ds-strike { display: inline-block; margin-left: 0.375rem; vertical-align: -0.125em; color: var(--link); }"
+      "description": "Batting and bowling figures. Names left, figures right.",
+      "html": "<table class=\"ds-figures\"><thead><tr><th scope=\"col\">Batter</th><th scope=\"col\">R</th><th scope=\"col\">B</th><th scope=\"col\">SR</th></tr></thead><tbody><tr><th scope=\"row\"><span class=\"ds-name\">Vikram Alagan</span><span class=\"ds-how\">not out</span></th><td class=\"ds-key\">42</td><td>30</td><td>140.0</td></tr></tbody></table>",
+      "css": ".ds-figures { width: 100%; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; border-spacing: 0; } .ds-figures th, .ds-figures td { width: 2.125rem; padding: 0.625rem 0 0.625rem 0.25rem; text-align: right; vertical-align: baseline; border-top: 1px solid var(--line); } .ds-figures td { font: var(--mono-sm); font-variant-numeric: tabular-nums; color: var(--ink-soft); } .ds-figures thead th { padding-block: 0.5rem; font: var(--label-sm); letter-spacing: 0.2px; color: var(--ink-soft); border-top: 0; } .ds-figures th:first-child { width: auto; padding-left: 1rem; text-align: left; } .ds-figures th:last-child, .ds-figures td:last-child { width: 4rem; padding-right: 1rem; } .ds-name { font: var(--label); letter-spacing: 0.1px; } .ds-how { display: block; font: var(--body-sm); color: var(--ink-soft); } .ds-figures .ds-key { font-weight: 700; color: var(--ink); }"
     }
   ],
   "narrative": {
-    "northStar": "The Familiar Score App",
-    "overview": "A fan should know how to use this page before they read it. It is laid out like the cricket apps they already know, but cleaner and in its own colours. The score sits on a deep petrol field at the top. Everything below explains that score.\n\nThe page is dense but calm. Rows are short, rules are thin and there is no decoration. Strong colour appears only when it means something: the main action, a late connection, or a four, six or wicket.\n\nLight and dark follow the device. The petrol field stays the same colour family in both, so the page always looks like itself.",
+    "northStar": "Chalk & Cobalt Matchday",
+    "overview": "This is the design system for Krikbuzz Live, a cricket match centre that stays open for a whole T20 match without tiring the eye. It treats a live score with editorial calm. The total is large, the dividers are thin, and there is room to breathe.\n\nSurfaces are flat and chalk white. Cards are white with a 1px outline. Cobalt marks what you can act on. Amber and crimson appear only when something happens. The look rejects cluttered, ad-heavy sports portals and dark neon betting dashboards.\n\nThe core principle is to keep it simple. The score is always anchored at the top. Everything else is one tap away and does not compete with it. Dark mode uses the same roles and follows the device.",
     "keyCharacteristics": [
-      "One very large number: the batting side's total.",
-      "A petrol score field above plain sections split by rules.",
-      "One typeface, with tabular numerals for scores and figures.",
-      "Round ball markers that carry text as well as colour.",
-      "A connection state that is always written in words."
+      "Flat tonal surfaces with 1px hairline borders and no shadows.",
+      "Syne for the wordmark and headings, Plus Jakarta Sans for text, JetBrains Mono for scores and figures.",
+      "One accent for actions, and separate colours for boundaries, wickets and the live state.",
+      "One column on a phone. Feed and scorecard side by side from 60rem."
     ],
     "rules": [
       {
-        "name": "The Marigold Means Now Rule",
-        "body": "Marigold fill marks the one main action in a view. Marigold text appears only on petrol, for a connection that is late. On white it is too pale to read.",
+        "name": "The Cobalt Acts Rule",
+        "body": "Cobalt marks actions, the selected tab and focus. The innings badge is the one label that uses it.",
         "section": "colors"
       },
       {
-        "name": "The Big Ball Rule",
-        "body": "Blue, violet and red fills belong to fours, sixes and wickets. All other balls stay plain.",
+        "name": "The Moment Colour Rule",
+        "body": "Amber means a boundary or a late connection. Crimson means a wicket or an error. Teal means live. Never use them as decoration.",
         "section": "colors"
       },
       {
         "name": "The Words First Rule",
-        "body": "Colour never carries meaning alone. A marker has a number or letter, and a connection state has a word.",
+        "body": "Colour never carries meaning alone. Every marker and badge has text.",
         "section": "colors"
       },
       {
-        "name": "The Steady Numbers Rule",
-        "body": "Scores, overs, rates, ball numbers and table figures use tabular numerals. They must not shift when a ball arrives.",
+        "name": "The Steady Figures Rule",
+        "body": "Scores, overs, rates, player figures and ball markers use JetBrains Mono with tabular figures. Numbers inside a sentence or heading stay in Plus Jakarta Sans.",
         "section": "typography"
       },
       {
-        "name": "The One Giant Rule",
-        "body": "Only the live total uses the display size. Nothing else on the page competes with it.",
+        "name": "The One Big Number Rule",
+        "body": "The total is the only display-size text on the page.",
         "section": "typography"
       },
       {
-        "name": "The Sentence Case Rule",
-        "body": "Labels and headings use sentence case. Only standard cricket short forms, such as SR, use capitals.",
-        "section": "typography"
+        "name": "The Score Stays Rule",
+        "body": "When the scoreboard scrolls out of view, the top bar shows the score instead.",
+        "section": "layout"
       },
       {
-        "name": "The Rules Not Cards Rule",
-        "body": "Sections are split by thin rules or a strip of ground. They are not floating boxes with shadows or rounded corners.",
+        "name": "The Thumb Rule",
+        "body": "Everything you can tap is at least 2.75rem (44px) high.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Separate things with a 1px `line` border or a surface step. Never use a shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep the score in view in every section, first large, then pinned.",
-      "Do use tabular numerals for every score, rate and table figure.",
-      "Do say it in words when the feed is connecting, reconnecting or catching up.",
-      "Do define every surface and text colour for both light and dark, using `light-dark()`.",
-      "Do keep controls at least 2.75rem tall.",
-      "Do use the shared easing, `cubic-bezier(0.16, 1, 0.3, 1)`, for things that arrive. Turn all motion off when the fan asks for reduced motion."
+      "Do keep the score visible at every scroll position.",
+      "Do use the named colour roles, so that dark mode works without extra rules.",
+      "Do use tabular JetBrains Mono for scores and figures.",
+      "Do put text in every marker and badge.",
+      "Do use `outline` for form field borders.",
+      "Do keep tap targets at least 2.75rem high.",
+      "Do say plainly when the connection is late, and offer a next action when something fails."
     ],
     "donts": [
-      "Don't put sections in floating cards. Split them with rules.",
-      "Don't use the four, six or wicket fills for decoration.",
-      "Don't put marigold text on a light surface.",
-      "Don't rely on colour alone to show what happened.",
-      "Don't copy the branding of Cricbuzz or ESPNcricinfo. The layout is familiar, and the colours are ours."
+      "Don't add shadows, blur or gradients.",
+      "Don't use amber, crimson or teal as decoration.",
+      "Don't set Syne at small sizes or in running text.",
+      "Don't set anything else as large as the total.",
+      "Don't write labels in capitals, except the few listed under Voice.",
+      "Don't add decorative motion.",
+      "Don't show a control for a feature that is not built."
     ]
   }
 }

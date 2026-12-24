@@ -85,7 +85,11 @@ export function Feed({
       })}
       {match.hasEarlier ? (
         <div className="feed-more">
-          {failed && <p role="alert">Earlier overs did not load. Check your connection.</p>}
+          {failed && (
+            <p className="form-error" role="alert">
+              Earlier overs did not load. Check your connection.
+            </p>
+          )}
           <button type="button" className="button-quiet" disabled={loading} onClick={loadEarlier}>
             {loading ? "Loading…" : failed ? "Try again" : "Show earlier overs"}
           </button>

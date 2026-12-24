@@ -1,300 +1,454 @@
 ---
-name: Krikbuzz Live
-description: A familiar cricket score app, cleaner and in its own colours.
+name: "Chalk & Cobalt Matchday"
+description: "An airy, minimal, high-contrast match centre: chalk surfaces, electric cobalt actions, amber boundaries and steady tabular figures."
 colors:
-  marigold: "#f6b221"
-  marigold-hover: "#ffc342"
-  marigold-active: "#e0a016"
-  on-marigold: "#2a1c00"
-  field: "light-dark(#0c4a57, #0a3a45)"
-  on-field: "#ffffff"
-  on-field-soft: "#bfdade"
-  field-line: "rgb(255 255 255 / 0.18)"
-  link: "light-dark(#0c4a57, #7fd0de)"
-  focus: "light-dark(#0c4a57, #f6b221)"
-  four: "#1d5fbf"
-  four-tint: "light-dark(#edf4fd, #14253b)"
-  six: "#6b3ab5"
-  six-tint: "light-dark(#f4effc, #251b38)"
-  wicket: "#c0262d"
-  wicket-ink: "light-dark(#a81e25, #ff9c98)"
-  wicket-tint: "light-dark(#fdeeed, #331a1c)"
-  live-dot: "#5fe09a"
-  ground: "light-dark(#eef4f4, #0d1719)"
-  surface: "light-dark(#ffffff, #132124)"
-  ink: "light-dark(#10262b, #e6eff0)"
-  ink-soft: "light-dark(#4a6066, #a3b8bc)"
-  line: "light-dark(#d3dfe0, #27393d)"
-  input-border: "light-dark(#71878c, #6d8489)"
+  primary: "light-dark(#0037b0, #b7c4ff)"
+  on-primary: "light-dark(#ffffff, #002682)"
+  primary-strong: "#1d4ed8"
+  on-primary-strong: "#ffffff"
+  amber: "light-dark(#ffeede, #653e00)"
+  on-amber: "light-dark(#653e00, #ffeede)"
+  error: "light-dark(#ba1a1a, #ffb4ab)"
+  on-error: "light-dark(#ffffff, #690005)"
+  error-soft: "light-dark(#ffdad6, #93000a)"
+  on-error-soft: "light-dark(#93000a, #ffdad6)"
+  live: "#0f766e"
+  on-live: "#ffffff"
+  surface: "light-dark(#faf8ff, #11131b)"
+  card: "light-dark(#ffffff, #0c0e16)"
+  inset: "light-dark(#f3f2fe, #1a1b23)"
+  raised: "light-dark(#e2e1ed, #33343d)"
+  ink: "light-dark(#1a1b23, #e2e1ed)"
+  ink-soft: "light-dark(#434655, #c4c5d7)"
+  outline: "light-dark(#747686, #8e90a0)"
+  line: "light-dark(#c4c5d7, #434655)"
 typography:
   display:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "4rem"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "-0.03em"
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.125
+    letterSpacing: "-0.75px"
+    fontFeature: "tnum"
+  display-wide:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "2.75rem"
+    fontWeight: 700
+    lineHeight: 1.09
+    letterSpacing: "-1px"
     fontFeature: "tnum"
   headline:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontFamily: "Syne Variable, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
-    lineHeight: 1.25
+    lineHeight: 1.3
+    letterSpacing: "-0.2px"
   title:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
-    lineHeight: 1.45
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.375
   body:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    lineHeight: 1.467
+  body-sm:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.385
+  input:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.375
+  label:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.286
+    letterSpacing: "0.1px"
+  label-sm:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.333
+    letterSpacing: "0.2px"
+  mono-lg:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  mono-sm:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.333
+    letterSpacing: "0"
+    fontFeature: "tnum"
 rounded:
-  skeleton: "0.25rem"
-  control: "0.5rem"
-  marker: "1rem"
+  sm: "0.25rem"
+  default: "0.5rem"
+  md: "0.75rem"
+  lg: "1rem"
+  marker: "1.125rem"
 spacing:
-  xs: "0.375rem"
-  sm: "0.5rem"
-  md: "0.625rem"
-  lg: "0.75rem"
-  xl: "1rem"
-  2xl: "1.25rem"
-  3xl: "1.5rem"
+  gutter-xs: "0.25rem"
+  gutter-sm: "0.5rem"
+  gutter-md: "0.75rem"
+  gutter-lg: "1rem"
+  gutter-xl: "1.25rem"
+  section: "1.5rem"
 components:
   button-main:
-    backgroundColor: "{colors.marigold}"
-    textColor: "{colors.on-marigold}"
-    rounded: "{rounded.control}"
-    padding: "0 1.25rem"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0.5rem 1rem"
     height: "2.75rem"
   button-main-hover:
-    backgroundColor: "{colors.marigold-hover}"
-  button-main-active:
-    backgroundColor: "{colors.marigold-active}"
+    backgroundColor: "{colors.primary-strong}"
+    textColor: "{colors.on-primary-strong}"
   button-quiet:
-    backgroundColor: "transparent"
-    textColor: "{colors.link}"
-    rounded: "{rounded.control}"
-    padding: "0 1.25rem"
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.primary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0.5rem 1rem"
     height: "2.75rem"
-  button-quiet-active:
-    backgroundColor: "{colors.ground}"
   input:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
+    typography: "{typography.input}"
+    rounded: "{rounded.md}"
     padding: "0 0.75rem"
-    height: "2.875rem"
+    height: "2.75rem"
   form-error:
-    backgroundColor: "{colors.wicket-tint}"
-    textColor: "{colors.wicket-ink}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.error-soft}"
+    textColor: "{colors.on-error-soft}"
+    typography: "{typography.label}"
+    rounded: "{rounded.default}"
     padding: "0.625rem 0.75rem"
+  topbar:
+    backgroundColor: "{colors.surface}"
+    height: "3.25rem"
   tab:
     textColor: "{colors.ink-soft}"
-    padding: "0 1rem"
-    height: "3rem"
-  tab-selected:
-    textColor: "{colors.link}"
-  score-field:
-    backgroundColor: "{colors.field}"
-    textColor: "{colors.on-field}"
-    padding: "0.875rem 1rem 1rem"
-  score-pinned:
-    backgroundColor: "{colors.field}"
-    textColor: "{colors.on-field}"
-    height: "3rem"
-  section:
-    backgroundColor: "{colors.surface}"
-    padding: "1rem"
-  over-heading:
-    backgroundColor: "{colors.ground}"
-    textColor: "{colors.ink}"
-    padding: "0.5rem 1rem"
-  marker:
     typography: "{typography.label}"
+    height: "2.8125rem"
+  tab-selected:
+    textColor: "{colors.primary}"
+  connection:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.on-amber}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.lg}"
+    padding: "0.25rem 0.5rem"
+  connection-live:
+    backgroundColor: "{colors.live}"
+    textColor: "{colors.on-live}"
+  connection-connecting:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink-soft}"
+  innings-badge:
+    backgroundColor: "{colors.inset}"
+    textColor: "{colors.primary}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.default}"
+    padding: "0.25rem 0.5rem"
+  scoreboard:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.md}"
+    padding: "1rem"
+  scoreboard-wide:
+    rounded: "{rounded.lg}"
+    padding: "1.5rem"
+  marker:
+    backgroundColor: "{colors.inset}"
+    textColor: "{colors.ink}"
+    typography: "{typography.mono-sm}"
     rounded: "{rounded.marker}"
-    padding: "0 0.3125rem"
-    height: "1.875rem"
-  marker-four:
-    backgroundColor: "{colors.four}"
-    textColor: "#ffffff"
-  marker-six:
-    backgroundColor: "{colors.six}"
-    textColor: "#ffffff"
+    size: "1.75rem"
+  marker-dot:
+    textColor: "{colors.ink-soft}"
+  marker-boundary:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.on-amber}"
   marker-wicket:
-    backgroundColor: "{colors.wicket}"
-    textColor: "#ffffff"
+    backgroundColor: "{colors.error}"
+    textColor: "{colors.on-error}"
+  feed-card:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.md}"
+    padding: "1rem"
+  over-summary:
+    backgroundColor: "{colors.inset}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.md}"
+    padding: "0.75rem 1rem"
 ---
 
-# Design System: Krikbuzz Live
+# Design System: Chalk & Cobalt Matchday
 
 ## Overview
 
-**Creative North Star: "The Familiar Score App"**
+**Creative North Star: "Chalk & Cobalt Matchday"**
 
-A fan should know how to use this page before they read it. It is laid out like the cricket apps they already know, but cleaner and in its own colours. The score sits on a deep petrol field at the top. Everything below explains that score.
+This is the design system for Krikbuzz Live, a cricket match centre that stays open for a whole T20 match without tiring the eye. It treats a live score with editorial calm. The total is large, the dividers are thin, and there is room to breathe.
 
-The page is dense but calm. Rows are short, rules are thin and there is no decoration. Strong colour appears only when it means something: the main action, a late connection, or a four, six or wicket.
+Surfaces are flat and chalk white. Cards are white with a 1px outline. Cobalt marks what you can act on. Amber and crimson appear only when something happens. The look rejects cluttered, ad-heavy sports portals and dark neon betting dashboards.
 
-Light and dark follow the device. The petrol field stays the same colour family in both, so the page always looks like itself.
+The core principle is to keep it simple. The score is always anchored at the top. Everything else is one tap away and does not compete with it. Dark mode uses the same roles and follows the device.
 
 **Key Characteristics:**
-- One very large number: the batting side's total.
-- A petrol score field above plain sections split by rules.
-- One typeface, with tabular numerals for scores and figures.
-- Round ball markers that carry text as well as colour.
-- A connection state that is always written in words.
+- Flat tonal surfaces with 1px hairline borders and no shadows.
+- Syne for the wordmark and headings, Plus Jakarta Sans for text, JetBrains Mono for scores and figures.
+- One accent for actions, and separate colours for boundaries, wickets and the live state.
+- One column on a phone. Feed and scorecard side by side from 60rem.
+
+### Motion
+
+Motion is quick and restrained. Nothing loops for decoration.
+
+- **State change:** text, fill and border colours on tabs and buttons change in 120ms with `ease-out`.
+- **Arriving ball:** the newest marker and feed card enter in 200ms with `cubic-bezier(0.2, 0, 0, 1)`. They move down 0.5rem and fade in from 40% opacity.
+- **Press:** a button scales to 0.98 at once.
+- **Loading shapes:** they fade between full and 50% opacity, one second each way. This is the only loop.
+- **Reduced motion:** all animations and transitions are off.
+
+### Voice
+
+- **Tone:** crisp, direct and factual. No filler and no marketing words.
+- **Capitals:** sentence case for labels, tabs and commentary. Capitals are for the KRIKBUZZ wordmark, team codes (CHE), stat abbreviations (CRR, SR), and the short status words LIVE and OUT.
+- **States:** every panel has a loading, empty and error state. An error says what is wrong and offers the next action. Example: "Can't reach the match", then "Try now".
 
 ## Colors
 
-Deep petrol and cool neutrals, with one warm marigold and three colours for big balls. Paired values are written as `light-dark(light, dark)`, as in the source.
+A cool chalk canvas with one deep blue, and warm colours saved for cricket moments. Each `light-dark()` pair gives the light value first, then the dark one.
 
 ### Primary
-- **Marigold** (`marigold`): the main action, the ball in the logo, late connection text and text selection. It is also the focus outline on petrol, and everywhere in dark mode. Text on it is always the dark brown `on-marigold`. It lightens on hover and darkens when pressed.
+- **Electric Cobalt** (`primary`): main buttons, links, the selected tab, focus rings, the text cursor in fields and the innings badge text. In dark mode it becomes a pale blue.
+- **Bright Cobalt** (`primary-strong`): the hover fill of a main button, with white text in both modes.
 
 ### Secondary
-- **Petrol Field** (`field`): the top bar, the score and the pinned score. Main text on it is white. Supporting text is Pale Petrol (`on-field-soft`). A faint white line (`field-line`) splits the bar from the score.
-- **Link Petrol** (`link`): links, quiet buttons, the selected tab, the bat icon and form carets. In dark mode it turns light cyan so it stays readable.
+- **Boundary Amber** (`amber`, with `on-amber` text): four and six markers. It also marks a connection that is late: "Reconnecting" and "Catching up".
 
 ### Tertiary
-- **Boundary Blue** (`four`): the marker for a four. Its tint fills the feed row.
-- **Six Violet** (`six`): the marker for a six. Its tint fills the feed row.
-- **Wicket Red** (`wicket`): the marker for a wicket. The feed row uses `wicket-tint` with `wicket-ink` text. Form errors use the same tint and ink.
-- **Live Green** (`live-dot`): only the filled dot beside "Live".
+- **Wicket Crimson** (`error`, with `on-error` text): the wicket marker and the word OUT.
+- **Soft Crimson** (`error-soft`, with `on-error-soft` text): the box for a form error, or for earlier overs that did not load.
+- **Pitch Teal** (`live`, with `on-live` text): the live badge. It is the same in both modes.
 
 ### Neutral
-- **Cool Ground** (`ground`): the page behind the sections, and the heading band for each over.
-- **Surface** (`surface`): sections, the tab bar and inputs.
+- **Chalk** (`surface`): the page, the top bar and the tab bar.
+- **Card White** (`card`): the scoreboard, feed cards, tables, form fields and quiet buttons. In dark mode it is darker than the page.
+- **Inset Lilac** (`inset`): plain ball markers, the innings badge, over summaries and the crease strip on wide screens.
+- **Raised Grey** (`raised`): loading shapes and the "Connecting" badge.
 - **Ink** (`ink`): main text.
-- **Soft Ink** (`ink-soft`): column headings, ball numbers, how a batter got out, hints and unselected tabs.
-- **Rule** (`line`): thin rules, plain marker outlines, quiet button borders and loading shapes.
-- **Input Border** (`input-border`): form fields only. It is stronger than a rule so the field is easy to find.
+- **Soft Ink** (`ink-soft`): supporting text, unselected tabs and less important figures.
+- **Outline** (`outline`): form field borders and the dashed next-ball marker.
+- **Hairline** (`line`): card borders and dividers.
 
 ### Named Rules
-**The Marigold Means Now Rule.** Marigold fill marks the one main action in a view. Marigold text appears only on petrol, for a connection that is late. On white it is too pale to read.
+**The Cobalt Acts Rule.** Cobalt marks actions, the selected tab and focus. The innings badge is the one label that uses it.
 
-**The Big Ball Rule.** Blue, violet and red fills belong to fours, sixes and wickets. All other balls stay plain.
+**The Moment Colour Rule.** Amber means a boundary or a late connection. Crimson means a wicket or an error. Teal means live. Never use them as decoration.
 
-**The Words First Rule.** Colour never carries meaning alone. A marker has a number or letter, and a connection state has a word.
+**The Words First Rule.** Colour never carries meaning alone. Every marker and badge has text.
 
 ## Typography
 
-**Display Font:** Archivo Variable (with system-ui, sans-serif)
-**Body Font:** Archivo Variable (with system-ui, sans-serif)
+**Display Font:** JetBrains Mono for the total (with ui-monospace)
+**Headline Font:** Syne (with sans-serif)
+**Body Font:** Plus Jakarta Sans (with system-ui)
+**Label/Mono Font:** Plus Jakarta Sans for labels, JetBrains Mono for figures
 
-**Character:** One sturdy sans does every job. Size and weight make the order clear. The font is served with the app, and only its weight axis is used.
+**Character:** Syne is wide and unmistakable, so it is kept for a few headings. Plus Jakarta Sans stays easy to read at small sizes. JetBrains Mono keeps figures from shifting as they change.
+
+All three are self-hosted variable fonts. Sizes are in rem, so they grow with the reader's text size.
 
 ### Hierarchy
-- **Display** (800, 4rem, 1.05): the batting side's total. It grows to 5rem from 60rem wide.
-- **Headline** (700, 1.25rem, 1.25): section titles and the batting team. The pinned total uses this size at weight 800.
-- **Title** (600, 1.0625rem, 1.45): the chase sentence. The wordmark, rates, overs and other side share this size at their own weights.
-- **Body** (400, 0.9375rem, 1.45): tables, the feed and page text. Names and ball results use 600. Key figures use 750.
-- **Label** (400, 0.8125rem, 1.45): column headings, rate names, the connection state, hints and "bowler to batter" lines. Markers use this size at 700.
+- **Display** (700, 2rem, 1.125): the total on a phone. It grows to 2.75rem from 60rem.
+- **Headline** (700, 1.25rem, 1.3): the wordmark, section titles, the account title and message titles. Letter spacing is -0.2px. The wordmark uses -0.025em. On wide screens it also sets the batting side.
+- **Title** (700, 1rem, 1.375): the batting side on a phone and the heading of each feed card.
+- **Body** (400, 0.9375rem, 1.467): commentary and messages.
+- **Small Body** (400, 0.8125rem, 1.385): the batter not on strike, how a batter was out, and hints.
+- **Input** (400, 1rem, 1.375): text in form fields. Smaller text makes iPhones zoom in.
+- **Label** (600, 0.875rem, 0.1px): tabs, buttons, field labels, player names in tables and the match situation.
+- **Small Label** (600, 0.75rem, 0.2px): badges, table headings, over labels and over summaries.
+- **Large Mono** (700, 1rem, 1.25): overs beside the total, the innings score and the score in the top bar.
+- **Small Mono** (600, 0.75rem, 1.333): run rates, ball markers, player figures and table cells. The key figure in a table row is 700.
 
 ### Named Rules
-**The Steady Numbers Rule.** Scores, overs, rates, ball numbers and table figures use tabular numerals. They must not shift when a ball arrives.
+**The Steady Figures Rule.** Scores, overs, rates, player figures and ball markers use JetBrains Mono with tabular figures. Numbers inside a sentence or heading stay in Plus Jakarta Sans.
 
-**The One Giant Rule.** Only the live total uses the display size. Nothing else on the page competes with it.
-
-**The Sentence Case Rule.** Labels and headings use sentence case. Only standard cricket short forms, such as SR, use capitals.
+**The One Big Number Rule.** The total is the only display-size text on the page.
 
 ## Layout
 
-The page is built for a phone first and works from 360px wide. Content is centred, up to 72rem wide, with 1rem side padding.
+The page is one column up to 60rem wide. It works from 360px. Content is centred and at most 40rem wide, with 1rem page margins.
 
-The order is fixed: top bar, score field, tabs, then sections. Below 60rem, tabs switch between Live and Scorecard. The account view replaces those sections and hides the tabs. The score stays above it.
+From 60rem the content is at most 72rem wide, with 1.25rem margins. The scoreboard spans the full width. Below it, the feed takes seven parts and the scorecard five, with a 1.5rem gap. The tabs are gone because both sections show. The account panel takes the scorecard's place when it is open.
 
-From 60rem, the tabs go away. Live and Scorecard sit side by side in two equal columns, on one surface, with a single rule between them. The account view takes the Live column. Side padding grows to 1.5rem. The rates sit beside the total instead of across an empty field.
+The top bar content is at most 80rem wide. Its side margins are 1rem on a phone and 1.5rem from 60rem.
 
-On a phone, sections run the full width with a 0.5rem gap of ground between them. Over headings and feed rows also run to the section's edges. Spacing is tight inside rows (0.375rem to 0.625rem) and looser around groups (0.75rem to 1.5rem).
+Spacing follows a 4px and 8px rhythm: 0.25, 0.5, 0.75, 1, 1.25 and 1.5rem. Cards in a list are 0.75rem apart. Card padding is 1rem on a phone. From 60rem it is 1.25rem in feed cards and 1.5rem in the scoreboard.
 
-Once the big score scrolls away, a 3rem bar pins the team, total and overs to the top. It also shows the chase, or the connection state when it is not live. The tabs stick directly below it.
+The top bar stays at the top of the page. The tab bar sticks below it on a phone.
 
-Buttons, tabs, inputs and the top bar links are at least 2.75rem tall.
+### Named Rules
+**The Score Stays Rule.** When the scoreboard scrolls out of view, the top bar shows the score instead.
+
+**The Thumb Rule.** Everything you can tap is at least 2.75rem (44px) high.
 
 ## Elevation & Depth
 
-The system is flat. No surface has a shadow at rest. Depth comes from the petrol field, the ground and surface tones, and thin rules. The pinned score and tabs stay on top with solid backgrounds.
-
-### Shadow Vocabulary
-- **Ball landing** (`box-shadow: 0 6px 16px rgb(0 0 0 / 0.35)`): the first frame of a new marker's arrival. It fades to nothing in 450ms.
+The system is flat. It has no shadows and no backdrop blur. Depth comes from stepping between surfaces (`surface`, `card`, `inset`) and from hairline borders. Sticky bars are solid, with a hairline edge.
 
 ### Named Rules
-**The Rules Not Cards Rule.** Sections are split by thin rules or a strip of ground. They are not floating boxes with shadows or rounded corners.
+**The Hairline Rule.** Separate things with a 1px `line` border or a surface step. Never use a shadow.
 
 ## Shapes
 
-Sections, tables, tabs and bars have square edges. Buttons, inputs and error messages have gently rounded corners (0.5rem). Loading shapes are rounded a little (0.25rem).
+Corners are soft but crisp.
 
-Ball markers are the one round form. They are 1.875rem circles that stretch into a pill for longer text, such as "2wd". A dashed outline marks an extra.
+- **Small** (0.25rem): loading lines that stand in for text.
+- **Default** (0.5rem): the innings badge on a phone and the form error box.
+- **Medium** (0.75rem): cards, buttons, form fields, over summaries and the crease strip.
+- **Large** (1rem): the scoreboard on wide screens. Small badges use it too, which makes them pills.
+- **Marker** (1.125rem): ball markers. They are circles for one character and stretch into pills for text such as "2nb".
 
-Rules are 1px. Buttons, inputs and markers have 1.5px outlines. The selected tab has a 3px bar below it.
+Borders are 1px. A dashed border means the next ball, which has not been bowled. The selected tab has a 2px line below it.
 
-There are two drawn icons: the marigold ball in the logo, and a small bat for the batter on strike. Both are flat inline SVG.
+There are no icons in the interface. The app icon is a white cricket ball with cobalt seams on a cobalt square.
 
 ## Components
 
 ### Buttons
-Plain and easy to press.
-- **Shape:** gently rounded (0.5rem), at least 2.75rem tall, with 1.25rem side padding and 650 weight text.
-- **Main:** marigold with dark brown text. Used for Log in, Create account, Back to the match when logged in, and Try now.
-- **Quiet:** link-coloured text with a thin outline. The outline takes the text colour on hover. The ground colour fills it when pressed.
-- **Text link:** underlined, link-coloured and 650 weight. Used to switch between logging in and signing up.
-- **Focus:** a 3px outline with a 2px gap. It is petrol on light surfaces, and marigold on petrol or in dark mode.
-- **Disabled:** 65% opacity. The label says what is happening, such as "Loading…" or "One moment…".
+- **Shape:** gently rounded (0.75rem), at least 2.75rem high, with 0.5rem by 1rem padding.
+- **Main:** cobalt fill. On hover it turns bright cobalt with white text.
+- **Quiet:** card fill, cobalt text and a hairline border. On hover the border turns cobalt.
+- **Text button:** underlined cobalt text with no fill. Used to switch between log in and sign up.
+- **Pressed:** main and quiet buttons scale to 0.98.
+- **Focus:** a 2px cobalt outline, 2px away from the edge.
+- **Disabled:** 65% opacity. The label says what is happening, such as "One moment…".
+
+### Badges
+- **Innings badge:** cobalt text on inset. "2nd inn" on a phone and "2nd innings" on wide screens, where it becomes a pill.
+- **Connection badge:** a pill with a 0.5rem dot. LIVE is teal with a filled dot. "Reconnecting" and "Catching up" are amber with a hollow dot. "Connecting" is grey with a hollow dot.
 
 ### Cards / Containers
-There are no cards. A section is a full-width surface with 1rem padding and a rule at its edge. It has no radius and no shadow.
+- **Corner Style:** 0.75rem. The scoreboard uses 1rem on wide screens.
+- **Background:** `card`, on the `surface` page.
+- **Shadow Strategy:** none. See Elevation & Depth.
+- **Border:** 1px `line`.
+- **Internal Padding:** see Layout. Tables run to the card edge, with 1rem inside the first and last columns.
 
 ### Inputs / Fields
-- **Style:** a 1.5px input border on the surface colour, with 0.5rem corners and at least 2.875rem tall. Text is 1rem, so iPhones do not zoom in. The label sits above at 600 weight.
-- **Password:** a Show or Hide text button sits inside the right edge.
-- **Hint:** a small soft line below the field.
-- **Focus:** the shared 3px outline, with no gap.
-- **Error:** one message above the submit button, in wicket ink on wicket tint.
+- **Style:** `card` fill, 1px `outline` border, 0.75rem corners, 2.75rem high. The label sits above.
+- **Border colour:** fields use `outline`, not the paler `line`, so the edge is easy to see.
+- **Focus:** the border turns cobalt, with a 2px cobalt outline touching it.
+- **Password:** a cobalt "Show" or "Hide" text button sits inside the field.
+- **Error:** one soft crimson box above the submit button.
 
 ### Navigation
-- **Top bar:** at least 3.25rem tall, on petrol. The logo and connection state sit on the left. "Log in" or the fan's name sits on the right, underlined.
-- **Tabs:** equal widths and 3rem tall. Unselected tabs are soft and darken on hover. The selected tab uses the link colour and a 3px bar. Arrow keys, Home and End move between them.
+- **Top bar:** 3.25rem high, chalk, with a hairline below. It holds the wordmark, team codes, connection badge and account link. When the scoreboard is out of view it shows the score. In a chase it also shows the runs needed, if there is room. Wide screens keep the wordmark.
+- **Tabs:** Feed and Scorecard, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. Tabs show only below 60rem.
 
-### Connection State
-One word or short phrase beside the logo, with a small dot. "Live" has a filled green dot. "Connecting" has a pale hollow dot. "Reconnecting" and "Catching up" turn marigold with a hollow dot. The pinned score shows the same words when the feed is not live.
+### Scoreboard
+The most important card. It shows the batting side, innings badge, total, overs and run rates. Below come this over's balls, the match situation, the two batters and the bowler.
 
-### Score Field
-The other side and its score come first, in pale petrol. The batting team, total and overs follow. Rates sit to the right on wider phones and wrap below when space is short. One sentence says how the match stands, such as "Need 112 runs from 63 balls". This over's markers finish the field.
+On a phone, hairlines separate the rows. On wide screens the balls move to the right of the total, and the batters and bowler sit in one inset strip. The batter on strike has an asterisk and stronger text.
 
-### Ball Markers
-A round marker with a short text: a number, W, or a short form such as wd. Fours, sixes and wickets are filled, with white text. Other balls are outlined. On petrol, every outline is white at 45%. A new marker shrinks into place in 450ms.
+### Ball markers
+A marker is 1.75rem in the scoreboard on a phone, 2.25rem there on wide screens, and 2rem in the feed.
 
-### Ball by Ball
-Newest ball first, grouped by over. Each over has a band in the ground colour with its runs and the score. Each row shows the ball number, the marker, what happened, and who bowled to whom. Fours, sixes and wickets tint the whole row. A new row slides in over 400ms.
+- **Runs:** ink on inset. A dot ball is a soft ink 0.
+- **Extras:** short text such as "wd" or "2nb", styled like runs.
+- **Four and six:** amber.
+- **Wicket:** a white W on crimson, with no visible border. In dark mode, a dark red W on pale red.
+- **Next ball:** a dashed, empty marker with a dot.
 
-### Figures Table
-Names on the left, numbers on the right, with a thin rule above each row. Names are 600 weight. Runs and wickets are 750. A small bat marks the batter on strike. In the scorecard, the way a batter got out sits below the name.
+### Feed card
+One card for each ball, newest first. The marker is on the left. The heading names the ball, the bowler and the striker. The description is soft ink below. A wicket adds OUT in crimson on the right. An inset row closes each over with its runs and the score.
 
-### Loading Shapes
-Plain blocks show where rows or the score will be. They fade slowly in and out (1.4s). On petrol they are white at 20%.
+### Scorecard table
+Names are on the left and figures on the right. Rows are split by hairlines. The key figure, runs for a batter and wickets for a bowler, is ink at weight 700. Other figures are soft ink.
+
+### Loading, empty and error states
+Loading shows raised grey shapes in place of the content. The scoreboard card holds the message when the match has not started or cannot be reached. An empty feed is one card with one plain sentence.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the score in view in every section, first large, then pinned.
-- **Do** use tabular numerals for every score, rate and table figure.
-- **Do** say it in words when the feed is connecting, reconnecting or catching up.
-- **Do** define every surface and text colour for both light and dark, using `light-dark()`.
-- **Do** keep controls at least 2.75rem tall.
-- **Do** use the shared easing, `cubic-bezier(0.16, 1, 0.3, 1)`, for things that arrive. Turn all motion off when the fan asks for reduced motion.
+- **Do** keep the score visible at every scroll position.
+- **Do** use the named colour roles, so that dark mode works without extra rules.
+- **Do** use tabular JetBrains Mono for scores and figures.
+- **Do** put text in every marker and badge.
+- **Do** use `outline` for form field borders.
+- **Do** keep tap targets at least 2.75rem high.
+- **Do** say plainly when the connection is late, and offer a next action when something fails.
 
 ### Don't:
-- **Don't** put sections in floating cards. Split them with rules.
-- **Don't** use the four, six or wicket fills for decoration.
-- **Don't** put marigold text on a light surface.
-- **Don't** rely on colour alone to show what happened.
-- **Don't** copy the branding of Cricbuzz or ESPNcricinfo. The layout is familiar, and the colours are ours.
+- **Don't** add shadows, blur or gradients.
+- **Don't** use amber, crimson or teal as decoration.
+- **Don't** set Syne at small sizes or in running text.
+- **Don't** set anything else as large as the total.
+- **Don't** write labels in capitals, except the few listed under Voice.
+- **Don't** add decorative motion.
+- **Don't** show a control for a feature that is not built.
+
+## Planned components
+
+**Not built yet.** Nothing in this section exists in the app. These are the values from the approved prototype, kept for later milestones. Colour names are the roles above, and sizes are in pixels as the prototype gives them. Text styles are the ones in Typography. When a component is built, move it to Components and delete it here.
+
+### Panels and tabs
+- The prototype has four equal tabs on a phone: Feed, Predict, Chat, Ask. Tabs have 12px vertical padding. Panels have 16px padding.
+- On wide screens, Predict, Chat and Ask are three equal tabs in the five-part right column. These tabs have 8px vertical padding. Panels start 16px below them.
+- The prototype has no scorecard. Its place beside these tabs is still to be decided.
+
+### Predict card
+- **Card:** `card` fill, 1px `line` border, 12px radius. Padding 16px and gap 12px on a phone. Padding 20px and gap 16px on wide screens. The card and the leaderboard are 16px apart.
+- **Header:** title "Predict Over 20" in headline, `ink`. Below it, 4px away, "Total runs including extras. Locks on ball 19.1." in small body, `ink-soft`.
+- **Status badge:** "OPEN" in small mono, `live` text on `inset`, 1px `line` border, 8px radius, 4px by 8px padding.
+- **Footer:** 4px extra space above. "10 pts exact · 3 pts adjacent" in small label, `ink-soft`, on the left. On the right, a main button that names the choice: "Lock 6–10". It has 8px by 16px padding.
+
+### Bucket buttons
+- **Grid:** three equal columns with an 8px gap: "0–5", "6–10", "11+".
+- **All:** large mono with tabular figures, 12px radius, 12px by 8px padding. Colours change in 120ms.
+- **Not chosen:** `inset` fill, `ink` text, 1px `line` border. The border turns `primary` on hover.
+- **Chosen:** `primary` fill, `on-primary` text, 2px `primary` border.
+
+### Leaderboard
+- **Heading row:** "Match Leaderboard" in title, `ink`, on the left. "Current run" in small label, `ink-soft`, on the right. The list is 8px below.
+- **List:** `card` fill, 1px `line` border, 12px radius, 1px `line` between rows.
+- **Row:** 12px by 16px padding. The rank ("#1") is small mono in a 20px column, then a 12px gap, then the name in label, `ink`. The points are on the right: "64 pts · 4 exact" in small mono, `ink`.
+- **Rank colour:** `primary` for first place, `ink-soft` for the rest.
+
+### Chat
+- **Messages:** 8px apart. Each is a card: `card` fill, 1px `line` border, 12px radius, 12px padding, 4px gap.
+- **Message header:** the name in small label on the left. The ball ("18.4") in small mono, `ink-soft`, on the right. The prototype shows one name in `primary` and one in `ink`. It does not say why.
+- **Message text:** body, `ink`.
+- **Form:** a 1px `line` border on top, then 12px of padding. It sits 12px below the messages. The field and button are in a row with an 8px gap.
+- **Field:** fills the row. `card` fill, 1px `line` border, 12px radius, 8px by 12px padding, body text. The placeholder is `ink-soft`: "Say something about the over...". The limit is 300 characters. On focus the border turns `primary`, with a 2px `primary` ring.
+- **Send:** a main button with 8px by 16px padding.
+
+### Ask panel
+- **Header:** "Ask the match" in headline, `ink`. Below it, 4px away, "Verified answers computed directly from stored balls." in small body, `ink-soft`. Parts of the panel are 12px apart.
+- **Chips:** they wrap, with an 8px gap. Each is a pill (fully round) with `inset` fill, 1px `line` border, 4px by 12px padding and small label text in `ink`. The border turns `primary` on hover. Examples: "Top scorer?", "Last wicket?". A chip fills in the question and shows its answer.
+- **Form:** the same field as Chat, with no border above. The placeholder is "Ask about scores, overs, or wickets...".
+- **Ask button:** a main button with 8px by 12px padding. A 16px sparkle icon sits before the label with a 4px gap.
+- **Answer:** `inset` fill, 1px `line` border, 12px radius, 16px padding, 4px gap. The question is in small label, `primary`. The answer is in body, `ink`.
+
+### AI label on feed cards
+- The text "AI" in small label, `primary`. It sits at the right end of the card heading, where OUT sits for a wicket. It has no fill and no border.
+- The prototype puts it on cards with AI commentary. A wicket card shows OUT and no AI label. How to show both is still to be decided.
+
+### Where the app's rules differ
+The built app is stricter than the prototype in four places. Follow the app when building these.
+
+- Buttons, chips and fields need a 44px tap height. The prototype's are shorter.
+- Field text is 16px and field borders use `outline`.
+- `live` text on `inset` has a contrast of only 3.1 to 1 in dark mode. The "OPEN" badge needs another dark treatment.
+- The app loads no icon font. Draw the sparkle as an inline SVG.
