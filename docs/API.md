@@ -241,6 +241,8 @@ The server pings idle connections. A connection is closed with 4400 for bad para
 { "answer": "Aarav Kulmi is the top scorer with 10 runs from 4 balls." }
 ```
 
+The answer is specific to the question, such as "Kulmi and Solane batted in over 1." For follow-up questions, `history` can hold up to 5 earlier ones, oldest first: `[{ "question": "...", "answer": "..." }]`.
+
 A question the match data cannot answer still returns 200, with an answer that says so. A fan can ask 10 questions a minute. Errors: 400, 401, 404, 429.
 
 ## Commentary

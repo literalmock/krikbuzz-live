@@ -126,13 +126,17 @@ When an over ends, its predictions are scored after the ball has gone out, and t
 
 ```mermaid
 flowchart TB
-  q["&nbsp;&nbsp;&nbsp;Question&nbsp;&nbsp;&nbsp;"] --> m["&nbsp;&nbsp;&nbsp;AI picks from fixed queries&nbsp;&nbsp;&nbsp;"]
-  m -->|none fit| r["&nbsp;&nbsp;&nbsp;Clear refusal&nbsp;&nbsp;&nbsp;"]
-  m -->|one to three| v["&nbsp;&nbsp;&nbsp;Code checks them&nbsp;&nbsp;&nbsp;"]
-  v --> c["&nbsp;&nbsp;&nbsp;Code writes the answer from the match&nbsp;&nbsp;&nbsp;"]
+  q["&nbsp;&nbsp;&nbsp;Question and recent conversation&nbsp;&nbsp;&nbsp;"] --> a["&nbsp;&nbsp;&nbsp;AI answers, naming the facts it used&nbsp;&nbsp;&nbsp;"]
+  f["&nbsp;&nbsp;&nbsp;Facts, worked out by code from the match&nbsp;&nbsp;&nbsp;"] --> a
+  a -->|cannot be answered| r["&nbsp;&nbsp;&nbsp;Clear refusal, by reason&nbsp;&nbsp;&nbsp;"]
+  a -->|answer| c{"&nbsp;&nbsp;&nbsp;In those facts?&nbsp;&nbsp;&nbsp;"}
+  c -->|yes| s["&nbsp;&nbsp;&nbsp;Answer&nbsp;&nbsp;&nbsp;"]
+  c -->|no| t["&nbsp;&nbsp;&nbsp;The facts themselves&nbsp;&nbsp;&nbsp;"]
 ```
 
-The AI only works out what is being asked. It never sees the score and never writes the answer, so it cannot get a number wrong. Common questions such as "Top scorer?" are recognised without the AI, and also work while it is down. What a question means is remembered for the rest of the match.
+Code turns the stored match into short true sentences: the score, every player, every wicket, and every over with who faced each ball. The AI gets all of them with the question and the last 5 exchanges, and answers in its own words. Code then checks that every number and player name in the answer is in the facts the AI says it used. This cannot catch every mistake, such as a true fact about the wrong innings, so labelled questions test that.
+
+The first version had the AI only choose from fixed answers, and used keywords to skip it. It answered "who was the batsman in over 1?" with that over's score. Keywords now only help when every AI model is unavailable.
 
 ### Commentary is checked
 
@@ -145,7 +149,7 @@ Model names are set by environment variables and are checked against the provide
 | Job | First choice | Backup |
 |---|---|---|
 | ✅ Commentary | Gemma 4 `gemma-4-26b-a4b-it` (Gemini API) | `gemini-3.1-flash-lite`, then the plain line and a retry |
-| ✅ Ask the match | `gemini-3.5-flash-lite` | Groq `openai/gpt-oss-120b`, then common questions only |
+| ✅ Ask the match | `gemini-3.5-flash-lite` | `openai/gpt-oss-120b`, `gemini-3.1-flash-lite`, `openai/gpt-oss-20b`, then common questions only |
 | 📝 Innings summary | Gemini Flash-Lite | Groq |
 | ✅ Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Groq `openai/gpt-oss-20b`, then the word filter |
 

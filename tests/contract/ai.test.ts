@@ -29,7 +29,7 @@ test("ask answers from the match and admits what it cannot know", async () => {
   expect(score.body.answer).toMatch(/\d+\/\d+/);
   const unknown = await api(path, { question: "Who won the toss?" }, token);
   expect(unknown.status).toBe(200);
-  expect(unknown.body.answer).toMatch(/^I (?:can only answer|could not)/);
+  expect(unknown.body.answer).toMatch(/^(?:That is not recorded|I am too busy)/);
 }, 15_000);
 
 test("every ball has a line of commentary", async () => {

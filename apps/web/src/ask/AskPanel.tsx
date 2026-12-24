@@ -2,7 +2,7 @@ import type { ApiError } from "@krikbuzz/shared";
 import { type FormEvent, useState } from "react";
 import { logOut, type Session, useSession } from "../account/session.ts";
 
-const EXAMPLES = ["Top scorer?", "Last wicket?", "What happened in over 1?", "Best bowler?"];
+const EXAMPLES = ["Top scorer?", "Last wicket?", "How did the last over go?", "Best bowler?"];
 
 export interface Answered {
   id: number;
@@ -14,13 +14,15 @@ async function ask(
   matchId: string,
   session: Session,
   question: string,
+  /** Oldest first, so that follow-up questions make sense. */
+  history: { question: string; answer: string }[],
 ): Promise<{ answer: string } | { problem: string }> {
   let response: Response;
   try {
     response = await fetch(`/api/matches/${matchId}/ask`, {
       method: "POST",
       headers: { authorization: `Bearer ${session.token}`, "content-type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, history }),
     });
   } catch {
     return { problem: "Your question was not sent. Check your connection and try again." };
@@ -59,7 +61,15 @@ export function AskPanel({
     if (!session || asking || !question.trim()) return;
     setAsking(true);
     setProblem(null);
-    const result = await ask(matchId, session, question);
+    const result = await ask(
+      matchId,
+      session,
+      question,
+      answers
+        .slice(0, 5)
+        .reverse()
+        .map(({ question: asked, answer }) => ({ question: asked, answer })),
+    );
     setAsking(false);
     if ("problem" in result) {
       setProblem(result.problem);
@@ -73,7 +83,9 @@ export function AskPanel({
     <section className="ask" aria-labelledby="ask-title">
       <header>
         <h2 id="ask-title">Ask the match</h2>
-        <p className="ask-intro">Verified answers computed directly from stored balls.</p>
+        <p className="ask-intro">
+          Answers from this match only, checked against every stored ball.
+        </p>
       </header>
       {session ? (
         <>

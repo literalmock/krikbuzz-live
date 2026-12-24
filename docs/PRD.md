@@ -149,9 +149,10 @@ If the AI is unavailable, the local filter decides. The message is queued for a 
 
 ### M6b: Ask the match
 
-1. The AI turns the question into up to three of a fixed set of typed queries (top scorer, a batter's score, bowling figures, current score, run rate, a specific over, last wicket, extras, target, and so on), or none.
-2. The server validates the arguments, runs the queries on the stored match, and writes the answer itself. The AI never sees or phrases an answer.
-3. A question that no query fits gets a clear refusal with examples of what can be asked.
+1. Code turns the stored match into short true facts: score, players, wickets, and every over with its batters and bowler.
+2. The AI answers the question directly from those facts, in the language of the question, and names the facts it used. It also gets the recent conversation, so follow-up questions work.
+3. Code checks that every number and player name in the answer is in those facts. If not, the facts are shown instead.
+4. A question the match cannot answer gets a clear refusal that says why.
 
 The AI never answers from its own knowledge. Text in a question that tries to give instructions is treated only as a question. If the AI is down, keyword matching covers the common questions.
 

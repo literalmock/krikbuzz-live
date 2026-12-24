@@ -6,7 +6,14 @@ import { matchNotFound } from "../match/routes.ts";
 import { RateLimiter } from "../rate-limit.ts";
 import type { Asker } from "./ask.ts";
 
-const schema = z.object({ question: z.string().trim().min(1).max(300) });
+const schema = z.object({
+  question: z.string().trim().min(1).max(300),
+  /** What was asked and answered just before, oldest first, so that follow-ups make sense. */
+  history: z
+    .array(z.object({ question: z.string().max(300), answer: z.string().max(2000) }))
+    .max(5)
+    .optional(),
+});
 
 export function askRoutes(app: FastifyInstance, guard: Guard, asker: Asker) {
   const perFan = new RateLimiter(10, 60_000);
@@ -15,10 +22,10 @@ export function askRoutes(app: FastifyInstance, guard: Guard, asker: Asker) {
     "/api/matches/:id/ask",
     { onRequest: guard.loggedIn },
     async (request) => {
-      const { question } = parseBody(schema, request.body);
+      const { question, history } = parseBody(schema, request.body);
       const wait = perFan.attempt(guard.userOf(request).id);
       if (wait > 0) throw rateLimited(wait);
-      const answer = await asker.answer(request.params.id, question);
+      const answer = await asker.answer(request.params.id, question, history);
       if (answer === null) throw matchNotFound();
       return { answer };
     },

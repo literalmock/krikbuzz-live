@@ -189,7 +189,8 @@ export function answerTo(query: Query, { state, balls, previousResult }: MatchDa
         if (!over) return [];
         const inOver = balls.filter((b) => b.innings === i.number && b.over === query.over);
         const each = inOver.map((ball) => markOf(ball)).join(", ");
-        return `Over ${query.over} of the ${i.battingTeam} innings, bowled by ${over.bowler}: ${plural(over.runs, "run")} and ${plural(over.wickets, "wicket")} (${each}).`;
+        const batters = andList([...new Set(inOver.map((ball) => ball.striker))]);
+        return `Over ${query.over} of the ${i.battingTeam} innings, bowled by ${over.bowler} to ${batters}: ${plural(over.runs, "run")} and ${plural(over.wickets, "wicket")} (${each}).`;
       });
       return lines.join(" ") || `Over ${query.over} has not been bowled.`;
     }
@@ -251,7 +252,7 @@ export function answerTo(query: Query, { state, balls, previousResult }: MatchDa
 }
 
 /** A ball as scorers write it, such as "4", "W" or "2 wides". */
-function markOf({ runs, extraType, wicket }: Ball): string {
+export function markOf({ runs, extraType, wicket }: Ball): string {
   if (wicket) return runs.total > 0 ? `W and ${runs.total}` : "W";
   switch (extraType) {
     case "wide":

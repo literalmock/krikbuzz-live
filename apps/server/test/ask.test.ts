@@ -1,7 +1,9 @@
-import { type MatchState, runRate } from "@krikbuzz/shared";
+import { runRate } from "@krikbuzz/shared";
 import { expect, test, vi } from "vitest";
 import { sampleMatch } from "../../../tests/ai/sample-match.ts";
-import { createUnderstander } from "../src/ask/ask.ts";
+import type { Prompt } from "../src/ai/ask-json.ts";
+import { answerFrom, isGrounded, REFUSALS, UNAVAILABLE } from "../src/ask/ask.ts";
+import { factsOf } from "../src/ask/facts.ts";
 import { queryFromKeywords } from "../src/ask/keywords.ts";
 import {
   answerTo,
@@ -110,30 +112,81 @@ test.each<[string, Query | null]>([
   expect(queryFromKeywords(question, at(1).state)).toEqual(query);
 });
 
-test("asks the AI once per question, and trusts nothing outside the fixed queries", async () => {
-  const { state } = at(1);
-  const reply = vi.fn(
-    async (): Promise<unknown> => ({ queries: [{ query: "extras", innings: null }] }),
-  );
-  const understand = createUnderstander(reply);
-  const question = "Any wides so far today?";
-  expect(await understand(state, "1", question)).toEqual([{ query: "extras", innings: null }]);
-  await understand(state, "1", question.toUpperCase());
-  expect(reply).toHaveBeenCalledOnce();
-  await understand(state as MatchState, "2", question);
-  expect(reply).toHaveBeenCalledTimes(2);
+test("the facts are complete sentences, and tell who batted in each over", () => {
+  for (const count of [1, 6, 119, 125, 200, 999]) {
+    const data = at(count);
+    const facts = factsOf(data);
+    for (const fact of facts) {
+      expect(fact).toMatch(/^[A-Z].*\.$/);
+      expect(fact).not.toMatch(/undefined|NaN|Infinity/);
+    }
+    const first = data.balls.filter((b) => b.innings === 1 && b.over === 1);
+    const over = facts.find((fact) => fact.startsWith("Over 1 of"));
+    for (const { striker, bowler } of first) {
+      expect(over).toContain(`${striker} `);
+      expect(over).toContain(`bowled by ${bowler}`);
+    }
+  }
+});
 
+const PLAYERS = ["Aarav Kulmi", "Ishan Varekar"];
+const FACT = ["Aarav Kulmi has 62 runs from 51 balls, with 7 fours and 2 sixes."];
+test.each<[boolean, string]>([
+  [true, "Kulmi has 62 runs."],
+  [true, "Kulmi has hit two sixes."],
+  [true, "Kulmi ne 62 run banaye hain."],
+  [false, "Kulmi has 63 runs."],
+  [false, "Kulmi has hit three sixes."],
+  [false, "Varekar has 62 runs."],
+  [false, "Kulmi won it with 62 runs."],
+  [false, "Kulmi ने ६२ रन बनाए।"],
+])("grounded is %s for: %s", (expected, answer) => {
+  expect(isGrounded(answer, FACT, PLAYERS)).toBe(expected);
+});
+
+test("the AI sees the question, the facts and the conversation, and its true answer is used", async () => {
+  const data = at(200);
+  const facts = factsOf(data);
+  const source = facts.findIndex((fact) => fact.startsWith("Over 1 of")) + 1;
+  const batters = [
+    ...new Set(data.balls.filter((b) => b.innings === 1 && b.over === 1).map((b) => b.striker)),
+  ];
+  const answer = `${batters.join(" and ")} batted in over 1.`;
+  const ask = vi.fn(async (_prompt: Prompt): Promise<unknown> => ({ answer, sources: [source] }));
+  const history = [{ question: "What happened in over 1?", answer: "18 runs" }];
+  // This one was once answered with the over's summary, without asking the AI.
+  expect(await answerFrom(data, ask, "in over 1 who was batsman", history)).toBe(answer);
+  const { user } = ask.mock.calls[0]?.[0] ?? { user: "" };
+  for (const part of ["in over 1 who was batsman", "What happened in over 1?", facts[source - 1]]) {
+    expect(user).toContain(part);
+  }
+});
+
+test("an answer that is not in its facts never reaches the fan", async () => {
+  const data = at(200);
+  const reply = (value: unknown) => answerFrom(data, async () => value, "tell me something nice");
+  const [first = "", second = ""] = factsOf(data);
+  expect(await reply({ answer: "Mumbai made 999.", sources: [1, 2] })).toBe(`${first} ${second}`);
+  expect(await reply({ answer: "Mumbai made 999.", sources: [1, 2, 3] })).toBe(UNAVAILABLE);
+  expect(await reply({ reason: "off_topic" })).toBe(REFUSALS.off_topic);
   for (const bad of [
-    { queries: [{ query: "drop_tables" }] },
-    { queries: [{ query: "over", over: "five" }] },
-    { queries: Array(4).fill({ query: "score" }) },
-    { answer: "Mumbai won by 500 runs" },
+    { answer: "India won in 2011." },
+    { answer: "Hi", sources: [] },
+    { reason: "x" },
     null,
   ]) {
-    reply.mockResolvedValueOnce(bad);
-    expect(await understand(state, "3", `Odd one ${JSON.stringify(bad)}`)).toBeNull();
+    expect(await reply(bad)).toBe(UNAVAILABLE);
   }
-  reply.mockResolvedValueOnce({ queries: [] });
-  expect(await understand(state, "3", "Who won the toss?")).toEqual([]);
-  expect(await createUnderstander(null)(state, "1", question)).toBeNull();
+});
+
+test("example buttons need no AI, and common questions survive without one", async () => {
+  const data = at(200);
+  const ask = vi.fn(async () => Promise.reject(new Error("down")));
+  expect(await answerFrom(data, ask, "Top scorer?")).toContain("is the top scorer");
+  expect(ask).not.toHaveBeenCalled();
+  expect(await answerFrom(data, ask, "What's the score?")).toMatch(/\d+\/\d+/);
+  expect(await answerFrom(data, null, "in over 1 who was batsman")).toContain(
+    data.balls[0]?.striker,
+  );
+  expect(await answerFrom(data, null, "Who won the toss?")).toBe(UNAVAILABLE);
 });

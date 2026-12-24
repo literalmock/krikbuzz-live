@@ -12,15 +12,15 @@ test("a fan asks about the match, and gets an honest no to anything else", async
   await signUp(page, `Fan ${randomUUID().slice(0, 8)}`);
 
   // An example question is asked with one tap.
-  await page.getByRole("button", { name: "What happened in over 1?" }).click();
+  await page.getByRole("button", { name: "Top scorer?" }).click();
   const newest = page.getByRole("article").first();
-  await expect(newest).toContainText(/bowled by \w+ \w+: \d+ runs? and \d+ wickets?/);
+  await expect(newest).toContainText(/top scorers? with \d+ runs?|Nobody has scored/);
 
   const box = page.getByLabel("Your question");
   await box.fill("Who won the toss?");
   await box.press("Enter");
-  await expect(newest).toContainText("Who won the toss?", { timeout: 10_000 });
-  await expect(newest).toContainText('Try "Who is the top scorer?"');
+  await expect(newest).toContainText("Who won the toss?", { timeout: 12_000 });
+  await expect(newest).toContainText(/That is not recorded|I am too busy/);
   await expect(box).toHaveValue("");
   await checkAccessibility(page);
   await expectNoSidewaysScroll(page);

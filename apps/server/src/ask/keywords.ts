@@ -64,6 +64,8 @@ export function queryFromKeywords(question: string, state: MatchState): Query | 
     const bowling = /\b(?:bowl|bowler|bowling|bowled|wickets?)\b/.test(text);
     return { query: bowling ? "bowler" : "batter", player };
   }
+  // More was asked than what happened, so an over's summary could miss the point.
+  if (over && /\bscorer|\bmost\b|\bbest\b/.test(text)) return null;
   if (over) return { query: "over", over: Number(over) };
   const query = RULES.find(([pattern]) => pattern.test(text))?.[1];
   return query ? ({ query } as Query) : null;

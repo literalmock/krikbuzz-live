@@ -2,7 +2,7 @@ import type { Ball } from "@krikbuzz/shared";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import type { Prompt } from "../src/ai/ask-json.ts";
 import { buildApp } from "../src/app.ts";
-import { createAsker, UNAVAILABLE, UNSUPPORTED } from "../src/ask/ask.ts";
+import { createAsker, REFUSALS, UNAVAILABLE } from "../src/ask/ask.ts";
 import { writeCommentary } from "../src/commentary/worker.ts";
 import { bowl } from "../src/match/bowl.ts";
 import { createTestDb, TEST_SECRET } from "./test-db.ts";
@@ -10,12 +10,12 @@ import { createTestDb, TEST_SECRET } from "./test-db.ts";
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 let app: ReturnType<typeof buildApp>;
 let token: string;
-let queries: unknown = { queries: [] };
+let reply: unknown = null;
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
 beforeAll(async () => {
   testDb = await createTestDb();
-  const asker = createAsker(testDb.db, async () => queries);
+  const asker = createAsker(testDb.db, async () => reply);
   app = buildApp({ authSecret: TEST_SECRET, db: testDb.db, asker });
   await testDb.db.query(
     "INSERT INTO matches (id, home_team, away_team, status) VALUES ('demo', 'A', 'B', 'live')",
@@ -116,16 +116,31 @@ test("commentary refuses unknown matches and a bad since", async () => {
 test("ask answers from the match, refuses the rest, and survives a confused AI", async () => {
   const { match } = (await app.inject("/api/matches/demo")).json();
   const { runs, wickets } = match.score;
+  // Without a usable reply, common questions are still answered.
   expect((await ask("What's the score?")).json().answer).toContain(`${runs}/${wickets}`);
-
-  queries = { queries: [{ query: "score" }, { query: "last_ball" }] };
-  const { answer } = (await ask("Give me a summary of play")).json();
-  expect(answer).toContain(`${runs}/${wickets}`);
-  expect(answer).toContain("Ball ");
-  queries = { queries: [] };
-  expect((await ask("Who won the toss?")).json()).toEqual({ answer: UNSUPPORTED });
-  queries = { answer: "42" };
   expect((await ask("Something else entirely")).json()).toEqual({ answer: UNAVAILABLE });
+  reply = { answer: "It is a T20 match with 20 overs for each side.", sources: [1] };
+  expect((await ask("What format is this?")).json()).toEqual({
+    answer: "It is a T20 match with 20 overs for each side.",
+  });
+  reply = { reason: "not_recorded" };
+  expect((await ask("Who won the toss?")).json()).toEqual({ answer: REFUSALS.not_recorded });
+});
+
+test("ask accepts a short conversation only", async () => {
+  const fan = await signUp();
+  const send = (history: unknown) =>
+    app.inject({
+      method: "POST",
+      url: "/api/matches/demo/ask",
+      payload: { question: "And who bowled it?", history },
+      headers: { authorization: `Bearer ${fan}` },
+    });
+  const past = { question: "Q", answer: "A" };
+  expect((await send([past])).statusCode).toBe(200);
+  for (const bad of ["x", [{ question: "Q" }], Array(6).fill(past)]) {
+    expect((await send(bad)).statusCode).toBe(400);
+  }
 });
 
 test("ask needs a login, a real question, a real match and some patience", async () => {
