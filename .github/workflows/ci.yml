@@ -36,5 +36,5 @@ jobs:
       - name: Contract tests
         run: |
           npm start > server.log 2>&1 &
-          curl -sS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/api/ready
+          curl -sS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:4000/api/ready
           npm run test:contract || (cat server.log; exit 1)

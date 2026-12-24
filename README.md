@@ -14,10 +14,10 @@ You need Node 26 and Docker.
 npm install
 cp .env.example .env
 npm run db:up     # Postgres in Docker
-npm run dev       # API on :3000, web on http://localhost:5173
+npm run dev       # API on :4000, web on http://localhost:5173
 ```
 
-Migrations run when the server starts.
+Migrations run when the server starts. If port 4000 is taken, change `PORT` in `.env`; the web app follows it.
 
 ## Commands
 
@@ -27,7 +27,7 @@ Migrations run when the server starts.
 | `npm run typecheck`               | Type-check every package                                                        |
 | `npm test`                        | Unit and integration tests (integration needs `db:up`)                          |
 | `npm run test:contract`           | API contract tests against a running server. Set `TARGET_URL` to test another one |
-| `npm run build` then `npm start`  | Serve web and API together on :3000                                             |
+| `npm run build` then `npm start`  | Serve web and API together on :4000                                             |
 
 ## Layout
 
