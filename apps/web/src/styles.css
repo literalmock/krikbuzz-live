@@ -495,6 +495,7 @@ abbr {
 
 .empty {
   padding: 2rem 1rem;
+  background: var(--surface);
   color: var(--ink-soft);
 }
 
@@ -910,17 +911,13 @@ abbr {
     column-gap: 3rem;
   }
 
-  .hero .wrap {
-    padding-inline: 1.5rem;
-  }
-
   .topbar .wrap,
   .pinned .wrap {
     padding-inline: 1.5rem;
   }
 
   .hero .wrap {
-    padding-block: 1.25rem 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 }
 

@@ -8,6 +8,7 @@ A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predi
 - [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows
 - [API design](docs/API.md): HTTP endpoints and WebSocket messages
 - [Database design](docs/DATABASE.md): tables, constraints and locking
+- [Design system](apps/web/DESIGN.md): colours, type, layout and components
 
 ## Run it locally
 

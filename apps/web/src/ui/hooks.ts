@@ -22,6 +22,10 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
+/** Height of the pinned score in pixels: 3rem in the styles, so it grows with the text size. */
+export const pinnedHeight = () =>
+  3 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+
 /** Whether an element has scrolled up out of sight. */
 export function useScrolledPast(element: Element | null): boolean {
   const [past, setPast] = useState(false);
@@ -29,7 +33,7 @@ export function useScrolledPast(element: Element | null): boolean {
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) => entry && setPast(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: "-48px 0px 0px" },
+      { rootMargin: `-${pinnedHeight()}px 0px 0px` },
     );
     observer.observe(element);
     return () => observer.disconnect();

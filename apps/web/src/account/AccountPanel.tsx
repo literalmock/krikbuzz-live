@@ -83,8 +83,7 @@ export function AccountPanel({ onDone }: { onDone: () => void }) {
             />
             <button
               type="button"
-              aria-pressed={showPassword}
-              aria-label="Show password"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? "Hide" : "Show"}

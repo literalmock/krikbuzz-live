@@ -147,7 +147,11 @@ test("a fan signs up, stays logged in after a reload, and logs out", async ({ pa
 
   await page.getByRole("button", { name: "Create an account" }).click();
   await page.getByLabel("Name").fill("Asha");
-  await page.getByLabel("Password", { exact: true }).fill("a good password");
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("a good password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
   await page.getByRole("button", { name: "Create account" }).click();
   const account = page.getByRole("link", { name: "Asha" });
   await expect(account).toBeVisible();

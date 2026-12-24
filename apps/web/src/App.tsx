@@ -9,7 +9,7 @@ import { announcementFor, chaseOf } from "./match/describe.ts";
 import { Feed } from "./match/Feed.tsx";
 import { Scorecard } from "./match/Scorecard.tsx";
 import { ScoreHero } from "./match/ScoreHero.tsx";
-import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
+import { pinnedHeight, useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { BallMark } from "./ui/icons.tsx";
 import { Tabs } from "./ui/Tabs.tsx";
 
@@ -24,9 +24,6 @@ const STATUS: Record<FeedStatus, string> = {
   reconnecting: "Reconnecting",
   "catching-up": "Catching up",
 };
-
-/** Height of the pinned score, as set in the styles. */
-const PINNED_HEIGHT = 48;
 
 const store = new MatchStore("demo");
 
@@ -54,7 +51,7 @@ export function App() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the section changes.
   useEffect(() => {
     if (!hero) return;
-    const underTabs = hero.offsetTop + hero.offsetHeight - PINNED_HEIGHT + 1;
+    const underTabs = hero.offsetTop + hero.offsetHeight - pinnedHeight() + 1;
     if (window.scrollY > underTabs) window.scrollTo({ top: underTabs, behavior: "instant" });
   }, [tab, onAccount]);
 
