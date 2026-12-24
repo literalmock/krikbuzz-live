@@ -228,7 +228,7 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
        |           |          |
    Postgres      Redis     Groq
    (truth)    (pub/sub,    (LLM)
-              limits)       fallback)
+              limits)
 ```
 
 | Area | Choice | Reason |
