@@ -15,19 +15,19 @@ How Krikbuzz Live is put together and why. See also the [API design](API.md), [d
 
 ```mermaid
 flowchart TB
-  web["Web app<br/>React"]
-  caddy["Caddy 📝<br/>HTTPS"]
+  web["&nbsp;&nbsp;&nbsp;Web app&nbsp;&nbsp;&nbsp;"]
+  caddy["&nbsp;&nbsp;&nbsp;Caddy&nbsp;&nbsp;&nbsp;"]
 
   subgraph server["Node server, 1 or more instances"]
-    api["HTTP API ✅"]
-    hub["WebSocket hub 📝"]
-    sim["Ball simulator ✅<br/>one active at a time"]
-    ai["AI worker 📝"]
+    api["&nbsp;&nbsp;&nbsp;HTTP API&nbsp;&nbsp;&nbsp;"]
+    hub["&nbsp;&nbsp;&nbsp;WebSocket hub&nbsp;&nbsp;&nbsp;"]
+    sim["&nbsp;&nbsp;&nbsp;Ball simulator&nbsp;&nbsp;&nbsp;"]
+    ai["&nbsp;&nbsp;&nbsp;AI worker&nbsp;&nbsp;&nbsp;"]
   end
 
-  pg[("Postgres ✅<br/>source of truth")]
-  redis[("Redis 📝<br/>pub/sub, rate limits")]
-  llm["Gemini and Groq 📝"]
+  pg[("&nbsp;&nbsp;&nbsp;Postgres&nbsp;&nbsp;&nbsp;")]
+  redis[("&nbsp;&nbsp;&nbsp;Redis&nbsp;&nbsp;&nbsp;")]
+  llm["&nbsp;&nbsp;&nbsp;Gemini, Groq&nbsp;&nbsp;&nbsp;"]
 
   web -->|HTTPS and WebSocket| caddy
   caddy --> api
@@ -41,7 +41,12 @@ flowchart TB
   ai --> pg
   ai --> llm
   api -->|ask, moderation| llm
+
+  classDef planned stroke-dasharray: 6 4
+  class caddy,hub,ai,redis,llm planned
 ```
+
+Dashed boxes are not built yet. Only one simulator is active at a time, however many instances run.
 
 It is one application, not a set of services. The parts are separate modules in one process, which keeps deployment simple while allowing more instances to be added.
 
@@ -119,14 +124,16 @@ Saving a prediction and storing a ball both lock the same match row, so one alwa
 
 ```mermaid
 flowchart LR
-  q[Question] --> m["AI picks one of a<br/>fixed set of queries"]
-  m -->|supported| c["Code runs it<br/>on stored balls"]
-  m -->|unsupported| r["Clear refusal"]
-  c --> w["AI phrases<br/>the result"]
-  w --> v{"Every number and<br/>name in the result?"}
-  v -->|yes| a[Answer]
-  v -->|no| t["Template answer"]
+  q["&nbsp;&nbsp;&nbsp;Question&nbsp;&nbsp;&nbsp;"] --> m["&nbsp;&nbsp;&nbsp;AI picks a query&nbsp;&nbsp;&nbsp;"]
+  m -->|supported| c["&nbsp;&nbsp;&nbsp;Code runs it&nbsp;&nbsp;&nbsp;"]
+  m -->|unsupported| r["&nbsp;&nbsp;&nbsp;Clear refusal&nbsp;&nbsp;&nbsp;"]
+  c --> w["&nbsp;&nbsp;&nbsp;AI phrases it&nbsp;&nbsp;&nbsp;"]
+  w --> v{"&nbsp;&nbsp;&nbsp;Facts match?&nbsp;&nbsp;&nbsp;"}
+  v -->|yes| a["&nbsp;&nbsp;&nbsp;Answer&nbsp;&nbsp;&nbsp;"]
+  v -->|no| t["&nbsp;&nbsp;&nbsp;Template answer&nbsp;&nbsp;&nbsp;"]
 ```
+
+The AI chooses from a fixed set of queries, and code runs the chosen one on the stored balls. "Facts match" means every number and name in the answer also appears in the result.
 
 The AI never writes SQL and never supplies a number.
 
