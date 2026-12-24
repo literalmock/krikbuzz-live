@@ -15,7 +15,7 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 | ✅ | [`GET /api/matches`](#matches) | Public | List matches with scores |
 | ✅ | [`GET /api/matches/:id`](#matches) | Public | One match with its full scorecard |
 | ✅ | [`GET /api/matches/:id/balls?since=<seq>`](#balls) | Public | Every ball after `seq` |
-| 📝 | [`WS /ws?matchId=<id>&since=<seq>`](#websocket) | Public | Missed balls, then live ones |
+| ✅ | [`WS /ws?matchId=<id>&since=<seq>`](#websocket) | Public | Missed balls, then live ones |
 | 📝 | [`POST /api/matches/:id/predictions`](#predictions) | Logged in | Predict an over |
 | 📝 | [`GET /api/matches/:id/predictions/me`](#predictions) | Logged in | My predictions |
 | 📝 | [`GET /api/matches/:id/leaderboard`](#leaderboard) | Public | Top predictors |
@@ -160,7 +160,7 @@ The same object is stored, returned here and sent over the WebSocket.
 
 ## WebSocket
 
-📝 `/ws?matchId=<id>&since=<seq>`
+✅ `/ws?matchId=<id>&since=<seq>`. Only `ball` messages are sent so far; the other types arrive with their features.
 
 1. The server sends every stored ball after `since`, in order.
 2. It then sends live balls as they happen, with no gap or repeat between the two.
@@ -180,7 +180,7 @@ Each message is one JSON object with a `type`. Clients must ignore types they do
 
 Only balls have a match `seq` that is replayed. After reconnecting, a client reloads chat and the leaderboard over HTTP.
 
-The server pings idle connections. A connection is closed with 4400 for bad parameters, 4404 for an unknown match, or 1013 when the client is too slow and should reconnect. Fans send chat over HTTP; anything sent on the socket is ignored.
+The server pings idle connections. A connection is closed with 4400 for bad parameters, 4404 for an unknown match, 1013 when the client is too slow or a replay failed, or 1001 when the server is restarting. After 1013 or 1001, reconnect with the last `seq`. Fans send chat over HTTP; anything sent on the socket is ignored.
 
 ## Predictions
 

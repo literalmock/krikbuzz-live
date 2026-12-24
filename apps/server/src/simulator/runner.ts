@@ -45,7 +45,7 @@ export function startSimulator(options: Options): () => Promise<void> {
         onBall?.(ball);
         // Timed from the schedule, not from the last ball, so delays do not add up.
         next = Math.max(next + intervalMs, Date.now());
-        await pause(next - Date.now());
+        await pause(Math.max(0, next - Date.now()));
       }
     } finally {
       client.release(true); // Closing the connection releases the lock.

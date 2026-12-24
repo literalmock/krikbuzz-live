@@ -4,10 +4,9 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { HttpError } from "../http-error.ts";
 import { ballPages, getMatch, lastSeq, listMatches } from "./queries.ts";
+import { sinceParam } from "./since.ts";
 
-const sinceSchema = z.object({
-  since: z.string().regex(/^\d+$/).transform(Number).refine(Number.isSafeInteger).default(0),
-});
+const ballsQuery = z.object({ since: sinceParam.default(0) });
 
 const notFound = () => new HttpError(404, "MATCH_NOT_FOUND", "Match not found");
 
@@ -31,7 +30,7 @@ export function matchRoutes(app: FastifyInstance, db: Pool) {
   });
 
   app.get<{ Params: { id: string } }>("/api/matches/:id/balls", async (request, reply) => {
-    const query = sinceSchema.safeParse(request.query);
+    const query = ballsQuery.safeParse(request.query);
     if (!query.success) {
       throw new HttpError(400, "INVALID_SINCE", "since must be a whole number, 0 or more");
     }

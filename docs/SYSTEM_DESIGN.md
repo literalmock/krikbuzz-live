@@ -43,10 +43,10 @@ flowchart TB
   api -->|ask, moderation| llm
 
   classDef planned stroke-dasharray: 6 4
-  class caddy,hub,ai,redis,llm planned
+  class caddy,ai,redis,llm planned
 ```
 
-Dashed boxes are not built yet. Only one simulator is active at a time, however many instances run.
+Dashed boxes are not built yet. Until Redis is added, the simulator hands each ball straight to the hub in the same process, so only one instance can be used. Only one simulator is active at a time, however many instances run.
 
 It is one application, not a set of services. The parts are separate modules in one process, which keeps deployment simple while allowing more instances to be added.
 
@@ -55,9 +55,9 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ Scoring engine | One pure function that applies cricket's rules to a ball. Used by server and client |
 | ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
 | ✅ HTTP API | Matches and balls now. Login, predictions, chat and Ask to come |
-| 📝 WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
+| ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
 | 📝 AI worker | Writes commentary and summaries in the background |
-| 📝 Web app | Placeholder page today |
+| 📝 Web app | A plain live scoreboard today. The full design is to come |
 
 ## Tech stack
 
@@ -67,7 +67,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ Web | React, Vite | One live screen, so server rendering would add little |
 | ✅ API | Fastify, Zod | Fast, easy to test, validated input |
 | ✅ Database | PostgreSQL 18, plain SQL with `pg` | Transactions and constraints guarantee ball order and stop double predictions |
-| 📝 Realtime | `ws` | The brief needs plain WebSocket. Socket.IO uses its own protocol |
+| ✅ Realtime | `ws` | The brief needs plain WebSocket. Socket.IO uses its own protocol |
 | 📝 Pub/sub | Redis, behind an interface | Links hubs on several instances. One instance can work in memory |
 | 📝 AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
 | 📝 Login | argon2id, signed tokens | Standard password hashing. Any instance can check a token |
@@ -98,7 +98,7 @@ sequenceDiagram
 
 A ball is stored before it is sent, so nobody can see a ball that a reconnecting fan could not get. Commentary is a separate message, so a slow AI cannot hold up the score.
 
-### A fan reconnects 📝
+### A fan reconnects
 
 ```mermaid
 sequenceDiagram
@@ -158,9 +158,9 @@ Model names are set by environment variables and will be checked against the pro
 | ✅ Server restarts | Play resumes from the stored scorecard, with no gap in `seq` |
 | ✅ The server running the simulator dies | Another instance takes over, checking every 0.5 s |
 | ✅ Database connection drops | The simulator retries. A half-finished ball is rolled back |
-| 📝 Fan loses network | The client reconnects with its last `seq`, after a short random delay |
-| 📝 One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
-| 📝 Redis misses a message | The hub sees the gap in `seq` and reads the ball from Postgres |
+| ✅ Fan loses network | The client reconnects with its last `seq`, after a short random delay |
+| ✅ One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
+| ✅ A ball never reaches the hub | The hub sees the gap in `seq` and reads the ball from Postgres |
 | 📝 AI is slow, down or out of quota | Templates and local filters take over. The score is not affected |
 
 If Postgres is down, play stops until it returns. That is deliberate: the alternative is sending balls that cannot be replayed.
@@ -199,6 +199,7 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `packages/shared` | Scoring engine, match types, prediction buckets |
 | `apps/server/src/match` | Storing balls, match queries and routes |
 | `apps/server/src/simulator` | Teams, ball generation, the loop that keeps the demo live |
+| `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |
 | `apps/server/src/db` | Connection and migrations |
-| `apps/web` | React client |
-| `tests/contract` | Tests that run against any server address |
+| `apps/web` | React client, including the reconnecting feed |
+| `tests/contract`, `tests/load` | Tests that run against any server address |

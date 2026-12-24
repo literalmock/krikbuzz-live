@@ -22,7 +22,8 @@
     "test": "vitest run --project unit --project integration",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:contract": "vitest run --project contract"
+    "test:contract": "vitest run --project contract",
+    "test:load": "node tests/load/realtime.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

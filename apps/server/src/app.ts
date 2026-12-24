@@ -5,10 +5,19 @@ import type { ApiError } from "@krikbuzz/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Pool } from "pg";
 import { matchRoutes } from "./match/routes.ts";
+import type { Hub } from "./realtime/hub.ts";
+import { attachWebSocket } from "./realtime/socket.ts";
 
 const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 
-export function buildApp({ db, logLevel = "silent" }: { db: Pool; logLevel?: string }) {
+interface AppOptions {
+  db: Pool;
+  /** Without a hub, the app serves HTTP only. */
+  hub?: Hub;
+  logLevel?: string;
+}
+
+export function buildApp({ db, hub, logLevel = "silent" }: AppOptions) {
   const app = Fastify({ logger: { level: logLevel } });
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
@@ -44,6 +53,7 @@ export function buildApp({ db, logLevel = "silent" }: { db: Pool; logLevel?: str
   });
 
   matchRoutes(app, db);
+  if (hub) attachWebSocket(app, hub);
 
   // One origin for web and API once the web app is built. In development, Vite serves the web app.
   if (existsSync(webDist)) app.register(fastifyStatic, { root: webDist });
