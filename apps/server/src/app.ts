@@ -1,0 +1,55 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import fastifyStatic from "@fastify/static";
+import type { ApiError } from "@krikbuzz/shared";
+import Fastify, { type FastifyError } from "fastify";
+import type { Pool } from "pg";
+
+const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
+
+export function buildApp({
+  db,
+  logLevel = "silent",
+}: {
+  db: Pick<Pool, "query">;
+  logLevel?: string;
+}) {
+  const app = Fastify({ logger: { level: logLevel } });
+
+  app.setErrorHandler<FastifyError>((error, request, reply) => {
+    const status = error.statusCode ?? 500;
+    if (status >= 500) request.log.error(error);
+    const body: ApiError =
+      status >= 500
+        ? { error: { code: "INTERNAL", message: "Something went wrong" } }
+        : { error: { code: error.code ?? "BAD_REQUEST", message: error.message } };
+    return reply.status(status).send(body);
+  });
+
+  app.setNotFoundHandler((_request, reply) =>
+    reply
+      .status(404)
+      .send({ error: { code: "NOT_FOUND", message: "Not found" } } satisfies ApiError),
+  );
+
+  // Liveness: the exact response is part of the required contract.
+  app.get("/api/health", () => ({ status: "ok" }));
+
+  // Readiness: can this instance reach its database?
+  app.get("/api/ready", async (request, reply) => {
+    try {
+      await db.query("SELECT 1");
+      return { status: "ok" };
+    } catch (error) {
+      request.log.error(error);
+      return reply.status(503).send({
+        error: { code: "DATABASE_UNAVAILABLE", message: "Database unavailable" },
+      } satisfies ApiError);
+    }
+  });
+
+  // One origin for web and API once the web app is built. In development, Vite serves the web app.
+  if (existsSync(webDist)) app.register(fastifyStatic, { root: webDist });
+
+  return app;
+}

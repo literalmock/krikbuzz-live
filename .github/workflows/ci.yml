@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: krikbuzz
+          POSTGRES_PASSWORD: krikbuzz
+          POSTGRES_DB: krikbuzz
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U krikbuzz -h 127.0.0.1"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://krikbuzz:krikbuzz@127.0.0.1:5432/krikbuzz
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Contract tests
+        run: |
+          npm start > server.log 2>&1 &
+          curl -sS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/api/ready
+          npm run test:contract || (cat server.log; exit 1)

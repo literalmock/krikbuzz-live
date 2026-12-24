@@ -2,6 +2,40 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** planning. No application code yet.
+**Status:** scaffold. The project structure, database, health check and CI work. Match features come next.
 
 - [Product requirements (PRD)](docs/PRD.md): scope, API contract, architecture, data model, milestones and open questions
+
+## Run it locally
+
+You need Node 26 and Docker.
+
+```sh
+npm install
+cp .env.example .env
+npm run db:up     # Postgres in Docker
+npm run dev       # API on :3000, web on http://localhost:5173
+```
+
+Migrations run when the server starts.
+
+## Commands
+
+| Command                           | What it does                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `npm run lint` / `npm run format` | Check / fix style                                                               |
+| `npm run typecheck`               | Type-check every package                                                        |
+| `npm test`                        | Unit and integration tests (integration needs `db:up`)                          |
+| `npm run test:contract`           | API contract tests against a running server. Set `TARGET_URL` to test another one |
+| `npm run build` then `npm start`  | Serve web and API together on :3000                                             |
+
+## Layout
+
+| Path              | Contents                                    |
+| ----------------- | ------------------------------------------- |
+| `apps/server`     | Fastify API, database access and migrations |
+| `apps/web`        | React client                                |
+| `packages/shared` | Rules and types used by both                |
+| `tests/contract`  | Black-box API tests                         |
+
+Node runs the server's TypeScript directly, so only the web app has a build step.
