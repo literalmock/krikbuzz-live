@@ -54,10 +54,10 @@ It is one application, not a set of services. The parts are separate modules in 
 |---|---|
 | ✅ Scoring engine | One pure function that applies cricket's rules to a ball. Used by server and client |
 | ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
-| ✅ HTTP API | Matches, balls, login and roles now. Predictions, chat and Ask to come |
+| ✅ HTTP API | Matches, balls, login, roles, predictions and leaderboard now. Chat and Ask to come |
 | ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
 | 📝 AI worker | Writes commentary and summaries in the background |
-| ✅ Web app | Live score, ball-by-ball feed, scorecard, sign up and log in. Predictions, chat and Ask to come |
+| ✅ Web app | Live score, ball-by-ball feed, scorecard, predictions, leaderboard, sign up and log in. Chat and Ask to come |
 
 ## Tech stack
 
@@ -116,9 +116,11 @@ sequenceDiagram
 
 The hub starts holding live balls **before** it reads the database. In the other order, a ball stored between the two steps would be lost. Because `seq` rises by exactly 1, the hub and the client can both detect a gap.
 
-### A prediction meets the start of an over 📝
+### A prediction meets the start of an over
 
 Saving a prediction and storing a ball both lock the same match row, so one always finishes before the other starts. Either the prediction is saved before the over begins, or it is refused as locked.
+
+When an over ends, its predictions are scored after the ball has gone out, and the new leaderboard is sent to every fan. If scoring fails, the next ball triggers it again.
 
 ### Ask the match 📝
 
@@ -203,6 +205,7 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `packages/shared` | Scoring engine, match types, prediction buckets |
 | `apps/server/src/match` | Storing balls, match queries and routes |
 | `apps/server/src/simulator` | Teams, ball generation, the loop that keeps the demo live |
+| `apps/server/src/predictions` | Saving and scoring predictions, leaderboard |
 | `apps/server/src/auth` | Accounts, passwords, tokens and role checks |
 | `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |
 | `apps/server/src/db` | Connection and migrations |

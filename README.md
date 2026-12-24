@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, sign up and login, on phones and desktops, in light and dark. Predictions, chat and AI are still to come.
+**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, sign up and login, on phones and desktops, in light and dark. Chat and AI are still to come.
 
 - [Product requirements](docs/PRD.md): scope, milestones and open questions
 - [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows

@@ -1,5 +1,7 @@
 import { applyBall, type Ball, type MatchResult, type MatchState } from "@krikbuzz/shared";
-import { type FeedStatus, followMatch } from "./feed.ts";
+import { type FeedStatus, followMatch, type Leaderboard } from "./feed.ts";
+
+export type { Leaderboard };
 
 /** Balls loaded at first, and each time the fan asks for earlier ones. About five overs. */
 const PAGE = 32;
@@ -23,6 +25,8 @@ export interface Snapshot {
   problem: "unreachable" | "not-started" | null;
   /** The latest ball that arrived live, not from loading or catching up. */
   latest: Ball | null;
+  /** Null until it has loaded. */
+  leaderboard: Leaderboard | null;
 }
 
 async function getJson(path: string, signal: AbortSignal) {
@@ -35,7 +39,13 @@ async function getJson(path: string, signal: AbortSignal) {
 export class MatchStore {
   readonly #id: string;
   readonly #listeners = new Set<() => void>();
-  #snapshot: Snapshot = { match: null, status: "connecting", problem: null, latest: null };
+  #snapshot: Snapshot = {
+    match: null,
+    status: "connecting",
+    problem: null,
+    latest: null,
+    leaderboard: null,
+  };
   #controller = new AbortController();
   #stopFeed = () => {};
   #retry: ReturnType<typeof setTimeout> | undefined;
@@ -96,6 +106,16 @@ export class MatchStore {
     return { balls: whole, hasEarlier };
   }
 
+  /** Changes come over the live connection. This is for the start, and after being away. */
+  async #loadLeaderboard(): Promise<void> {
+    try {
+      const path = `/api/matches/${this.#id}/leaderboard`;
+      this.#set({ leaderboard: await getJson(path, this.#controller.signal) });
+    } catch {
+      // The next finished over brings a new one.
+    }
+  }
+
   async #load(): Promise<void> {
     this.#stop();
     this.#controller = new AbortController();
@@ -112,6 +132,7 @@ export class MatchStore {
       if (signal.aborted) return;
       this.#set({ problem: null, match: { state, seq, run, previousResult, ...recent } });
       this.#follow(seq);
+      void this.#loadLeaderboard();
     } catch {
       if (signal.aborted) return;
       this.#set({ problem: "unreachable" });
@@ -129,7 +150,12 @@ export class MatchStore {
       url: `${protocol === "https:" ? "wss" : "ws"}://${host}/ws`,
       matchId: this.#id,
       since,
-      onStatus: (status) => this.#set({ status }),
+      onStatus: (status) => {
+        const wasAway = this.#snapshot.status === "catching-up";
+        this.#set({ status });
+        if (status === "live" && wasAway) void this.#loadLeaderboard();
+      },
+      onLeaderboard: ({ run, leaderboard }) => this.#set({ leaderboard: { run, leaderboard } }),
       onBall: (ball) => {
         const { match, status } = this.#snapshot;
         if (!match) return;

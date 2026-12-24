@@ -14,6 +14,7 @@ colors:
   on-error-soft: "light-dark(#93000a, #ffdad6)"
   live: "#0f766e"
   on-live: "#ffffff"
+  live-text: "light-dark(#0f766e, #5eead4)"
   surface: "light-dark(#faf8ff, #11131b)"
   card: "light-dark(#ffffff, #0c0e16)"
   inset: "light-dark(#f3f2fe, #1a1b23)"
@@ -221,7 +222,7 @@ Motion is quick and restrained. Nothing loops for decoration.
 ### Voice
 
 - **Tone:** crisp, direct and factual. No filler and no marketing words.
-- **Capitals:** sentence case for labels, tabs and commentary. Capitals are for the KRIKBUZZ wordmark, team codes (CHE), stat abbreviations (CRR, SR), and the short status words LIVE and OUT.
+- **Capitals:** sentence case for labels, tabs and commentary. Capitals are for the KRIKBUZZ wordmark, team codes (CHE), stat abbreviations (CRR, SR), and the short status words LIVE, OUT, OPEN and PICKED.
 - **States:** every panel has a loading, empty and error state. An error says what is wrong and offers the next action. Example: "Can't reach the match", then "Try now".
 
 ## Colors
@@ -238,7 +239,7 @@ A cool chalk canvas with one deep blue, and warm colours saved for cricket momen
 ### Tertiary
 - **Wicket Crimson** (`error`, with `on-error` text): the wicket marker and the word OUT.
 - **Soft Crimson** (`error-soft`, with `on-error-soft` text): the box for a form error, or for earlier overs that did not load.
-- **Pitch Teal** (`live`, with `on-live` text): the live badge. It is the same in both modes.
+- **Pitch Teal** (`live`, with `on-live` text): the live badge. It is the same in both modes. As text on `inset` it is `live-text`, which is lighter in dark mode so that it stays readable.
 
 ### Neutral
 - **Chalk** (`surface`): the page, the top bar and the tab bar.
@@ -289,7 +290,7 @@ All three are self-hosted variable fonts. Sizes are in rem, so they grow with th
 
 The page is one column up to 60rem wide. It works from 360px. Content is centred and at most 40rem wide, with 1rem page margins.
 
-From 60rem the content is at most 72rem wide, with 1.25rem margins. The scoreboard spans the full width. Below it, the feed takes seven parts and the scorecard five, with a 1.5rem gap. The tabs are gone because both sections show. The account panel takes the scorecard's place when it is open.
+From 60rem the content is at most 72rem wide, with 1.25rem margins. The scoreboard spans the full width. Below it, the feed takes seven parts and the tabbed column five, with a 1.5rem gap. The account panel takes the place of the tabbed column when it is open.
 
 The top bar content is at most 80rem wide. Its side margins are 1rem on a phone and 1.5rem from 60rem.
 
@@ -354,7 +355,7 @@ The only icons in the interface are the sun and moon on the theme button, drawn 
 
 ### Navigation
 - **Top bar:** 3.25rem high, chalk, with a hairline below. It holds the wordmark, team codes, connection badge, account link and theme button. When the scoreboard is out of view it shows the score. In a chase it also shows the runs needed, if there is room. Wide screens keep the wordmark.
-- **Tabs:** Feed and Scorecard, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. Tabs show only below 60rem.
+- **Tabs:** Feed, Scorecard and Predict, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. From 60rem the feed always shows, and the other tabs sit at the top of the right column.
 
 ### Scoreboard
 The most important card. It shows the batting side, innings badge, total, overs and run rates. Below come this over's balls, the match situation, the two batters and the bowler.
@@ -375,6 +376,17 @@ One card for each ball, newest first. The marker is on the left. The heading nam
 
 ### Scorecard table
 Names are on the left and figures on the right. Rows are split by hairlines. The key figure, runs for a batter and wickets for a bowler, is ink at weight 700. Other figures are soft ink.
+
+### Predict card
+A form in a card. Card padding is 1rem with a 0.75rem gap, and 1.25rem with a 1rem gap on wide screens.
+
+- **Header:** "Predict over 20" in headline. Below it, in small body, what counts and when the over locks.
+- **Status badge:** small mono on inset with a hairline border and 0.5rem corners. OPEN uses `live-text`. PICKED is soft ink.
+- **Buckets:** three equal radio buttons, 3rem high, 0.5rem apart, in large mono. Not chosen: inset fill and hairline border, which turns cobalt on hover. Chosen: cobalt fill.
+- **Footer:** the points on the left, and a main button that names the choice, "Lock 6–10", on the right. A visitor sees "Log in to predict" instead. After picking, one sentence confirms the pick.
+
+### Row lists
+"Your picks" and "Match leaderboard" are cards of rows split by hairlines, each with 0.75rem by 1rem padding. The title above uses the title style, with a small note on the right. Names use the label style and figures use small mono. First place has a cobalt rank. The picked range is cobalt.
 
 ### Loading, empty and error states
 Loading shows raised grey shapes in place of the content. The scoreboard card holds the message when the match has not started or cannot be reached. An empty feed is one card with one plain sentence.
@@ -403,28 +415,8 @@ Loading shows raised grey shapes in place of the content. The scoreboard card ho
 
 **Not built yet.** Nothing in this section exists in the app. These are the values from the approved prototype, kept for later milestones. Colour names are the roles above, and sizes are in pixels as the prototype gives them. Text styles are the ones in Typography. When a component is built, move it to Components and delete it here.
 
-### Panels and tabs
-- The prototype has four equal tabs on a phone: Feed, Predict, Chat, Ask. Tabs have 12px vertical padding. Panels have 16px padding.
-- On wide screens, Predict, Chat and Ask are three equal tabs in the five-part right column. These tabs have 8px vertical padding. Panels start 16px below them.
-- The prototype has no scorecard. Its place beside these tabs is still to be decided.
-
-### Predict card
-- **Card:** `card` fill, 1px `line` border, 12px radius. Padding 16px and gap 12px on a phone. Padding 20px and gap 16px on wide screens. The card and the leaderboard are 16px apart.
-- **Header:** title "Predict Over 20" in headline, `ink`. Below it, 4px away, "Total runs including extras. Locks on ball 19.1." in small body, `ink-soft`.
-- **Status badge:** "OPEN" in small mono, `live` text on `inset`, 1px `line` border, 8px radius, 4px by 8px padding.
-- **Footer:** 4px extra space above. "10 pts exact · 3 pts adjacent" in small label, `ink-soft`, on the left. On the right, a main button that names the choice: "Lock 6–10". It has 8px by 16px padding.
-
-### Bucket buttons
-- **Grid:** three equal columns with an 8px gap: "0–5", "6–10", "11+".
-- **All:** large mono with tabular figures, 12px radius, 12px by 8px padding. Colours change in 120ms.
-- **Not chosen:** `inset` fill, `ink` text, 1px `line` border. The border turns `primary` on hover.
-- **Chosen:** `primary` fill, `on-primary` text, 2px `primary` border.
-
-### Leaderboard
-- **Heading row:** "Match Leaderboard" in title, `ink`, on the left. "Current run" in small label, `ink-soft`, on the right. The list is 8px below.
-- **List:** `card` fill, 1px `line` border, 12px radius, 1px `line` between rows.
-- **Row:** 12px by 16px padding. The rank ("#1") is small mono in a 20px column, then a 12px gap, then the name in label, `ink`. The points are on the right: "64 pts · 4 exact" in small mono, `ink`.
-- **Rank colour:** `primary` for first place, `ink-soft` for the rest.
+### Tabs still to come
+- Chat and Ask join the tabs after Predict: Feed, Scorecard, Predict, Chat, Ask on a phone, and the last four in the right column on wide screens. The owner agreed this order, because the prototype has no scorecard.
 
 ### Chat
 - **Messages:** 8px apart. Each is a card: `card` fill, 1px `line` border, 12px radius, 12px padding, 4px gap.
@@ -446,9 +438,8 @@ Loading shows raised grey shapes in place of the content. The scoreboard card ho
 - The prototype puts it on cards with AI commentary. A wicket card shows OUT and no AI label. How to show both is still to be decided.
 
 ### Where the app's rules differ
-The built app is stricter than the prototype in four places. Follow the app when building these.
+The built app is stricter than the prototype in three places. Follow the app when building these.
 
 - Buttons, chips and fields need a 44px tap height. The prototype's are shorter.
 - Field text is 16px and field borders use `outline`.
-- `live` text on `inset` has a contrast of only 3.1 to 1 in dark mode. The "OPEN" badge needs another dark treatment.
 - The app loads no icon font. Draw the sparkle as an inline SVG.

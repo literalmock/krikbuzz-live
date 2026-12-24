@@ -1,6 +1,14 @@
-import type { Ball } from "@krikbuzz/shared";
+import type { Ball, LeaderboardRow } from "@krikbuzz/shared";
 
 export type FeedStatus = "connecting" | "live" | "reconnecting" | "catching-up";
+
+export interface Leaderboard {
+  /** The playing of the match it belongs to. Null before the first ball. */
+  run: number | null;
+  leaderboard: LeaderboardRow[];
+}
+
+type Message = Ball | { type: "ready" } | ({ type: "leaderboard" } & Leaderboard);
 
 interface FeedOptions {
   /** Such as "wss://example.com/ws". */
@@ -10,6 +18,7 @@ interface FeedOptions {
   since: number;
   onBall: (ball: Ball) => void;
   onStatus?: (status: FeedStatus) => void;
+  onLeaderboard?: (leaderboard: Leaderboard) => void;
   /** Replaceable in tests. */
   random?: () => number;
 }
@@ -29,7 +38,7 @@ export function reconnectDelay(failures: number, random: () => number = Math.ran
  * order, however often that happens. Returns a function that stops it.
  */
 export function followMatch(options: FeedOptions): () => void {
-  const { url, matchId, onBall, onStatus, random } = options;
+  const { url, matchId, onBall, onStatus, onLeaderboard, random } = options;
   let last = options.since;
   let failures = 0;
   let reconnecting = false;
@@ -67,8 +76,9 @@ export function followMatch(options: FeedOptions): () => void {
     socket.onopen = () => reconnecting && onStatus?.("catching-up");
     socket.onclose = reconnect;
     socket.onmessage = ({ data }) => {
-      const message = JSON.parse(data) as Ball | { type: "ready" };
+      const message = JSON.parse(data) as Message;
       if (message.type === "ready") onStatus?.("live"); // Every missed ball has arrived.
+      if (message.type === "leaderboard") onLeaderboard?.(message);
       if (message.type !== "ball" || message.seq <= last) return;
       if (message.seq !== last + 1) {
         reconnect(); // Something is missing, so ask again from the last good ball.

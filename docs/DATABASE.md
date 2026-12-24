@@ -137,19 +137,20 @@ Indexes: the primary key serves replay (`seq > since`, in order). `(run_id, inni
 | `role` | text | `fan` or `admin`, default `fan` |
 | `created_at` | timestamptz | |
 
-### 📝 `predictions`
+### ✅ `predictions`
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | bigint | Primary key |
-| `user_id`, `run_id` | uuid, bigint | → `users`, → `match_runs` |
+| `user_id`, `match_id` | uuid, text | → `users`, → `matches` |
+| `run_no` | integer | Which playing of the match. Not a link to `match_runs`, because the next run can be predicted before it exists |
 | `innings`, `over` | smallint | |
 | `bucket` | text | `0-5`, `6-10` or `11+` |
 | `status` | text | `pending`, `scored` or `void` |
 | `points` | smallint | 10, 3 or 0. Null until scored |
 | `created_at` | timestamptz | |
 
-Unique on `(user_id, run_id, innings, over)`. Indexed on `(run_id, innings, over)` for scoring. The leaderboard is a query over this table, so it cannot disagree with it.
+Unique on `(user_id, match_id, run_no, innings, over)`. Two partial indexes: waiting predictions, for scoring, and scored ones, for the leaderboard. The leaderboard is a query over this table, so it cannot disagree with it.
 
 ### 📝 `chat_messages`
 
@@ -187,7 +188,9 @@ The migration files already applied.
 
 The lock allows one ball at a time, so `seq` has no gaps or repeats. If anything fails, nothing is saved and the number is used by the next attempt.
 
-**Storing a prediction** 📝 takes a shared lock on the same row (`FOR SHARE`) before checking that the over has not started. A prediction is therefore saved either before the over's first ball or not at all. Many predictions can be made at once.
+**Storing a prediction** takes the same lock, then reads the scorecard, checks that the over has not started, and inserts. A prediction is therefore saved either before the over's first ball or not at all. The scorecard is read in a second statement, because a statement that waited for the lock would still see the version from before the wait. The lock is not a shared one: a steady stream of shared locks could keep a ball waiting.
+
+**Scoring predictions** happens after a ball has been sent, never in its transaction. Each pass settles every waiting prediction whose over is done, so a pass that fails is made good by the next, and running it twice changes nothing.
 
 **Rules the database enforces**
 
@@ -196,7 +199,7 @@ The lock allows one ball at a time, so `seq` has no gaps or repeats. If anything
 | ✅ No two balls share a `seq` | Primary key |
 | ✅ One simulator across all servers | Advisory lock, released if its connection drops |
 | ✅ Each migration runs once | Advisory lock and `schema_migrations` |
-| 📝 One prediction per fan per over | Unique constraint |
+| ✅ One prediction per fan per over | Unique constraint |
 | ✅ One account per email | Unique constraint, and a check that it is lowercase |
 
 ## Design decisions

@@ -8,15 +8,21 @@ import { announcementFor, chaseOf, codeOf } from "./match/describe.ts";
 import { Feed } from "./match/Feed.tsx";
 import { Scoreboard } from "./match/Scoreboard.tsx";
 import { Scorecard } from "./match/Scorecard.tsx";
+import { PredictPanel } from "./predict/PredictPanel.tsx";
 import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { Tabs } from "./ui/Tabs.tsx";
 import { ThemeButton } from "./ui/ThemeButton.tsx";
 
-/** Predict, Chat and Ask join these tabs when they are built. */
+/** Chat and Ask join these tabs when they are built. */
 const TABS = [
   { id: "feed", label: "Feed" },
   { id: "scorecard", label: "Scorecard" },
+  { id: "predict", label: "Predict" },
 ] as const;
+type View = (typeof TABS)[number]["id"];
+const isView = (hash: string): hash is View => TABS.some(({ id }) => id === hash);
+
+const MATCH_ID = "demo";
 
 const STATUS: Record<FeedStatus, string> = {
   connecting: "Connecting",
@@ -25,13 +31,13 @@ const STATUS: Record<FeedStatus, string> = {
   "catching-up": "Catching up",
 };
 
-const store = new MatchStore("demo");
-const showFeed = () => {
-  window.location.hash = "feed";
+const store = new MatchStore(MATCH_ID);
+const show = (view: View) => {
+  window.location.hash = view;
 };
 
 export function App() {
-  const { match, status, problem, latest } = useSyncExternalStore(
+  const { match, status, problem, latest, leaderboard } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
   );
@@ -44,7 +50,13 @@ export function App() {
 
   useEffect(() => void restoreSession(), []);
 
-  const view = hash === "account" || hash === "scorecard" ? hash : "feed";
+  const onAccount = hash === "account";
+  const view = isView(hash) ? hash : "feed";
+  // Logging in leads back to where the fan was, such as the over they wanted to predict.
+  const returnTo = useRef<View>("feed");
+  useEffect(() => {
+    if (!onAccount) returnTo.current = view;
+  }, [onAccount, view]);
   const connection = problem === "unreachable" ? "reconnecting" : status;
   const innings = match && currentInnings(match.state);
   const score = innings && scoreOf(innings);
@@ -53,8 +65,10 @@ export function App() {
   // A new section starts at its top, not wherever the last one was scrolled to.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the section changes.
   useEffect(() => {
-    if (boardGone) content.current?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [view]);
+    // Side by side, the feed stays where it is.
+    if (boardGone && (!wide || onAccount))
+      content.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [view, onAccount]);
 
   const loading = (
     <div className="bones" aria-hidden="true">
@@ -69,7 +83,24 @@ export function App() {
     loading
   );
   const scorecard = match ? <Scorecard state={match.state} /> : loading;
-  const account = <AccountPanel onDone={showFeed} />;
+  const predict = match ? (
+    <PredictPanel matchId={MATCH_ID} match={match} leaderboard={leaderboard} />
+  ) : (
+    loading
+  );
+  const panels: Record<View, typeof feed> = { feed, scorecard, predict };
+  // On a wide screen the feed always shows, so only the others are tabs.
+  const tabs = wide ? TABS.filter(({ id }) => id !== "feed") : TABS;
+  const selected = wide && view === "feed" ? "scorecard" : view;
+  const tabbed = (
+    <div id={`panel-${selected}`} role="tabpanel" aria-labelledby={`tab-${selected}`}>
+      {panels[selected]}
+    </div>
+  );
+  const tabList = (
+    <Tabs label="Match centre sections" tabs={tabs} selected={selected} onSelect={show} />
+  );
+  const account = <AccountPanel onDone={() => show(returnTo.current)} />;
 
   return (
     <>
@@ -145,31 +176,19 @@ export function App() {
           </div>
         )}
 
-        {!wide && view !== "account" && (
-          <div className="tabbar">
-            <Tabs
-              label="Match centre sections"
-              tabs={TABS}
-              selected={view}
-              onSelect={(id) => {
-                window.location.hash = id;
-              }}
-            />
-          </div>
-        )}
+        {!wide && !onAccount && <div className="tabbar">{tabList}</div>}
 
         <div className="content" ref={content}>
-          {wide ? (
-            <>
-              <div>{feed}</div>
-              <aside>{view === "account" ? account : scorecard}</aside>
-            </>
-          ) : view === "account" ? (
+          {wide && <div>{feed}</div>}
+          {onAccount ? (
             account
+          ) : wide ? (
+            <aside>
+              {tabList}
+              {tabbed}
+            </aside>
           ) : (
-            <div id={`panel-${view}`} role="tabpanel" aria-labelledby={`tab-${view}`}>
-              {view === "feed" ? feed : scorecard}
-            </div>
+            tabbed
           )}
         </div>
       </main>

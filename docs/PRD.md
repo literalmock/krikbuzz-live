@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress. Milestones 0 to 5 are built |
+| Status | In progress. Milestones 0 to 6 are built |
 | Last updated | 2026-12-24 |
-| Next step | Predictions and leaderboard (milestone 6) |
+| Next step | Chat and moderation (milestone 7) |
 
 ## 1. Summary
 
@@ -116,7 +116,7 @@ Registering **before** reading closes the gap in which a ball could be missed. I
 ### M4: Predictions
 
 - The buckets are `0-5`, `6-10` and `11+`: total runs in the over, including extras.
-- Fans may predict any over that has not started. The UI offers only the next one, which opens while the current over is being bowled.
+- Fans may predict any over that has not started. The UI offers only the next one, which opens while the current over is being bowled. When an innings could end on the next ball, the UI offers the first over of the next innings or match instead.
 - An over locks when its first delivery, legal or not, is committed. The prediction insert and the ball insert lock the same match row, so a late prediction cannot slip in.
 - One prediction per fan per over is enforced by a unique database constraint. A second attempt gets 409, including when both arrive together.
 - Scoring: 10 for the right bucket, 3 for an adjacent bucket, otherwise 0. `0-5` and `11+` are not adjacent.
@@ -160,7 +160,7 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
 
 ### M7: Product quality
 
-- The layout works from 360 px wide. The score stays visible while the fan moves between Feed, Predict, Chat and Ask.
+- The layout works from 360 px wide. The score stays visible while the fan moves between Feed, Scorecard, Predict, Chat and Ask.
 - Every panel has loading, empty and error states. A connection indicator shows live, reconnecting or catching up.
 - Everything works by keyboard with visible focus, and contrast meets WCAG AA.
 - Screen readers hear wickets, boundaries and over summaries, not every ball. Reduced-motion settings are respected.

@@ -17,9 +17,9 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 | ✅ | [`GET /api/matches/:id`](#matches) | Public | One match with its full scorecard |
 | ✅ | [`GET /api/matches/:id/balls?since=<seq>`](#balls) | Public | Every ball after `seq` |
 | ✅ | [`WS /ws?matchId=<id>&since=<seq>`](#websocket) | Public | Missed balls, then live ones |
-| 📝 | [`POST /api/matches/:id/predictions`](#predictions) | Logged in | Predict an over |
-| 📝 | [`GET /api/matches/:id/predictions/me`](#predictions) | Logged in | My predictions |
-| 📝 | [`GET /api/matches/:id/leaderboard`](#leaderboard) | Public | Top predictors |
+| ✅ | [`POST /api/matches/:id/predictions`](#predictions) | Logged in | Predict an over |
+| ✅ | [`GET /api/matches/:id/predictions/me`](#predictions) | Logged in | My predictions |
+| ✅ | [`GET /api/matches/:id/leaderboard`](#leaderboard) | Public | Top predictors |
 | 📝 | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
 | 📝 | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
 | 📝 | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
@@ -46,7 +46,7 @@ Every error has the same shape. `code` is for programs and does not change; `mes
 | 401 | Missing or invalid login | ✅ `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
 | 403 | Not allowed for this role | ✅ `FORBIDDEN` |
 | 404 | Does not exist | ✅ `NOT_FOUND`, `MATCH_NOT_FOUND` |
-| 409 | Conflicts with current state | ✅ `EMAIL_TAKEN`, 📝 `PREDICTION_LOCKED`, `ALREADY_PREDICTED` |
+| 409 | Conflicts with current state | ✅ `EMAIL_TAKEN`, `PREDICTION_LOCKED`, `ALREADY_PREDICTED` |
 | 422 | Blocked by moderation | 📝 `MESSAGE_BLOCKED` |
 | 429 | Too many requests, with a `Retry-After` header | ✅ `RATE_LIMITED` |
 | 500 | Server fault. Details are logged, never returned | ✅ `INTERNAL` |
@@ -166,7 +166,7 @@ The same object is stored, returned here and sent over the WebSocket.
 
 ## WebSocket
 
-✅ `/ws?matchId=<id>&since=<seq>`. Only `ball` and `ready` messages are sent so far; the other types arrive with their features.
+✅ `/ws?matchId=<id>&since=<seq>`. Only `ball`, `ready` and `leaderboard` messages are sent so far; the other types arrive with their features.
 
 1. The server sends every stored ball after `since`, in order.
 2. It sends one `ready` message, which means you have caught up.
@@ -192,7 +192,7 @@ The server pings idle connections. A connection is closed with 4400 for bad para
 
 ## Predictions
 
-📝 `POST /api/matches/:id/predictions`
+✅ `POST /api/matches/:id/predictions`
 
 ```json
 { "innings": 1, "over": 8, "bucket": "6-10" }
@@ -207,18 +207,19 @@ The server pings idle connections. A connection is closed with 4400 for bad para
 - An over locks when its first delivery is stored, even if that is a wide: 409 `PREDICTION_LOCKED`.
 - One prediction per fan per over, which cannot be changed: 409 `ALREADY_PREDICTED`.
 - 10 points for the right bucket, 3 for a neighbouring one, otherwise 0. An over never bowled becomes `void`.
+- At most 60 attempts a minute per fan: 429.
 - Other errors: 400, 401, 404.
 
-📝 `GET /api/matches/:id/predictions/me` returns `{ "predictions": [...] }` for the current run.
+`run` is optional. Without it, the prediction is for the match being played, or for the next one once that has ended. Send the current `run` plus 1 to predict the next match early. The next match starts within seconds, so this is how its first over can be predicted in time.
 
-**To settle when this is built:** a new match is created together with its first ball, so its opening over currently has no time in which to be predicted.
+✅ `GET /api/matches/:id/predictions/me` returns `{ "predictions": [...] }` for the current run, and any already made for the next one. Newest over first.
 
 ## Leaderboard
 
-📝 `GET /api/matches/:id/leaderboard` covers the current run. Ties are broken by exact hits.
+✅ `GET /api/matches/:id/leaderboard` covers the current run and lists the best 50 fans. Equal points are ordered by exact hits. If those are equal too, the fans share a rank. `predictions` counts those scored so far.
 
 ```json
-{ "leaderboard": [{ "rank": 1, "name": "Asha", "points": 43, "exact": 4, "predictions": 6 }] }
+{ "run": 1, "leaderboard": [{ "rank": 1, "name": "Asha", "points": 43, "exact": 4, "predictions": 6 }] }
 ```
 
 ## Chat

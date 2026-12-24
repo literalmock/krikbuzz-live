@@ -2,6 +2,7 @@ import {
   type Ball,
   currentInnings,
   type Delivery,
+  type LeaderboardRow,
   type MatchState,
   newMatch,
   play,
@@ -19,6 +20,7 @@ class FakeServer {
   balls: Ball[] = [];
   state!: MatchState;
   run = 0;
+  board: LeaderboardRow[] = [];
   constructor() {
     this.newRun();
   }
@@ -54,6 +56,7 @@ class FakeServer {
     return ball;
   }
   respond(path: string) {
+    if (path.endsWith("/leaderboard")) return { run: this.run, leaderboard: this.board };
     const since = /since=(\d+)/.exec(path)?.[1];
     if (since !== undefined) return { balls: this.balls.filter((b) => b.seq > Number(since)) };
     const { state, run } = this;
@@ -69,7 +72,7 @@ class FakeSocket {
   }
   close() {}
 }
-const send = (ball: Ball) => FakeSocket.current.onmessage?.({ data: JSON.stringify(ball) });
+const send = (ball: object) => FakeSocket.current.onmessage?.({ data: JSON.stringify(ball) });
 
 let server: FakeServer;
 let store: MatchStore;
@@ -150,4 +153,18 @@ test("a match without a ball yet is not reported as a connection problem", async
   vi.stubGlobal("fetch", async () => Response.json({ match: { state: null, seq: 0, run: null } }));
   unsubscribe = store.subscribe(() => {});
   await vi.waitFor(() => expect(store.getSnapshot().problem).toBe("not-started"));
+});
+
+test("the leaderboard loads, then changes with each message", async () => {
+  server.bowl();
+  const row = { rank: 1, name: "Asha", points: 3, exact: 0, predictions: 1 };
+  server.board = [row];
+  await open();
+  await vi.waitFor(() =>
+    expect(store.getSnapshot().leaderboard).toEqual({ run: 1, leaderboard: [row] }),
+  );
+  const next = { run: 1, leaderboard: [{ ...row, points: 13, exact: 1, predictions: 2 }] };
+  send({ type: "leaderboard", ...next });
+  expect(store.getSnapshot().leaderboard).toEqual(next);
+  expect(match().state).toEqual(server.state);
 });
