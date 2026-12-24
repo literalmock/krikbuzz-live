@@ -237,3 +237,36 @@ test("an innings summary loads, is replaced live, and is loaded again when told 
   await vi.waitFor(() => expect(store.getSnapshot().leaderboard?.leaderboard).toHaveLength(1));
   vi.restoreAllMocks();
 });
+
+test("without a network, the last score seen is shown, and replaced once the server is back", async () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => kept.set(key, value),
+  });
+  for (let i = 0; i < 50; i++) server.bowl();
+  await open();
+  while (match().hasEarlier) await store.loadEarlier();
+  send({ type: "ready" });
+  send(server.bowl());
+  const seen = server.balls.length;
+  const { state } = match();
+  unsubscribe();
+
+  failing = true;
+  store = new MatchStore("demo");
+  await open();
+  expect(store.getSnapshot().savedAt).toBeGreaterThan(0);
+  await vi.waitFor(() => expect(store.getSnapshot().problem).toBe("unreachable"));
+  expect(match()).toMatchObject({ seq: seen, state, hasEarlier: true });
+  // Only recent, whole overs are kept.
+  expect(match().balls.length).toBeLessThan(33);
+  expect(match().balls[0]?.ballInOver).toBe(1);
+  expect(match().balls.at(-1)?.seq).toBe(seen);
+
+  failing = false;
+  server.bowl();
+  store.retry();
+  await vi.waitFor(() => expect(store.getSnapshot().savedAt).toBeNull());
+  expect(match().state).toEqual(server.state);
+});

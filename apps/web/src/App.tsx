@@ -34,13 +34,20 @@ const STATUS: Record<FeedStatus, string> = {
   "catching-up": "Catching up",
 };
 
+/** "14:32", or with the date if it was not today. */
+function timeOf(ms: number): string {
+  const date = new Date(ms);
+  const today = date.toDateString() === new Date().toDateString();
+  return date.toLocaleString([], { timeStyle: "short", ...(!today && { dateStyle: "medium" }) });
+}
+
 const store = new MatchStore(MATCH_ID);
 const show = (view: View) => {
   window.location.hash = view;
 };
 
 export function App() {
-  const { match, status, problem, latest, leaderboard, chat, commentary, summary } =
+  const { match, savedAt, status, problem, latest, leaderboard, chat, commentary, summary } =
     useSyncExternalStore(store.subscribe, store.getSnapshot);
   const session = useSession();
   const hash = useHash();
@@ -51,7 +58,11 @@ export function App() {
   const [answers, setAnswers] = useState<Answered[]>([]);
   const content = useRef<HTMLDivElement>(null);
 
-  useEffect(() => void restoreSession(), []);
+  // Again when the server is back, because a login cannot be checked without it.
+  const away = savedAt !== null || problem === "unreachable";
+  useEffect(() => {
+    if (!away) void restoreSession();
+  }, [away]);
 
   const onAccount = hash === "account";
   const view = isView(hash) ? hash : "feed";
@@ -109,7 +120,19 @@ export function App() {
       onAnswer={(answered) => setAnswers((list) => [answered, ...list].slice(0, 20))}
     />
   );
-  const panels: Record<View, typeof feed> = { feed, scorecard, predict, chat: chatPanel, ask };
+  const needsNetwork = (what: string) => (
+    <p className="card empty">{what} need a connection. They open when you are back online.</p>
+  );
+  const panels: Record<View, typeof feed> =
+    savedAt === null
+      ? { feed, scorecard, predict, chat: chatPanel, ask }
+      : {
+          feed,
+          scorecard,
+          predict: needsNetwork("Predictions"),
+          chat: needsNetwork("Chat messages"),
+          ask: needsNetwork("Answers"),
+        };
   // On a wide screen the feed always shows, so only the others are tabs.
   const tabs = wide ? TABS.filter(({ id }) => id !== "feed") : TABS;
   const selected = wide && view === "feed" ? "scorecard" : view;
@@ -169,6 +192,11 @@ export function App() {
       )}
 
       <main>
+        {savedAt !== null && (
+          <p className="saved-note" role="status">
+            Not connected. This is the score saved at {timeOf(savedAt)}.
+          </p>
+        )}
         {match ? (
           <Scoreboard match={match} latest={latest} ref={setBoard} />
         ) : (

@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, fan chat with AI moderation, AI commentary for every ball, Ask the match, an AI summary with three highlights when an innings ends, sign up and login, on phones and desktops, in light and dark. Several servers can share the load, linked by Redis.
+**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, fan chat with AI moderation, AI commentary for every ball, Ask the match, an AI summary with three highlights when an innings ends, sign up and login, on phones and desktops, in light and dark. Several servers can share the load, linked by Redis. The app can be installed, and shows the last score without a network.
 
 - [Product requirements](docs/PRD.md): scope, milestones and open questions
 - [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows
@@ -52,5 +52,7 @@ Migrations run when the server starts. If port 4000 is taken, change `PORT` in `
 | `tests/load`      | 50 connected fans                           |
 | `tests/scale`     | Two servers linked by Redis                 |
 | `tests/e2e`       | Browser tests                               |
+
+The offline app needs the built version (`npm run build`), because `npm run dev` has no service worker.
 
 Node runs the server's TypeScript directly, so only the web app has a build step.

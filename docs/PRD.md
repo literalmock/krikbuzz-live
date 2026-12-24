@@ -165,6 +165,14 @@ The AI never answers from its own knowledge. Text in a question that tries to gi
 - Everything works by keyboard with visible focus, and contrast meets WCAG AA.
 - Screen readers hear wickets, boundaries and over summaries, not every ball. Reduced-motion settings are respected.
 
+### B1: Offline scorecard
+
+- The app can be installed, and opens without a network once it has been visited.
+- The scoreboard, scorecard and about the last five overs are saved on the device after each live ball. They are shown when the server cannot be reached, or takes longer than 3 s, with the time they were saved.
+- A saved score is never presented as live. Predict, Chat and Ask say that they need a connection.
+
+**Done when:** a page reloaded in flight mode shows the last score seen, and catches up by itself afterwards.
+
 ## 6. Demo match simulator
 
 - Two fictional T20 teams. Outcomes are drawn from weighted probabilities that vary with batter, bowler and phase of the innings.

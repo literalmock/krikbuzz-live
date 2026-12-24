@@ -362,6 +362,9 @@ The most important card. It shows the batting side, innings badge, total, overs 
 
 On a phone, hairlines separate the rows. On wide screens the balls move to the right of the total, and the batters and bowler sit in one inset strip. The batter on strike has an asterisk and stronger text.
 
+### Saved score note
+A full-width amber line under the top bar, in the label style and centred. It says that the page is not connected and when the score was saved. Sections that need a network hold one card with one plain sentence.
+
 ### Ball markers
 A marker is 1.75rem in the scoreboard on a phone, 2.25rem there on wide screens, and 2rem in the feed.
 

@@ -7,12 +7,15 @@ import {
   type MatchState,
 } from "@krikbuzz/shared";
 import { type CommentaryLine, type FeedStatus, followMatch, type Leaderboard } from "./feed.ts";
+import { loadSaved, saveMatch } from "./saved-match.ts";
 
 export type { Leaderboard };
 
 /** Balls loaded at first, and each time the fan asks for earlier ones. About five overs. */
 const PAGE = 32;
 const RETRY_MS = 3000;
+/** How long to wait for the match before showing the one saved on this device. */
+const PATIENCE_MS = 3000;
 /** Older messages leave the page, so a long match does not slow it down. */
 const MAX_CHAT = 200;
 
@@ -29,6 +32,8 @@ export interface LiveMatch {
 
 export interface Snapshot {
   match: LiveMatch | null;
+  /** When `match` was saved, if it comes from this device and not from the server. */
+  savedAt: number | null;
   status: FeedStatus;
   /** Why there is no fresh match to show. Loading is tried again by itself. */
   problem: "unreachable" | "not-started" | null;
@@ -50,12 +55,19 @@ async function getJson(path: string, signal: AbortSignal) {
   return response.json();
 }
 
+/** The oldest over may have lost its first balls, and would not add up. */
+function withoutFirstOver(balls: Ball[]): Ball[] {
+  const cut = balls[0];
+  return balls.filter((b) => b.over !== cut?.over || b.innings !== cut.innings);
+}
+
 /** Keeps one match current: loads the scorecard once, then applies each live ball to it. */
 export class MatchStore {
   readonly #id: string;
   readonly #listeners = new Set<() => void>();
   #snapshot: Snapshot = {
     match: null,
+    savedAt: null,
     status: "connecting",
     problem: null,
     latest: null,
@@ -71,6 +83,7 @@ export class MatchStore {
   #retry: ReturnType<typeof setTimeout> | undefined;
   #chatRetry: ReturnType<typeof setTimeout> | undefined;
   #reload: ReturnType<typeof setTimeout> | undefined;
+  #patience: ReturnType<typeof setTimeout> | undefined;
 
   constructor(id: string) {
     this.#id = id;
@@ -127,6 +140,7 @@ export class MatchStore {
     clearTimeout(this.#retry);
     clearTimeout(this.#chatRetry);
     clearTimeout(this.#reload);
+    clearTimeout(this.#patience);
     this.#stopFeed();
     this.#stopFeed = () => {};
   }
@@ -140,10 +154,26 @@ export class MatchStore {
     const mine = wanted.filter((ball) => ball.run === run);
     const hasEarlier = from > 0 && mine.length === wanted.length;
     if (!hasEarlier) return { balls: mine, hasEarlier };
-    // The oldest over may have lost its first balls, and would not add up. Leave it for next time.
-    const cut = mine[0];
-    const whole = mine.filter((b) => b.over !== cut?.over || b.innings !== cut.innings);
-    return { balls: whole, hasEarlier };
+    return { balls: withoutFirstOver(mine), hasEarlier };
+  }
+
+  /** Keeps the match on this device, so that it can be read without a network. */
+  #save(): void {
+    const { match } = this.#snapshot;
+    if (!match) return;
+    const { balls } = match;
+    const recent =
+      balls.length > PAGE
+        ? { balls: withoutFirstOver(balls.slice(-PAGE)), hasEarlier: true }
+        : undefined;
+    saveMatch(this.#id, { ...match, ...recent });
+  }
+
+  /** Something to read while the server does not answer. */
+  #showSaved(): void {
+    if (this.#snapshot.match) return;
+    const saved = loadSaved(this.#id);
+    if (saved) this.#set(saved);
   }
 
   /** Changes come over the live connection. This is for the start, and after being away. */
@@ -207,21 +237,30 @@ export class MatchStore {
     this.#stop();
     this.#controller = new AbortController();
     const { signal } = this.#controller;
+    this.#patience = setTimeout(() => this.#showSaved(), PATIENCE_MS);
     try {
       const { match } = await getJson(`/api/matches/${this.#id}`, signal);
       if (!match.state) {
-        this.#set({ problem: "not-started" });
+        clearTimeout(this.#patience);
+        this.#set({ problem: "not-started", match: null, savedAt: null });
         this.#retryLater();
         return;
       }
       const { state, seq, run, previousResult } = match;
       const recent = await this.#fetchBalls(seq - PAGE, run, seq + 1);
       if (signal.aborted) return;
-      this.#set({ problem: null, match: { state, seq, run, previousResult, ...recent } });
+      clearTimeout(this.#patience);
+      this.#set({
+        problem: null,
+        savedAt: null,
+        match: { state, seq, run, previousResult, ...recent },
+      });
+      this.#save();
       this.#follow(seq);
       void this.#loadLeaderboard();
     } catch {
       if (signal.aborted) return;
+      this.#showSaved();
       this.#set({ problem: "unreachable" });
       this.#retryLater();
     }
@@ -242,6 +281,7 @@ export class MatchStore {
         this.#set({ status });
         if (status === "live" && wasAway) void this.#loadLeaderboard();
         if (status === "live") {
+          this.#save();
           void this.#loadChat();
           void this.#loadCommentary();
           void this.#loadSummary();
@@ -282,6 +322,8 @@ export class MatchStore {
             balls: [...match.balls, ball],
           },
         });
+        // While catching up, once at the end is enough.
+        if (status === "live") this.#save();
       },
     });
   }

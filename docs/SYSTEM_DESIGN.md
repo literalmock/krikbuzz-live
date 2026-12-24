@@ -117,6 +117,15 @@ sequenceDiagram
 
 The hub starts holding live balls **before** it reads the database. In the other order, a ball stored between the two steps would be lost. Because `seq` rises by exactly 1, the hub and the client can both detect a gap.
 
+### The app opens without a network
+
+Two parts work together, and neither ever answers for the API:
+
+- A service worker keeps the app's own files. Its list and version are written at build time, so a new build replaces the old files. The page itself comes from the network if that takes under 3 s.
+- The app saves the match in the browser's storage after each live ball. A service worker could only keep API responses, which are as old as the last page load.
+
+When the server does not answer, the saved match is shown with its time, and loading is retried every 3 s.
+
 ### A prediction meets the start of an over
 
 Saving a prediction and storing a ball both lock the same match row, so one always finishes before the other starts. Either the prediction is saved before the over begins, or it is refused as locked.
@@ -177,6 +186,7 @@ Model names are set by environment variables and are checked against the provide
 | ✅ The server running the simulator dies | Another instance takes over, checking every 0.5 s |
 | ✅ Database connection drops | The simulator retries. A half-finished ball is rolled back |
 | ✅ Fan loses network | The client reconnects with its last `seq`, after a short random delay. The page says it is catching up until every missed ball is in |
+| ✅ The app is opened without a network | It shows the last score seen, says when that was, and keeps trying |
 | ✅ Connection goes silent without closing | After 10 s without a ball, the client reconnects |
 | ✅ One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
 | ✅ Redis is down | Fans on every instance still get each ball, up to about a second later on those that did not bowl it. Chat reaches only fans of the same instance until Redis is back, and limits count per instance |

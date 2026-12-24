@@ -303,6 +303,17 @@ abbr {
   text-underline-offset: 0.25em;
 }
 
+/* The score comes from this device, not from the server. */
+.saved-note {
+  padding: 0.5rem 1rem;
+  font: var(--label);
+  letter-spacing: 0.1px;
+  color: var(--on-amber);
+  text-align: center;
+  text-wrap: balance;
+  background: var(--amber);
+}
+
 /* Scoreboard */
 
 .board-area {
