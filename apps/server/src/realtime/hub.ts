@@ -47,7 +47,7 @@ export class Hub {
         return;
       }
       client.cursor = Math.min(since ?? latest, latest);
-      await this.#catchUp(client, latest);
+      await this.#catchUp(client, latest, true);
     } catch {
       this.#drop(client, CLOSE.tryAgain, "Replay failed, reconnect");
     }
@@ -94,12 +94,14 @@ export class Hub {
   }
 
   /** Sends stored balls up to `until`, then whatever was held meanwhile, and goes live. */
-  async #catchUp(client: Client, until: number): Promise<void> {
+  async #catchUp(client: Client, until: number, connecting = false): Promise<void> {
     for await (const page of ballPages(this.#db, client.matchId, client.cursor, until)) {
       // Waiting for each page to leave keeps a slow client's replay out of memory.
       if (!(await sendAll(client.socket, page))) return;
     }
     client.cursor = Math.max(client.cursor, until);
+    // Lets the page stop saying that it is catching up.
+    if (connecting) client.socket.send('{"type":"ready"}');
     // No await from here on, so no ball can arrive in between.
     const held = client.held ?? [];
     client.held = null;

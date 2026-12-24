@@ -11,7 +11,7 @@ export function situation(match: LiveMatch): string | null {
   const innings = currentInnings(state);
   const chase = chaseOf(innings);
   if (chase) {
-    return `${innings.battingTeam} need ${plural(chase.runs, "run")} from ${plural(chase.balls, "ball")}`;
+    return `Need ${plural(chase.runs, "run")} from ${plural(chase.balls, "ball")}`;
   }
   return previousResult && `Last match: ${previousResult.text}`;
 }
@@ -39,17 +39,17 @@ export function ScoreHero({
   return (
     <section className="hero" aria-labelledby="match-title" ref={ref}>
       <div className="wrap">
-        <h1 id="match-title" className="hero-title">
+        <h1 id="match-title" className="sr-only">
           {state.teams[0].name} v {state.teams[1].name}
         </h1>
-        {first && (
-          <p className="hero-first">
-            <span>{first.battingTeam}</span>
-            <span className="num">
-              {first.runs}/{first.wickets} ({formatOvers(first.legalBalls)})
-            </span>
-          </p>
-        )}
+        <p className="hero-other">
+          <span>{innings.bowlingTeam}</span>
+          <span className="num">
+            {first
+              ? `${first.runs}/${first.wickets} (${formatOvers(first.legalBalls)})`
+              : "Yet to bat"}
+          </span>
+        </p>
         <div className="hero-main">
           <p className="hero-score">
             <span className="hero-team">{innings.battingTeam}</span>
@@ -65,7 +65,7 @@ export function ScoreHero({
             </div>
             {chase && (
               <div>
-                <dt>Needed</dt>
+                <dt>Required rate</dt>
                 <dd className="num">{chase.rate.toFixed(2)}</dd>
               </div>
             )}

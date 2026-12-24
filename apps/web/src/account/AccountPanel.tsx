@@ -118,6 +118,9 @@ export function AccountPanel({ onDone }: { onDone: () => void }) {
           {signingUp ? "Log in" : "Create an account"}
         </button>
       </p>
+      <button type="button" className="button-quiet" onClick={onDone}>
+        Back to the match
+      </button>
     </section>
   );
 }

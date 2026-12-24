@@ -10,7 +10,7 @@ export interface LiveMatch {
   seq: number;
   run: number;
   previousResult: MatchResult | null;
-  /** This match's balls that have been loaded, oldest first and without gaps. */
+  /** This match's balls that have been loaded: whole overs, oldest first, without gaps. */
   balls: Ball[];
   /** False once the first ball of this match is loaded. */
   hasEarlier: boolean;
@@ -19,8 +19,8 @@ export interface LiveMatch {
 export interface Snapshot {
   match: LiveMatch | null;
   status: FeedStatus;
-  /** The match could not be loaded. It is tried again by itself. */
-  failed: boolean;
+  /** Why there is no fresh match to show. Loading is tried again by itself. */
+  problem: "unreachable" | "not-started" | null;
   /** The latest ball that arrived live, not from loading or catching up. */
   latest: Ball | null;
 }
@@ -35,7 +35,7 @@ async function getJson(path: string, signal: AbortSignal) {
 export class MatchStore {
   readonly #id: string;
   readonly #listeners = new Set<() => void>();
-  #snapshot: Snapshot = { match: null, status: "connecting", failed: false, latest: null };
+  #snapshot: Snapshot = { match: null, status: "connecting", problem: null, latest: null };
   #controller = new AbortController();
   #stopFeed = () => {};
   #retry: ReturnType<typeof setTimeout> | undefined;
@@ -88,7 +88,12 @@ export class MatchStore {
     const { balls } = await getJson(path, this.#controller.signal);
     const wanted = (balls as Ball[]).filter((ball) => ball.seq < before);
     const mine = wanted.filter((ball) => ball.run === run);
-    return { balls: mine, hasEarlier: from > 0 && mine.length === wanted.length };
+    const hasEarlier = from > 0 && mine.length === wanted.length;
+    if (!hasEarlier) return { balls: mine, hasEarlier };
+    // The oldest over may have lost its first balls, and would not add up. Leave it for next time.
+    const cut = mine[0];
+    const whole = mine.filter((b) => b.over !== cut?.over || b.innings !== cut.innings);
+    return { balls: whole, hasEarlier };
   }
 
   async #load(): Promise<void> {
@@ -97,17 +102,25 @@ export class MatchStore {
     const { signal } = this.#controller;
     try {
       const { match } = await getJson(`/api/matches/${this.#id}`, signal);
-      if (!match.state) throw new Error("The match has not started");
+      if (!match.state) {
+        this.#set({ problem: "not-started" });
+        this.#retryLater();
+        return;
+      }
       const { state, seq, run, previousResult } = match;
       const recent = await this.#fetchBalls(seq - PAGE, run, seq + 1);
       if (signal.aborted) return;
-      this.#set({ failed: false, match: { state, seq, run, previousResult, ...recent } });
+      this.#set({ problem: null, match: { state, seq, run, previousResult, ...recent } });
       this.#follow(seq);
     } catch {
       if (signal.aborted) return;
-      this.#set({ failed: true });
-      this.#retry = setTimeout(() => void this.#load(), RETRY_MS);
+      this.#set({ problem: "unreachable" });
+      this.#retryLater();
     }
+  }
+
+  #retryLater(): void {
+    this.#retry = setTimeout(() => void this.#load(), RETRY_MS);
   }
 
   #follow(since: number): void {
@@ -118,7 +131,7 @@ export class MatchStore {
       since,
       onStatus: (status) => this.#set({ status }),
       onBall: (ball) => {
-        const { match } = this.#snapshot;
+        const { match, status } = this.#snapshot;
         if (!match) return;
         if (ball.run !== match.run) {
           // A new match has begun, with its own teams and toss.
@@ -126,7 +139,7 @@ export class MatchStore {
           return;
         }
         this.#set({
-          latest: ball,
+          latest: status === "live" ? ball : null,
           match: {
             ...match,
             seq: ball.seq,

@@ -17,15 +17,11 @@ export function BallMark() {
 
 export function BatIcon() {
   return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path
-        d="m13.5 2.5-3 3M10.9 4.1l1 1a1 1 0 0 1 0 1.4L5.6 12.8a2 2 0 0 1-2.4-2.4l6.3-6.3a1 1 0 0 1 1.4 0Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <g transform="rotate(40 8 8)" fill="currentColor">
+        <rect x="7.1" y="-0.5" width="1.8" height="5.5" rx="0.9" />
+        <path d="M5.4 5.9c0-.8.6-1.4 1.4-1.4h2.4c.8 0 1.4.6 1.4 1.4v8.2c0 1-1.2 1.9-2.6 1.9s-2.6-.9-2.6-1.9Z" />
+      </g>
     </svg>
   );
 }

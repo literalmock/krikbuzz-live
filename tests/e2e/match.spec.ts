@@ -33,7 +33,10 @@ test("the score is live and new balls appear by themselves", async ({ page }) =>
   await checkAccessibility(page);
 });
 
-test("the score stays in view while reading the feed, and earlier overs load", async ({ page }) => {
+test("the score stays in view while reading the feed, and earlier overs load", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
   await expect(newestBall(page)).toBeVisible();
   const more = page.getByRole("button", { name: "Show earlier overs" });
@@ -45,6 +48,10 @@ test("the score stays in view while reading the feed, and earlier overs load", a
   await page.locator(".feed-ball").last().scrollIntoViewIfNeeded();
   await expect(page.locator(".pinned")).toBeInViewport();
   await expect(page.locator(".pinned strong")).toHaveText(/^\d+\/\d+$/);
+  if (!isMobile) return;
+  // Switching section starts at its top, just below the tabs.
+  await page.getByRole("tab", { name: "Scorecard" }).click();
+  await expect(page.locator("section[aria-labelledby^=innings-] h2").first()).toBeInViewport();
 });
 
 test("the scorecard adds up to the score", async ({ page, isMobile }) => {
@@ -101,6 +108,17 @@ test("a lost connection is shown, then the match catches up by itself", async ({
     .toBe(true);
 });
 
+test("a match that has not started says so, and does not blame the connection", async ({
+  page,
+}) => {
+  await page.route("**/api/matches/demo", (route) =>
+    route.fulfill({ json: { match: { state: null, seq: 0, run: null } } }),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "has not started yet" })).toBeVisible();
+  await checkAccessibility(page);
+});
+
 test("when the match cannot load, it says so and recovers", async ({ page }) => {
   await page.route("**/api/matches/demo", (route) => route.abort());
   await page.goto("/");
@@ -117,6 +135,9 @@ test("a fan signs up, stays logged in after a reload, and logs out", async ({ pa
   await page.getByRole("link", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { name: "Log in" })).toBeFocused();
   await expect(total(page)).toBeVisible();
+  await page.getByRole("button", { name: "Back to the match" }).click();
+  await expect(newestBall(page)).toBeVisible();
+  await page.goBack();
 
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("wrong password");

@@ -171,7 +171,8 @@ abbr {
   background: #5fe09a;
 }
 
-.connection-reconnecting {
+.connection-reconnecting,
+.connection-catching-up {
   font-weight: 650;
   color: var(--marigold);
 }
@@ -202,17 +203,10 @@ abbr {
   padding-block: 0.875rem 1rem;
 }
 
-.hero-title {
-  font-size: var(--step--1);
-  font-weight: 500;
-  color: var(--on-field-soft);
-}
-
-.hero-first {
+.hero-other {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 0.625rem;
   font-size: var(--step-1);
   color: var(--on-field-soft);
 }
@@ -241,7 +235,7 @@ abbr {
 }
 
 .hero-total {
-  font-size: 3.5rem;
+  font-size: 4rem;
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -354,9 +348,13 @@ abbr {
   white-space: nowrap;
 }
 
-.pinned-late {
+.pinned-side {
+  flex: none;
   margin-left: auto;
   font-size: var(--step--1);
+}
+
+.pinned-late {
   font-weight: 650;
   color: var(--marigold);
 }
@@ -500,16 +498,34 @@ abbr {
   color: var(--ink-soft);
 }
 
+/* Two columns on one surface, with a rule between them. */
 .content-wide {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 1.5rem;
-  padding: 1.5rem 1rem 3rem;
+  background: var(--surface);
+}
+
+.content-wide > :first-child {
+  border-right: 1px solid var(--line);
 }
 
 .content-wide .section {
-  border: 1px solid var(--line);
+  padding-inline: 1.5rem;
+}
+
+.content-wide .panel > .section:last-child {
+  border-bottom: 0;
+}
+
+.content-wide .section + .section {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.content-wide .feed-over h3,
+.content-wide .feed-ball {
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
 }
 
 /* Batting and bowling figures */
@@ -747,7 +763,17 @@ abbr {
 }
 
 .content-wide .account {
-  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-bottom: 0;
+}
+
+.content-wide .account form {
+  max-width: 26rem;
+}
+
+.account > .button-quiet {
+  margin-top: 1rem;
 }
 
 .account h2:focus {
@@ -871,7 +897,26 @@ abbr {
 
 @media (min-width: 60rem) {
   .hero-total {
-    font-size: 4.5rem;
+    font-size: 5rem;
+  }
+
+  /* Kept beside what they describe, instead of across an empty field. */
+  .hero-other,
+  .hero-main {
+    justify-content: start;
+  }
+
+  .hero-main {
+    column-gap: 3rem;
+  }
+
+  .hero .wrap {
+    padding-inline: 1.5rem;
+  }
+
+  .topbar .wrap,
+  .pinned .wrap {
+    padding-inline: 1.5rem;
   }
 
   .hero .wrap {

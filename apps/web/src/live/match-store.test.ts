@@ -114,8 +114,11 @@ test("earlier balls join the list without gaps or repeats, back to the start", a
   await open();
   expect(match().hasEarlier).toBe(true);
   send(server.bowl());
-  await store.loadEarlier();
-  await store.loadEarlier();
+  for (let pages = 0; match().hasEarlier && pages < 10; pages++) {
+    // Only whole overs are listed, so each one adds up.
+    expect(match().balls[0]?.ballInOver).toBe(1);
+    await store.loadEarlier();
+  }
   expect(match().hasEarlier).toBe(false);
   expect(match().balls).toEqual(server.balls);
 });
@@ -136,9 +139,15 @@ test("a failed load is reported, and trying again works", async () => {
   server.bowl();
   failing = true;
   unsubscribe = store.subscribe(() => {});
-  await vi.waitFor(() => expect(store.getSnapshot().failed).toBe(true));
+  await vi.waitFor(() => expect(store.getSnapshot().problem).toBe("unreachable"));
   failing = false;
   store.retry();
-  await vi.waitFor(() => expect(store.getSnapshot().failed).toBe(false));
+  await vi.waitFor(() => expect(store.getSnapshot().problem).toBeNull());
   expect(match().seq).toBe(1);
+});
+
+test("a match without a ball yet is not reported as a connection problem", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ match: { state: null, seq: 0, run: null } }));
+  unsubscribe = store.subscribe(() => {});
+  await vi.waitFor(() => expect(store.getSnapshot().problem).toBe("not-started"));
 });

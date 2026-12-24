@@ -40,11 +40,16 @@ function connect(query: string) {
   const socket = new WebSocket(`${base}/ws?${query}`);
   const balls: Ball[] = [];
   socket.on("error", () => {}); // Cutting the line before it opens is part of the test.
-  socket.on("message", (data) => balls.push(JSON.parse(data.toString())));
+  const others: unknown[] = [];
+  socket.on("message", (data) => {
+    const message = JSON.parse(data.toString());
+    if (message.type === "ball") balls.push(message);
+    else others.push({ ...message, after: balls.length });
+  });
   const closed = new Promise<{ code: number; reason: string }>((resolve) =>
     socket.on("close", (code, reason) => resolve({ code, reason: reason.toString() })),
   );
-  return { socket, balls, closed };
+  return { socket, balls, others, closed };
 }
 const seqs = (balls: Ball[]) => balls.map((ball) => ball.seq);
 const range = (from: number, to: number) =>
@@ -73,7 +78,7 @@ afterAll(async () => {
 });
 
 test("replays every missed ball, then goes live, matching the stored feed exactly", async () => {
-  const { socket, balls } = connect("matchId=demo&since=0");
+  const { socket, balls, others } = connect("matchId=demo&since=0");
   const last = await vi.waitFor(async () => {
     expect(balls.length).toBeGreaterThan(1200);
     return bowlOne();
@@ -81,6 +86,8 @@ test("replays every missed ball, then goes live, matching the stored feed exactl
   await vi.waitFor(() => expect(balls.at(-1)).toEqual(last));
   const stored = (await app.inject("/api/matches/demo/balls?since=0")).json().balls;
   expect(balls).toEqual(stored);
+  // Sent once, after the last stored ball and before the first live one.
+  expect(others).toEqual([{ type: "ready", after: last.seq - 1 }]);
   socket.close();
 });
 
@@ -165,7 +172,7 @@ test("a client that cannot keep up is dropped without holding up the others", as
   small.publishBall(await bowlOne({ publish: false }));
   small.publishBall(await bowlOne({ publish: false }));
   expect(slow.close).toHaveBeenCalledExactlyOnceWith(1013, expect.any(String));
-  expect(quick.sent).toHaveLength(2);
+  expect(quick.sent.map((text) => JSON.parse(text).type)).toEqual(["ready", "ball", "ball"]);
 });
 
 test("shutting down tells clients and does not hang", async () => {

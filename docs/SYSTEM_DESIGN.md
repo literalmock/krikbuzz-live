@@ -57,7 +57,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | ✅ HTTP API | Matches, balls, login and roles now. Predictions, chat and Ask to come |
 | ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
 | 📝 AI worker | Writes commentary and summaries in the background |
-| 📝 Web app | A plain live scoreboard today. The full design is to come |
+| ✅ Web app | Live score, ball-by-ball feed, scorecard, sign up and log in. Predictions, chat and Ask to come |
 
 ## Tech stack
 
@@ -71,7 +71,7 @@ It is one application, not a set of services. The parts are separate modules in 
 | 📝 Pub/sub | Redis, behind an interface | Links hubs on several instances. One instance can work in memory |
 | 📝 AI | Gemini API and Groq free tiers, behind an interface | No cost, separate limits, and each can cover for the other |
 | ✅ Login | argon2id (built into Node), signed tokens with `jose` | Standard password hashing. Any instance can check a token |
-| ✅ Tests | Vitest | 📝 Playwright joins with the real UI |
+| ✅ Tests | Vitest, Playwright with axe | Fast logic tests, plus real browser runs that include accessibility checks |
 | ✅ Tooling | npm workspaces, Biome, GitHub Actions, Docker Compose | |
 | 📝 Hosting | One VPS (4 GB RAM, 32 GB disk), Docker Compose, Caddy | Always on, with room for two instances |
 
@@ -158,7 +158,8 @@ Model names are set by environment variables and will be checked against the pro
 | ✅ Server restarts | Play resumes from the stored scorecard, with no gap in `seq` |
 | ✅ The server running the simulator dies | Another instance takes over, checking every 0.5 s |
 | ✅ Database connection drops | The simulator retries. A half-finished ball is rolled back |
-| ✅ Fan loses network | The client reconnects with its last `seq`, after a short random delay |
+| ✅ Fan loses network | The client reconnects with its last `seq`, after a short random delay. The page says it is catching up until every missed ball is in |
+| ✅ Connection goes silent without closing | After 10 s without a ball, the client reconnects |
 | ✅ One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
 | ✅ A ball never reaches the hub | The hub sees the gap in `seq` and reads the ball from Postgres |
 | 📝 AI is slow, down or out of quota | Templates and local filters take over. The score is not affected |
@@ -206,4 +207,4 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |
 | `apps/server/src/db` | Connection and migrations |
 | `apps/web` | React client, including the reconnecting feed |
-| `tests/contract`, `tests/load` | Tests that run against any server address |
+| `tests/contract`, `tests/load`, `tests/e2e` | Tests that run against any server address |

@@ -116,7 +116,7 @@ Requests the web framework rejects itself, such as malformed JSON, return 400 wi
 
 `run`, `innings`, `battingTeam` and `score` are `null` until the first ball.
 
-✅ `GET /api/matches/:id` returns `{ "match": {...} }` with the same fields plus `state`, the full scorecard: teams, and for each innings the batters, bowlers, extras, over totals and who is at the crease. The type is `MatchState` in [`packages/shared/src/match.ts`](../packages/shared/src/match.ts).
+✅ `GET /api/matches/:id` returns `{ "match": {...} }` with the same fields plus `state`, the full scorecard: teams, and for each innings the batters, bowlers, extras, over totals and who is at the crease. It also has `previousResult`, the `result` of the match played before this one, or `null`. The type is `MatchState` in [`packages/shared/src/match.ts`](../packages/shared/src/match.ts).
 
 `state` and `seq` always belong together. A client can load this once, then connect with that `seq` and apply each new ball using the shared `applyBall` function. When a ball arrives with a different `run`, a new match has begun and the client loads the match again.
 
@@ -166,10 +166,11 @@ The same object is stored, returned here and sent over the WebSocket.
 
 ## WebSocket
 
-✅ `/ws?matchId=<id>&since=<seq>`. Only `ball` messages are sent so far; the other types arrive with their features.
+✅ `/ws?matchId=<id>&since=<seq>`. Only `ball` and `ready` messages are sent so far; the other types arrive with their features.
 
 1. The server sends every stored ball after `since`, in order.
-2. It then sends live balls as they happen, with no gap or repeat between the two.
+2. It sends one `ready` message, which means you have caught up.
+3. It then sends live balls as they happen, with no gap or repeat between the two.
 
 To reconnect, use the `seq` of the last ball received. Without `since`, only live balls are sent.
 
@@ -178,6 +179,7 @@ Each message is one JSON object with a `type`. Clients must ignore types they do
 | `type` | Content |
 |---|---|
 | `ball` | A [ball](#ball) |
+| `ready` | Nothing else. Sent once per connection, after the stored balls. It has no `seq`, so only balls are numbered |
 | `commentary` | `{ seq, text, source }`. `source` is `ai` or `template`. A later message for the same `seq` replaces the earlier line |
 | `chat` | `{ id, user: { name }, text, ts }` |
 | `chat_removed` | `{ id }`: hide this message |

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft v3, awaiting review |
+| Status | In progress. Milestones 0 to 5 are built |
 | Last updated | 2026-12-24 |
-| Next step | Agree the open questions (section 13), then scaffold (milestone 1) |
+| Next step | Predictions and leaderboard (milestone 6) |
 
 ## 1. Summary
 
@@ -209,7 +209,7 @@ Tables, constraints and locking are in the [database design](DATABASE.md).
 | AI evaluation | Moderation and Ask question sets, run with the AI on and off |
 | Browser | Main journeys at mobile size, plus accessibility checks |
 
-Unit, integration and contract tests run in GitHub Actions on every push.
+Unit, integration, contract, load and browser tests run in GitHub Actions on every push.
 
 ## 11. Milestones
 
@@ -222,7 +222,7 @@ Each milestone ends in working software, passing tests and pushed commits.
 | 2 | Scoring function, simulator, ball storage and REST replay | M2 |
 | 3 | WebSocket hub, reconnect, 50-client test run locally | M3 |
 | 4 | Auth and roles | M1 |
-| 5 | Match centre UI: scoreboard and feed | M7 |
+| 5 | Match centre UI: scoreboard, feed, scorecard, sign up and log in | M7 |
 | 6 | Predictions and leaderboard | M4 |
 | 7 | Chat and moderation | M5 |
 | 8 | Commentary and Ask the match | M6 |

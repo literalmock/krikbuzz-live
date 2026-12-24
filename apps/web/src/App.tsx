@@ -5,7 +5,7 @@ import { restoreSession, useSession } from "./account/session.ts";
 import type { FeedStatus } from "./live/feed.ts";
 import { MatchStore } from "./live/match-store.ts";
 import { Crease } from "./match/Crease.tsx";
-import { announcementFor } from "./match/describe.ts";
+import { announcementFor, chaseOf } from "./match/describe.ts";
 import { Feed } from "./match/Feed.tsx";
 import { Scorecard } from "./match/Scorecard.tsx";
 import { ScoreHero } from "./match/ScoreHero.tsx";
@@ -22,12 +22,16 @@ const STATUS: Record<FeedStatus, string> = {
   connecting: "Connecting",
   live: "Live",
   reconnecting: "Reconnecting",
+  "catching-up": "Catching up",
 };
+
+/** Height of the pinned score, as set in the styles. */
+const PINNED_HEIGHT = 48;
 
 const store = new MatchStore("demo");
 
 export function App() {
-  const { match, status, failed, latest } = useSyncExternalStore(
+  const { match, status, problem, latest } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
   );
@@ -41,9 +45,18 @@ export function App() {
 
   const onAccount = hash === "account";
   const tab = hash === "scorecard" ? "scorecard" : "live";
-  const connection = failed ? "reconnecting" : status;
+  const connection = problem === "unreachable" ? "reconnecting" : status;
   const innings = match && currentInnings(match.state);
   const score = innings && scoreOf(innings);
+  const chase = innings && chaseOf(innings);
+
+  // A new section starts at its top, not wherever the last one was scrolled to.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the section changes.
+  useEffect(() => {
+    if (!hero) return;
+    const underTabs = hero.offsetTop + hero.offsetHeight - PINNED_HEIGHT + 1;
+    if (window.scrollY > underTabs) window.scrollTo({ top: underTabs, behavior: "instant" });
+  }, [tab, onAccount]);
 
   return (
     <>
@@ -76,7 +89,15 @@ export function App() {
               {score.runs}/{score.wickets}
             </strong>
             <span className="num">({score.overs})</span>
-            {status !== "live" && <span className="pinned-late">{STATUS[status]}</span>}
+            {connection !== "live" ? (
+              <span className="pinned-side pinned-late">{STATUS[connection]}</span>
+            ) : (
+              chase && (
+                <span className="pinned-side num">
+                  Need {chase.runs} from {chase.balls}
+                </span>
+              )
+            )}
           </div>
         </div>
       )}
@@ -87,7 +108,12 @@ export function App() {
         ) : (
           <div className="hero hero-loading">
             <div className="wrap">
-              {failed ? (
+              {problem === "not-started" ? (
+                <div role="status">
+                  <h1>The match has not started yet</h1>
+                  <p>The score will appear here with the first ball.</p>
+                </div>
+              ) : problem ? (
                 <div role="alert">
                   <h1>Can't reach the match</h1>
                   <p>Check your connection. We keep trying every few seconds.</p>

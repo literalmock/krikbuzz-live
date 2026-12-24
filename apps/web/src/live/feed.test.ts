@@ -12,6 +12,9 @@ class FakeSocket {
     FakeSocket.all.push(this);
   }
   close() {} // Like a dead network: the close event never comes.
+  ready() {
+    this.onmessage?.({ data: '{"type":"ready"}' });
+  }
   ball(seq: number) {
     this.onmessage?.({ data: JSON.stringify({ type: "ball", seq }) });
   }
@@ -45,6 +48,7 @@ function follow(since = 10) {
 test("reconnects from the last ball received and ignores repeats", () => {
   const { seen, statuses } = follow();
   latest().onopen?.();
+  latest().ready();
   latest().ball(11);
   latest().ball(12);
   latest().onclose?.();
@@ -53,8 +57,10 @@ test("reconnects from the last ball received and ignores repeats", () => {
   latest().onopen?.();
   latest().ball(12);
   latest().ball(13);
+  expect(statuses.at(-1)).toBe("catching-up"); // Not live until the missed balls are in.
+  latest().ready();
   expect(seen).toEqual([11, 12, 13]);
-  expect(statuses).toEqual(["connecting", "live", "reconnecting", "live"]);
+  expect(statuses).toEqual(["connecting", "live", "reconnecting", "catching-up", "live"]);
 });
 
 test("a gap triggers a fresh connection instead of a skipped ball", () => {
