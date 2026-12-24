@@ -53,6 +53,14 @@
   -webkit-text-size-adjust: 100%;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -156,7 +164,7 @@ abbr {
 /* One line high, so whatever does not fit beside the first item wraps out of sight. */
 .topbar-left {
   display: flex;
-  flex: 1 0 8.5rem; /* Room for a score such as "CHE 174/10 19.5". */
+  flex: 1 0 7.5rem; /* Room for the wordmark, or a score such as "CHE 174/10". */
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 0.5rem;
@@ -182,7 +190,7 @@ abbr {
 }
 
 .topbar-teams,
-.pinned small,
+.pinned-overs,
 .pinned-need {
   color: var(--ink-soft);
 }
@@ -196,10 +204,9 @@ abbr {
   font: var(--mono-lg);
 }
 
-.pinned small {
-  margin-left: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+.topbar .pinned-overs {
+  font: var(--mono-sm);
+  line-height: inherit;
 }
 
 .topbar-score .pinned,
@@ -258,6 +265,30 @@ abbr {
   letter-spacing: 0.1px;
   color: var(--primary);
   text-decoration: none;
+}
+
+/* The icon lines up with the page edge, and its own padding is the gap before it. */
+.theme-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  margin-inline: -0.75rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 0.75rem;
+  transition: color 120ms ease-out;
+}
+
+.theme-button:hover {
+  color: var(--ink);
+}
+
+.theme-button:focus-visible {
+  outline-offset: -4px;
 }
 
 .account-link span {

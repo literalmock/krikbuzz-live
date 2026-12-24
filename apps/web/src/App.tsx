@@ -10,6 +10,7 @@ import { Scoreboard } from "./match/Scoreboard.tsx";
 import { Scorecard } from "./match/Scorecard.tsx";
 import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { Tabs } from "./ui/Tabs.tsx";
+import { ThemeButton } from "./ui/ThemeButton.tsx";
 
 /** Predict, Chat and Ask join these tabs when they are built. */
 const TABS = [
@@ -87,7 +88,9 @@ export function App() {
                 {/* The scoreboard has the same numbers for screen readers. */}
                 <span className="pinned mono" aria-hidden="true">
                   {codeOf(innings.battingTeam)} {score.runs}/{score.wickets}
-                  <small>{score.overs}</small>
+                </span>
+                <span className="pinned pinned-overs mono" aria-hidden="true">
+                  {score.overs}
                 </span>
                 {chase && (
                   <span className="pinned-need mono" aria-hidden="true">
@@ -103,6 +106,7 @@ export function App() {
           <a className="account-link" href="#account">
             <span>{session ? session.user.name : "Log in"}</span>
           </a>
+          <ThemeButton />
         </div>
       </header>
 

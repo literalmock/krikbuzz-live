@@ -200,7 +200,7 @@ This is the design system for Krikbuzz Live, a cricket match centre that stays o
 
 Surfaces are flat and chalk white. Cards are white with a 1px outline. Cobalt marks what you can act on. Amber and crimson appear only when something happens. The look rejects cluttered, ad-heavy sports portals and dark neon betting dashboards.
 
-The core principle is to keep it simple. The score is always anchored at the top. Everything else is one tap away and does not compete with it. Dark mode uses the same roles and follows the device.
+The core principle is to keep it simple. The score is always anchored at the top. Everything else is one tap away and does not compete with it. Dark mode uses the same roles. It follows the device until the fan picks a theme with the button in the top bar.
 
 **Key Characteristics:**
 - Flat tonal surfaces with 1px hairline borders and no shadows.
@@ -321,7 +321,7 @@ Corners are soft but crisp.
 
 Borders are 1px. A dashed border means the next ball, which has not been bowled. The selected tab has a 2px line below it.
 
-There are no icons in the interface. The app icon is a white cricket ball with cobalt seams on a cobalt square.
+The only icons in the interface are the sun and moon on the theme button, drawn as inline SVG with a 1.75px line. The app icon is a white cricket ball with cobalt seams on a cobalt square.
 
 ## Components
 
@@ -353,7 +353,7 @@ There are no icons in the interface. The app icon is a white cricket ball with c
 - **Error:** one soft crimson box above the submit button.
 
 ### Navigation
-- **Top bar:** 3.25rem high, chalk, with a hairline below. It holds the wordmark, team codes, connection badge and account link. When the scoreboard is out of view it shows the score. In a chase it also shows the runs needed, if there is room. Wide screens keep the wordmark.
+- **Top bar:** 3.25rem high, chalk, with a hairline below. It holds the wordmark, team codes, connection badge, account link and theme button. When the scoreboard is out of view it shows the score. In a chase it also shows the runs needed, if there is room. Wide screens keep the wordmark.
 - **Tabs:** Feed and Scorecard, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. Tabs show only below 60rem.
 
 ### Scoreboard

@@ -46,8 +46,8 @@ test("the score stays in view while reading the feed, and earlier overs load", a
     await expect.poll(() => page.locator(".feed-ball").count()).toBeGreaterThan(count + 5);
   }
   await page.locator(".feed-ball").last().scrollIntoViewIfNeeded();
-  await expect(page.locator(".pinned")).toBeInViewport();
-  await expect(page.locator(".pinned")).toHaveText(/^[A-Z]{3} \d+\/\d+/);
+  await expect(page.locator(".pinned").first()).toBeInViewport();
+  await expect(page.locator(".pinned").first()).toHaveText(/^[A-Z]{3} \d+\/\d+/);
   if (!isMobile) return;
   // Switching section starts at its top, just below the tabs.
   await page.getByRole("tab", { name: "Scorecard" }).click();
@@ -164,4 +164,20 @@ test("a fan signs up, stays logged in after a reload, and logs out", async ({ pa
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+});
+
+test("the theme button switches the theme, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/");
+  const ground = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const before = await ground();
+  await page.getByRole("button", { name: /^Switch to (dark|light) theme$/ }).click();
+  const after = await ground();
+  expect(after).not.toBe(before);
+  await expect(total(page)).toBeVisible();
+  await checkAccessibility(page);
+  await page.reload();
+  expect(await ground()).toBe(after);
+  await page.getByRole("button", { name: /^Switch to/ }).click();
+  expect(await ground()).toBe(before);
 });
