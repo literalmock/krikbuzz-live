@@ -2,6 +2,7 @@ import { currentInnings, scoreOf } from "@krikbuzz/shared";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccountPanel } from "./account/AccountPanel.tsx";
 import { restoreSession, useSession } from "./account/session.ts";
+import { ChatPanel } from "./chat/ChatPanel.tsx";
 import type { FeedStatus } from "./live/feed.ts";
 import { MatchStore } from "./live/match-store.ts";
 import { announcementFor, chaseOf, codeOf } from "./match/describe.ts";
@@ -13,11 +14,12 @@ import { useHash, useMediaQuery, useScrolledPast } from "./ui/hooks.ts";
 import { Tabs } from "./ui/Tabs.tsx";
 import { ThemeButton } from "./ui/ThemeButton.tsx";
 
-/** Chat and Ask join these tabs when they are built. */
+/** Ask joins these tabs when it is built. */
 const TABS = [
   { id: "feed", label: "Feed" },
   { id: "scorecard", label: "Scorecard" },
   { id: "predict", label: "Predict" },
+  { id: "chat", label: "Chat" },
 ] as const;
 type View = (typeof TABS)[number]["id"];
 const isView = (hash: string): hash is View => TABS.some(({ id }) => id === hash);
@@ -37,7 +39,7 @@ const show = (view: View) => {
 };
 
 export function App() {
-  const { match, status, problem, latest, leaderboard } = useSyncExternalStore(
+  const { match, status, problem, latest, leaderboard, chat } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
   );
@@ -88,7 +90,12 @@ export function App() {
   ) : (
     loading
   );
-  const panels: Record<View, typeof feed> = { feed, scorecard, predict };
+  const chatPanel = chat ? (
+    <ChatPanel matchId={MATCH_ID} messages={chat} onSent={store.addChat} />
+  ) : (
+    loading
+  );
+  const panels: Record<View, typeof feed> = { feed, scorecard, predict, chat: chatPanel };
   // On a wide screen the feed always shows, so only the others are tabs.
   const tabs = wide ? TABS.filter(({ id }) => id !== "feed") : TABS;
   const selected = wide && view === "feed" ? "scorecard" : view;

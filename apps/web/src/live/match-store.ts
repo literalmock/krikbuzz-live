@@ -1,4 +1,10 @@
-import { applyBall, type Ball, type MatchResult, type MatchState } from "@krikbuzz/shared";
+import {
+  applyBall,
+  type Ball,
+  type ChatMessage,
+  type MatchResult,
+  type MatchState,
+} from "@krikbuzz/shared";
 import { type FeedStatus, followMatch, type Leaderboard } from "./feed.ts";
 
 export type { Leaderboard };
@@ -6,6 +12,8 @@ export type { Leaderboard };
 /** Balls loaded at first, and each time the fan asks for earlier ones. About five overs. */
 const PAGE = 32;
 const RETRY_MS = 3000;
+/** Older messages leave the page, so a long match does not slow it down. */
+const MAX_CHAT = 200;
 
 export interface LiveMatch {
   state: MatchState;
@@ -27,6 +35,8 @@ export interface Snapshot {
   latest: Ball | null;
   /** Null until it has loaded. */
   leaderboard: Leaderboard | null;
+  /** Oldest first. Null until it has loaded. */
+  chat: ChatMessage[] | null;
 }
 
 async function getJson(path: string, signal: AbortSignal) {
@@ -45,10 +55,14 @@ export class MatchStore {
     problem: null,
     latest: null,
     leaderboard: null,
+    chat: null,
   };
+  /** Removed messages, in case one is in a list that was already on its way. */
+  readonly #removed = new Set<string>();
   #controller = new AbortController();
   #stopFeed = () => {};
   #retry: ReturnType<typeof setTimeout> | undefined;
+  #chatRetry: ReturnType<typeof setTimeout> | undefined;
 
   constructor(id: string) {
     this.#id = id;
@@ -79,6 +93,21 @@ export class MatchStore {
     this.#set({ match: { ...now, ...loaded, balls: [...loaded.balls, ...now.balls] } });
   };
 
+  /** Adds a message, such as the fan's own, which arrives both as a reply and as a broadcast. */
+  readonly addChat = (message: ChatMessage): void => {
+    const { chat } = this.#snapshot;
+    // Until the list has loaded, it will bring this message too.
+    if (chat) this.#setChat([...chat, message]);
+  };
+
+  /** In order, without repeats or removed messages. */
+  #setChat(messages: ChatMessage[]): void {
+    const byId = new Map(messages.map((message) => [message.id, message]));
+    for (const id of this.#removed) byId.delete(id);
+    const chat = [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id)).slice(-MAX_CHAT);
+    this.#set({ chat });
+  }
+
   #set(change: Partial<Snapshot>): void {
     this.#snapshot = { ...this.#snapshot, ...change };
     for (const listener of this.#listeners) listener();
@@ -87,6 +116,7 @@ export class MatchStore {
   #stop(): void {
     this.#controller.abort();
     clearTimeout(this.#retry);
+    clearTimeout(this.#chatRetry);
     this.#stopFeed();
     this.#stopFeed = () => {};
   }
@@ -113,6 +143,22 @@ export class MatchStore {
       this.#set({ leaderboard: await getJson(path, this.#controller.signal) });
     } catch {
       // The next finished over brings a new one.
+    }
+  }
+
+  /** Runs once live messages are arriving, so that none falls in between. */
+  async #loadChat(): Promise<void> {
+    clearTimeout(this.#chatRetry);
+    const { signal } = this.#controller;
+    try {
+      const { messages } = await getJson(`/api/matches/${this.#id}/chat`, signal);
+      // After a long time away the old messages would leave a gap, so only newer ones are kept.
+      const newest = Number(messages.at(-1)?.id ?? 0);
+      const newer = (this.#snapshot.chat ?? []).filter(({ id }) => Number(id) > newest);
+      if (!signal.aborted) this.#setChat([...messages, ...newer]);
+    } catch {
+      if (signal.aborted) return;
+      this.#chatRetry = setTimeout(() => void this.#loadChat(), RETRY_MS);
     }
   }
 
@@ -154,8 +200,14 @@ export class MatchStore {
         const wasAway = this.#snapshot.status === "catching-up";
         this.#set({ status });
         if (status === "live" && wasAway) void this.#loadLeaderboard();
+        if (status === "live") void this.#loadChat();
       },
       onLeaderboard: ({ run, leaderboard }) => this.#set({ leaderboard: { run, leaderboard } }),
+      onChat: this.addChat,
+      onChatRemoved: (id) => {
+        this.#removed.add(id);
+        if (this.#snapshot.chat) this.#setChat(this.#snapshot.chat);
+      },
       onBall: (ball) => {
         const { match, status } = this.#snapshot;
         if (!match) return;

@@ -6,6 +6,8 @@ import Fastify, { type FastifyError } from "fastify";
 import type { Pool } from "pg";
 import { createGuard } from "./auth/guard.ts";
 import { authRoutes } from "./auth/routes.ts";
+import { createModerator, type Moderator } from "./chat/moderator.ts";
+import { chatRoutes } from "./chat/routes.ts";
 import { HttpError } from "./http-error.ts";
 import { matchRoutes } from "./match/routes.ts";
 import { predictionRoutes } from "./predictions/routes.ts";
@@ -21,10 +23,13 @@ interface AppOptions {
   authSecret: string;
   /** Without a hub, the app serves HTTP only. */
   hub?: Hub;
+  /** Without one, only the word filter checks chat. */
+  moderator?: Moderator;
   logLevel?: string;
 }
 
-export function buildApp({ db, authSecret, hub, logLevel = "silent" }: AppOptions) {
+export function buildApp(options: AppOptions) {
+  const { db, authSecret, hub, moderator = createModerator(null), logLevel = "silent" } = options;
   const app = Fastify({ logger: { level: logLevel } });
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
@@ -76,6 +81,12 @@ export function buildApp({ db, authSecret, hub, logLevel = "silent" }: AppOption
   authRoutes(app, db, guard);
   matchRoutes(app, db);
   predictionRoutes(app, db, guard);
+  chatRoutes(app, {
+    db,
+    guard,
+    moderator,
+    publish: (matchId, message) => hub?.publish(matchId, message),
+  });
   simulatorRoutes(app, db, guard);
   if (hub) attachWebSocket(app, hub);
 

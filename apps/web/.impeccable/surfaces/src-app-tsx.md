@@ -23,6 +23,6 @@ FORM: Pinned by the owner's prototype and design system file. seed: none (pinned
 
 ADDED TO THE PROTOTYPE, in its own language: the scorecard, log in and sign up, the chase line, the previous result, and the loading, late and error states.
 
-LEFT OUT UNTIL BUILT: the Predict, Chat and Ask tabs, and the AI label on feed cards. The prototype stays the reference for them.
+LEFT OUT UNTIL BUILT: the Ask tab, and the AI label on feed cards. The prototype stays the reference for them.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

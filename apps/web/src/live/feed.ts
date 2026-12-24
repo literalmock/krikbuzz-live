@@ -1,4 +1,4 @@
-import type { Ball, LeaderboardRow } from "@krikbuzz/shared";
+import type { Ball, ChatMessage, LeaderboardRow } from "@krikbuzz/shared";
 
 export type FeedStatus = "connecting" | "live" | "reconnecting" | "catching-up";
 
@@ -8,7 +8,12 @@ export interface Leaderboard {
   leaderboard: LeaderboardRow[];
 }
 
-type Message = Ball | { type: "ready" } | ({ type: "leaderboard" } & Leaderboard);
+type Message =
+  | Ball
+  | { type: "ready" }
+  | ({ type: "leaderboard" } & Leaderboard)
+  | ({ type: "chat" } & ChatMessage)
+  | { type: "chat_removed"; id: string };
 
 interface FeedOptions {
   /** Such as "wss://example.com/ws". */
@@ -19,6 +24,8 @@ interface FeedOptions {
   onBall: (ball: Ball) => void;
   onStatus?: (status: FeedStatus) => void;
   onLeaderboard?: (leaderboard: Leaderboard) => void;
+  onChat?: (message: ChatMessage) => void;
+  onChatRemoved?: (id: string) => void;
   /** Replaceable in tests. */
   random?: () => number;
 }
@@ -38,7 +45,7 @@ export function reconnectDelay(failures: number, random: () => number = Math.ran
  * order, however often that happens. Returns a function that stops it.
  */
 export function followMatch(options: FeedOptions): () => void {
-  const { url, matchId, onBall, onStatus, onLeaderboard, random } = options;
+  const { url, matchId, onBall, onStatus, onLeaderboard, onChat, onChatRemoved, random } = options;
   let last = options.since;
   let failures = 0;
   let reconnecting = false;
@@ -79,6 +86,11 @@ export function followMatch(options: FeedOptions): () => void {
       const message = JSON.parse(data) as Message;
       if (message.type === "ready") onStatus?.("live"); // Every missed ball has arrived.
       if (message.type === "leaderboard") onLeaderboard?.(message);
+      if (message.type === "chat_removed") onChatRemoved?.(message.id);
+      if (message.type === "chat") {
+        const { type: _, ...chat } = message;
+        onChat?.(chat);
+      }
       if (message.type !== "ball" || message.seq <= last) return;
       if (message.seq !== last + 1) {
         reconnect(); // Something is missing, so ask again from the last good ball.

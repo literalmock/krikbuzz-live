@@ -355,7 +355,7 @@ The only icons in the interface are the sun and moon on the theme button, drawn 
 
 ### Navigation
 - **Top bar:** 3.25rem high, chalk, with a hairline below. It holds the wordmark, team codes, connection badge, account link and theme button. When the scoreboard is out of view it shows the score. In a chase it also shows the runs needed, if there is room. Wide screens keep the wordmark.
-- **Tabs:** Feed, Scorecard and Predict, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. From 60rem the feed always shows, and the other tabs sit at the top of the right column.
+- **Tabs:** Feed, Scorecard, Predict and Chat, in equal widths, 2.8125rem high. Text is soft ink. It darkens on hover. The selected tab is cobalt with a 2px line below. Arrow keys, Home and End move between tabs. From 60rem the feed always shows, and the other tabs sit at the top of the right column.
 
 ### Scoreboard
 The most important card. It shows the batting side, innings badge, total, overs and run rates. Below come this over's balls, the match situation, the two batters and the bowler.
@@ -388,6 +388,11 @@ A form in a card. Card padding is 1rem with a 0.75rem gap, and 1.25rem with a 1r
 ### Row lists
 "Your picks" and "Match leaderboard" are cards of rows split by hairlines, each with 0.75rem by 1rem padding. The title above uses the title style, with a small note on the right. Names use the label style and figures use small mono. First place has a cobalt rank. The picked range is cobalt.
 
+### Chat
+- **Messages:** cards 0.5rem apart with 0.75rem padding. The name is in the label style, the ball it followed ("18.4") in small mono and soft ink on the right, and the text in body. All names are ink.
+- **List:** scrolls by itself, so the field stays in reach. It follows new messages unless the fan has scrolled up.
+- **Form:** below a hairline, the field and a "Send" button in a row, 0.5rem apart. A visitor sees "Log in to chat" instead. If a message is refused, a sentence below says why and the text stays in the field.
+
 ### Loading, empty and error states
 Loading shows raised grey shapes in place of the content. The scoreboard card holds the message when the match has not started or cannot be reached. An empty feed is one card with one plain sentence.
 
@@ -416,15 +421,7 @@ Loading shows raised grey shapes in place of the content. The scoreboard card ho
 **Not built yet.** Nothing in this section exists in the app. These are the values from the approved prototype, kept for later milestones. Colour names are the roles above, and sizes are in pixels as the prototype gives them. Text styles are the ones in Typography. When a component is built, move it to Components and delete it here.
 
 ### Tabs still to come
-- Chat and Ask join the tabs after Predict: Feed, Scorecard, Predict, Chat, Ask on a phone, and the last four in the right column on wide screens. The owner agreed this order, because the prototype has no scorecard.
-
-### Chat
-- **Messages:** 8px apart. Each is a card: `card` fill, 1px `line` border, 12px radius, 12px padding, 4px gap.
-- **Message header:** the name in small label on the left. The ball ("18.4") in small mono, `ink-soft`, on the right. The prototype shows one name in `primary` and one in `ink`. It does not say why.
-- **Message text:** body, `ink`.
-- **Form:** a 1px `line` border on top, then 12px of padding. It sits 12px below the messages. The field and button are in a row with an 8px gap.
-- **Field:** fills the row. `card` fill, 1px `line` border, 12px radius, 8px by 12px padding, body text. The placeholder is `ink-soft`: "Say something about the over...". The limit is 300 characters. On focus the border turns `primary`, with a 2px `primary` ring.
-- **Send:** a main button with 8px by 16px padding.
+- Ask joins the tabs after Chat: Feed, Scorecard, Predict, Chat, Ask on a phone, and the last four in the right column on wide screens. The owner agreed this order, because the prototype has no scorecard.
 
 ### Ask panel
 - **Header:** "Ask the match" in headline, `ink`. Below it, 4px away, "Verified answers computed directly from stored balls." in small body, `ink-soft`. Parts of the panel are 12px apart.

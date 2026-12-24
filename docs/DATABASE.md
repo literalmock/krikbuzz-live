@@ -65,6 +65,7 @@ erDiagram
     text match_id FK
     uuid user_id FK
     text body
+    bigint ball_seq FK
     text status
   }
   commentary {
@@ -152,18 +153,19 @@ Indexes: the primary key serves replay (`seq > since`, in order). `(run_id, inni
 
 Unique on `(user_id, match_id, run_no, innings, over)`. Two partial indexes: waiting predictions, for scoring, and scored ones, for the leaderboard. The leaderboard is a query over this table, so it cannot disagree with it.
 
-### 📝 `chat_messages`
+### ✅ `chat_messages`
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | bigint | Primary key |
 | `match_id`, `user_id` | text, uuid | → `matches`, → `users` |
 | `body` | text | 1 to 300 characters |
+| `ball_seq` | bigint | → `balls`. The latest ball when it was sent |
 | `status` | text | `visible` or `removed` |
 | `moderated_by` | text | `ai`, or `local` if the AI was down. `local` rows are checked again later |
 | `created_at` | timestamptz | |
 
-Indexed on `(match_id, id)`. Blocked messages are not stored.
+Two partial indexes: visible messages by match, and those waiting for an AI check. Blocked messages are not stored.
 
 ### 📝 `commentary`
 

@@ -12,7 +12,7 @@ Cricket fans in India following a match on their phone, often one-handed, on mob
 
 ## Product Purpose
 
-A real-time match centre a fan keeps open through a match: the score within a second, no ball missed after losing signal, and later predictions, chat and AI answers around it.
+A real-time match centre a fan keeps open through a match: the score within a second, no ball missed after losing signal, with predictions and chat, and later AI answers, around it.
 
 ## Positioning
 
@@ -26,7 +26,7 @@ One live match, `demo`, bowled by our own simulator every 2.5 seconds between tw
 
 - Works from 360 px wide. The score stays visible while the fan uses any section.
 - Loading, empty and error states everywhere, and a visible connection state.
-- Predictions, chat, commentary and Ask are not built yet. Never show a control for something that does not work.
+- Commentary and Ask are not built yet. Never show a control for something that does not work.
 - Overs use cricket notation. Requirements: [docs/PRD.md](../../docs/PRD.md).
 
 ## Brand Commitments

@@ -1,5 +1,8 @@
+import { createGroq } from "./ai/groq.ts";
 import { buildApp } from "./app.ts";
 import { ensureAdmin } from "./auth/users.ts";
+import { createModerator } from "./chat/moderator.ts";
+import { startRechecker } from "./chat/rechecker.ts";
 import { loadConfig } from "./config.ts";
 import { migrate } from "./db/migrate.ts";
 import { createPool } from "./db/pool.ts";
@@ -10,16 +13,28 @@ import { startSimulator } from "./simulator/runner.ts";
 const config = loadConfig();
 const db = createPool(config.DATABASE_URL);
 const hub = new Hub(db);
-const app = buildApp({ db, authSecret: config.AUTH_SECRET, hub, logLevel: config.LOG_LEVEL });
-db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
-const settle = createSettler({
+const askGroq = config.GROQ_API_KEY
+  ? createGroq({
+      apiKey: config.GROQ_API_KEY,
+      models: config.MODERATION_MODELS,
+      log: { warn: (details, message) => app.log.warn(details, message) },
+    })
+  : null;
+const moderator = createModerator(askGroq);
+const app = buildApp({
   db,
-  log: app.log,
-  publish: (matchId, message) => hub.publish(matchId, message),
+  authSecret: config.AUTH_SECRET,
+  hub,
+  moderator,
+  logLevel: config.LOG_LEVEL,
 });
+db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
+const publish = (matchId: string, message: object) => hub.publish(matchId, message);
+const settle = createSettler({ db, log: app.log, publish });
 let stopSimulator = async () => {};
+let stopRechecker = async () => {};
 app.addHook("onClose", async () => {
-  await stopSimulator();
+  await Promise.all([stopSimulator(), stopRechecker()]);
   await db.end();
 });
 
@@ -34,6 +49,8 @@ try {
     await ensureAdmin(db, config.ADMIN_EMAIL, config.ADMIN_PASSWORD);
   }
   await app.listen({ host: config.HOST, port: config.PORT });
+  if (askGroq) stopRechecker = startRechecker({ db, moderator, publish, log: app.log });
+  else app.log.warn("GROQ_API_KEY is not set, so only the word filter checks chat");
   stopSimulator = startSimulator({
     db,
     log: app.log,

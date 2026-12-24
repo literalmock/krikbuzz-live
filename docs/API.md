@@ -20,8 +20,8 @@ The reference for the HTTP and WebSocket API. Paths and required fields come fro
 | ✅ | [`POST /api/matches/:id/predictions`](#predictions) | Logged in | Predict an over |
 | ✅ | [`GET /api/matches/:id/predictions/me`](#predictions) | Logged in | My predictions |
 | ✅ | [`GET /api/matches/:id/leaderboard`](#leaderboard) | Public | Top predictors |
-| 📝 | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
-| 📝 | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
+| ✅ | [`GET /api/matches/:id/chat`](#chat) | Public | Recent messages |
+| ✅ | [`POST /api/matches/:id/chat`](#chat) | Logged in | Send a message |
 | 📝 | [`POST /api/matches/:id/ask`](#ask-the-match) | Logged in | Ask about the match |
 | ✅ | [`POST /api/matches/:id/simulate`](#simulator-control) | Admin | Control the simulator |
 
@@ -47,7 +47,7 @@ Every error has the same shape. `code` is for programs and does not change; `mes
 | 403 | Not allowed for this role | ✅ `FORBIDDEN` |
 | 404 | Does not exist | ✅ `NOT_FOUND`, `MATCH_NOT_FOUND` |
 | 409 | Conflicts with current state | ✅ `EMAIL_TAKEN`, `PREDICTION_LOCKED`, `ALREADY_PREDICTED` |
-| 422 | Blocked by moderation | 📝 `MESSAGE_BLOCKED` |
+| 422 | Blocked by moderation | ✅ `MESSAGE_BLOCKED` |
 | 429 | Too many requests, with a `Retry-After` header | ✅ `RATE_LIMITED` |
 | 500 | Server fault. Details are logged, never returned | ✅ `INTERNAL` |
 | 503 | Database unreachable | ✅ `DATABASE_UNAVAILABLE` |
@@ -166,7 +166,7 @@ The same object is stored, returned here and sent over the WebSocket.
 
 ## WebSocket
 
-✅ `/ws?matchId=<id>&since=<seq>`. Only `ball`, `ready` and `leaderboard` messages are sent so far; the other types arrive with their features.
+✅ `/ws?matchId=<id>&since=<seq>`. `commentary` and `innings_summary` are not sent yet; they arrive with their features.
 
 1. The server sends every stored ball after `since`, in order.
 2. It sends one `ready` message, which means you have caught up.
@@ -181,8 +181,8 @@ Each message is one JSON object with a `type`. Clients must ignore types they do
 | `ball` | A [ball](#ball) |
 | `ready` | Nothing else. Sent once per connection, after the stored balls. It has no `seq`, so only balls are numbered |
 | `commentary` | `{ seq, text, source }`. `source` is `ai` or `template`. A later message for the same `seq` replaces the earlier line |
-| `chat` | `{ id, user: { name }, text, ts }` |
-| `chat_removed` | `{ id }`: hide this message |
+| `chat` | `{ id, user: { name }, text, ball, ts }` |
+| `chat_removed` | `{ id }`: hide this message, which a later AI check blocked |
 | `leaderboard` | `{ run, leaderboard: [...] }`, after an over is scored |
 | `innings_summary` | `{ run, innings, summary, highlights }`, with 3 highlights |
 
@@ -224,13 +224,14 @@ The server pings idle connections. A connection is closed with 4400 for bad para
 
 ## Chat
 
-📝 `POST /api/matches/:id/chat` with `{ "text": "What a catch!" }`, 1 to 300 characters. Returns 201 `{ "message": { "id": "...", "user": { "name": "Asha" }, "text": "...", "ts": "..." } }` and sends it to everyone watching.
+✅ `POST /api/matches/:id/chat` with `{ "text": "What a catch!" }`, 1 to 300 characters. Returns 201 `{ "message": { "id": "...", "user": { "name": "Asha" }, "text": "...", "ball": "18.4", "ts": "..." } }` and sends it to everyone watching. `ball` is the latest ball at that moment, or null before the first one.
 
 - More than 5 messages in 10 seconds: 429. Blocked messages count too.
-- Abuse: 422 `MESSAGE_BLOCKED`.
+- Abuse, links and phone numbers: 422 `MESSAGE_BLOCKED`.
+- The answer can take up to 2.5 s, while the AI checks the message.
 - Other errors: 400, 401, 404.
 
-📝 `GET /api/matches/:id/chat` returns `{ "messages": [...] }`: the latest 50, oldest first.
+✅ `GET /api/matches/:id/chat` returns `{ "messages": [...] }`: the latest 50, oldest first.
 
 ## Ask the match
 

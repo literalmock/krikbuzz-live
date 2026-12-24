@@ -24,7 +24,8 @@
     "test:integration": "vitest run --project integration",
     "test:contract": "vitest run --project contract",
     "test:e2e": "playwright test",
-    "test:load": "node tests/load/realtime.ts"
+    "test:load": "node tests/load/realtime.ts",
+    "test:moderation": "node --env-file=.env tests/moderation/check.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

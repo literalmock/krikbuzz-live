@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, sign up and login, on phones and desktops, in light and dark. Chat and AI are still to come.
+**Status:** the `demo` match plays non-stop. Every ball is scored, stored and sent live over WebSocket, with replay after a reconnect. The web app has the live score, ball-by-ball feed, full scorecard, over predictions with a live leaderboard, fan chat with AI moderation, sign up and login, on phones and desktops, in light and dark. AI commentary and Ask the match are still to come.
 
 - [Product requirements](docs/PRD.md): scope, milestones and open questions
 - [System design](docs/SYSTEM_DESIGN.md): architecture, tech stack and key flows
@@ -34,6 +34,7 @@ Migrations run when the server starts. If port 4000 is taken, change `PORT` in `
 | `npm run test:contract`           | API contract tests against a running server. Set `TARGET_URL` to test another one, and `ADMIN_EMAIL` and `ADMIN_PASSWORD` to include the admin test |
 | `npm run test:load` | 50 fans on a running server: speed, order and reconnects. Also uses `TARGET_URL` |
 | `npm run test:e2e` | Browser and accessibility tests on a running server that serves the built web app. Needs Chrome. Also uses `TARGET_URL` |
+| `npm run test:moderation` | Tries labelled chat messages on the real AI. Needs `GROQ_API_KEY` and uses about 4 of its daily requests |
 | `npm run build` then `npm start`  | Serve web and API together on :4000                                             |
 
 ## Layout

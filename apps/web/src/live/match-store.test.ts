@@ -1,5 +1,6 @@
 import {
   type Ball,
+  type ChatMessage,
   currentInnings,
   type Delivery,
   type LeaderboardRow,
@@ -21,6 +22,7 @@ class FakeServer {
   state!: MatchState;
   run = 0;
   board: LeaderboardRow[] = [];
+  chat: ChatMessage[] = [];
   constructor() {
     this.newRun();
   }
@@ -57,6 +59,7 @@ class FakeServer {
   }
   respond(path: string) {
     if (path.endsWith("/leaderboard")) return { run: this.run, leaderboard: this.board };
+    if (path.endsWith("/chat")) return { messages: this.chat };
     const since = /since=(\d+)/.exec(path)?.[1];
     if (since !== undefined) return { balls: this.balls.filter((b) => b.seq > Number(since)) };
     const { state, run } = this;
@@ -167,4 +170,31 @@ test("the leaderboard loads, then changes with each message", async () => {
   send({ type: "leaderboard", ...next });
   expect(store.getSnapshot().leaderboard).toEqual(next);
   expect(match().state).toEqual(server.state);
+});
+
+test("chat keeps its order through loading, repeats, removals and reconnecting", async () => {
+  const say = (id: number): ChatMessage => ({
+    id: String(id),
+    user: { name: "Asha" },
+    text: `message ${id}`,
+    ball: "0.1",
+    ts: "",
+  });
+  const shown = () => store.getSnapshot().chat?.map(({ id }) => Number(id));
+  server.bowl();
+  server.chat = [say(8), say(9)];
+  await open();
+  send({ type: "ready" });
+  await vi.waitFor(() => expect(shown()).toEqual([8, 9]));
+  send({ type: "chat", ...say(11) });
+  store.addChat(say(10)); // The reply to the fan's own message, overtaken by another fan's.
+  send({ type: "chat", ...say(10) });
+  expect(shown()).toEqual([8, 9, 10, 11]);
+  expect(store.getSnapshot().chat?.at(-1)).toEqual(say(11));
+  send({ type: "chat_removed", id: "9" });
+  expect(shown()).toEqual([8, 10, 11]);
+  // The server's list may have been read just before the removal.
+  server.chat = [say(9), say(10), say(11), say(12)];
+  send({ type: "ready" });
+  await vi.waitFor(() => expect(shown()).toEqual([10, 11, 12]));
 });

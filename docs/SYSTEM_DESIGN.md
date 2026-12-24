@@ -54,10 +54,10 @@ It is one application, not a set of services. The parts are separate modules in 
 |---|---|
 | ✅ Scoring engine | One pure function that applies cricket's rules to a ball. Used by server and client |
 | ✅ Simulator | Invents a ball every 2.5 s, stores it and hands it on for broadcast |
-| ✅ HTTP API | Matches, balls, login, roles, predictions and leaderboard now. Chat and Ask to come |
+| ✅ HTTP API | Matches, balls, login, roles, predictions, leaderboard and chat now. Ask to come |
 | ✅ WebSocket hub | Holds fan connections, replays missed balls, sends live ones |
 | 📝 AI worker | Writes commentary and summaries in the background |
-| ✅ Web app | Live score, ball-by-ball feed, scorecard, predictions, leaderboard, sign up and log in. Chat and Ask to come |
+| ✅ Web app | Live score, ball-by-ball feed, scorecard, predictions, leaderboard, chat, sign up and log in. Ask to come |
 
 ## Tech stack
 
@@ -141,15 +141,16 @@ The AI never writes SQL and never supplies a number.
 
 ## AI models 📝
 
-Model names are set by environment variables and will be checked against the providers' current lists before this is built.
+Model names are set by environment variables and are checked against the providers' current lists when each part is built.
 
 | Job | First choice | Backup |
 |---|---|---|
 | Commentary | Gemma 4 (Gemini API) | Template, then retry |
 | Ask the match, innings summary | Gemini Flash-Lite | Groq `openai/gpt-oss-20b` |
-| Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Gemma 4, then the local filter |
+| ✅ Chat moderation | Groq `openai/gpt-oss-safeguard-20b` | Groq `openai/gpt-oss-20b`, then the word filter |
 
 - Commentary is requested for about 4 balls at a time to stay within free limits, so a line arrives roughly 10 to 15 s after its ball.
+- **Chat limits, measured on 2026-12-24:** the free Groq account allows each of the two chat models 100 requests a day. The first also allows only 3 requests and 2,000 tokens a minute. To live within that, clear abuse is caught by the word filter, messages that arrive together share a request (up to 20), repeated messages are remembered, and a model at its limit is skipped until it is free. A busy chat still outgrows about 200 requests a day, and the word filter then covers the gaps. A paid tier removes this limit.
 - OpenRouter's free models are an optional last backup. They allow 50 requests a day, or 1,000 after buying 10 credits, which is too few for commentary.
 - Google may use free-tier content to improve its products. Only match data, question text and chat text are sent, never a fan's name, email or ID.
 
@@ -164,7 +165,8 @@ Model names are set by environment variables and will be checked against the pro
 | ✅ Connection goes silent without closing | After 10 s without a ball, the client reconnects |
 | ✅ One fan's connection is slow | It is closed and recovers by replay, so others are not held up |
 | ✅ A ball never reaches the hub | The hub sees the gap in `seq` and reads the ball from Postgres |
-| 📝 AI is slow, down or out of quota | Templates and local filters take over. The score is not affected |
+| ✅ Chat AI is slow, down or out of quota | The word filter decides within 2.5 s. The AI checks those messages again within about a minute of returning, and bad ones are removed from every page |
+| 📝 Commentary AI is slow, down or out of quota | Templates take over. The score is not affected |
 
 If Postgres is down, play stops until it returns. That is deliberate: the alternative is sending balls that cannot be replayed.
 
@@ -175,8 +177,8 @@ If Postgres is down, play stops until it returns. That is deliberate: the altern
 - ✅ Passwords are stored as argon2id hashes. A token holds only the user's id and expires after 7 days.
 - ✅ Roles are checked on the server for every request, against the database, so a change applies at once.
 - ✅ The admin account comes from environment variables. Signing up always creates a fan.
-- ✅ Signup and login are rate limited. 📝 Chat and Ask will be. Limits are held in memory per instance until Redis is added.
-- 📝 Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
+- ✅ Signup, login, predictions and chat are rate limited. 📝 Ask will be. Limits are held in memory per instance until Redis is added.
+- ✅ Chat is shown as plain text. Text from fans is treated as data in AI prompts, not as instructions.
 
 ## Growing to 100,000 fans
 
@@ -206,6 +208,8 @@ On hold until the owner asks for it. The plan is one VPS running Docker Compose:
 | `apps/server/src/match` | Storing balls, match queries and routes |
 | `apps/server/src/simulator` | Teams, ball generation, the loop that keeps the demo live |
 | `apps/server/src/predictions` | Saving and scoring predictions, leaderboard |
+| `apps/server/src/chat` | Chat, word filter, AI moderation and the later recheck |
+| `apps/server/src/ai` | Asking AI models, with limits and backups |
 | `apps/server/src/auth` | Accounts, passwords, tokens and role checks |
 | `apps/server/src/realtime` | WebSocket hub: replay, live balls, heartbeats |
 | `apps/server/src/db` | Connection and migrations |

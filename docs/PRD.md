@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | In progress. Milestones 0 to 6 are built |
+| Status | In progress. Milestones 0 to 7 are built |
 | Last updated | 2026-12-24 |
-| Next step | Chat and moderation (milestone 7) |
+| Next step | AI commentary and Ask the match (milestone 8) |
 
 ## 1. Summary
 
@@ -274,7 +274,7 @@ Work can start on the proposed defaults. Question 1 needs an answer before the f
 | # | Question | Proposed default |
 |---|---|---|
 | 1 | VPS details: provider, region, CPU count, operating system, domain name? | Region in or near India, Ubuntu LTS, at least 2 CPUs |
-| 2 | What limits do the owner's Gemini and Groq accounts show? Published figures disagree | Use the free tiers above, confirm limits in both consoles before the AI work, and adjust the batch size |
+| 2 | What limits do the owner's Gemini and Groq accounts show? Published figures disagree | Groq is confirmed: 100 requests a day per model, 3 a minute on the moderation model. Gemini is still to be confirmed before commentary is built |
 | 3 | Should "Ask the match" need a login? The brief does not say | Yes, to protect the AI quota |
 | 4 | Does "3 for the next one" mean either neighbour, or only the next bucket up? | Either neighbour |
 | 5 | Are over numbers 0-based or 1-based in the tests? | 1-based, and the same in ball messages and predictions |

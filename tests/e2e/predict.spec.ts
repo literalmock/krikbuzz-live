@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
-
-async function checkAccessibility(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
-}
+import { expect, test } from "@playwright/test";
+import { checkAccessibility, expectNoSidewaysScroll, signUp } from "./helpers.ts";
 
 test("a fan logs in from Predict, picks an over, and is scored live", async ({ page }) => {
   test.setTimeout(75_000); // The picked over has to be bowled.
@@ -19,11 +12,7 @@ test("a fan logs in from Predict, picks an over, and is scored live", async ({ p
   await checkAccessibility(page);
 
   await page.getByRole("link", { name: "Log in to predict" }).click();
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabel("Name").fill(name);
-  await page.getByLabel("Email").fill(`e2e-${randomUUID()}@example.com`);
-  await page.getByLabel("Password", { exact: true }).fill("a good password");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await signUp(page, name);
 
   // Back where the fan was. An over may start at any moment, which clears the choice, so try again.
   const picked = page.getByText("You picked 6–10");
@@ -36,10 +25,7 @@ test("a fan logs in from Predict, picks an over, and is scored live", async ({ p
   const mine = page.getByRole("region", { name: "Your picks" }).getByRole("listitem").last();
   await expect(mine).toContainText("Not started");
   await checkAccessibility(page);
-  const wide = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(wide).toBe(0);
+  await expectNoSidewaysScroll(page);
 
   await page.reload(); // The pick is stored, not just shown.
   await expect(mine).toContainText("6–10");

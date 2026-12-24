@@ -11,6 +11,14 @@ const schema = z
     AUTH_SECRET: z.string().min(32),
     ADMIN_EMAIL: optional(emailSchema),
     ADMIN_PASSWORD: optional(passwordSchema),
+    /** Without it, only the word filter checks chat. */
+    GROQ_API_KEY: optional(z.string().min(1)),
+    /** Tried in order, separated by commas. */
+    MODERATION_MODELS: z
+      .string()
+      .default("openai/gpt-oss-safeguard-20b,openai/gpt-oss-20b")
+      .transform((list) => list.split(",").map((name) => name.trim()))
+      .pipe(z.array(z.string().min(1)).min(1)),
     HOST: z.string().min(1).default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     LOG_LEVEL: z
