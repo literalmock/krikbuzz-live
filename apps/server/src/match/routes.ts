@@ -8,7 +8,7 @@ import { sinceParam } from "./since.ts";
 
 const ballsQuery = z.object({ since: sinceParam.default(0) });
 
-const notFound = () => new HttpError(404, "MATCH_NOT_FOUND", "Match not found");
+export const matchNotFound = () => new HttpError(404, "MATCH_NOT_FOUND", "Match not found");
 
 async function* ballsJson(pages: AsyncGenerator<string[]>) {
   yield '{"balls":[';
@@ -25,7 +25,7 @@ export function matchRoutes(app: FastifyInstance, db: Pool) {
 
   app.get<{ Params: { id: string } }>("/api/matches/:id", async (request) => {
     const match = await getMatch(db, request.params.id);
-    if (!match) throw notFound();
+    if (!match) throw matchNotFound();
     return { match };
   });
 
@@ -36,7 +36,7 @@ export function matchRoutes(app: FastifyInstance, db: Pool) {
     }
     const { id } = request.params;
     const until = await lastSeq(db, id);
-    if (until === null) throw notFound();
+    if (until === null) throw matchNotFound();
     const pages = ballPages(db, id, query.data.since, until);
     return reply.type("application/json; charset=utf-8").send(Readable.from(ballsJson(pages)));
   });

@@ -68,6 +68,17 @@ export class Hub {
     }
   }
 
+  /**
+   * Sends anything that is not a ball. It is not numbered or replayed, so a client that was away
+   * loads the current value over HTTP instead.
+   */
+  publish(matchId: string, message: object): void {
+    const text = JSON.stringify(message);
+    for (const { socket } of this.#rooms.get(matchId) ?? []) {
+      if (socket.bufferedAmount <= this.#maxBuffered) socket.send(text);
+    }
+  }
+
   /** Disconnects everyone, for shutdown. Clients reconnect and catch up. */
   close(): void {
     for (const room of [...this.#rooms.values()]) {

@@ -16,7 +16,7 @@ import type {
 export const OVERS_PER_INNINGS = 20;
 export const MAX_OVERS_PER_BOWLER = 4;
 const BALLS_PER_OVER = 6;
-const ALL_OUT = 10;
+export const ALL_OUT = 10;
 
 export function formatOvers(legalBalls: number): string {
   return `${Math.floor(legalBalls / BALLS_PER_OVER)}.${legalBalls % BALLS_PER_OVER}`;

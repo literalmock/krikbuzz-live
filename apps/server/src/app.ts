@@ -8,6 +8,7 @@ import { createGuard } from "./auth/guard.ts";
 import { authRoutes } from "./auth/routes.ts";
 import { HttpError } from "./http-error.ts";
 import { matchRoutes } from "./match/routes.ts";
+import { predictionRoutes } from "./predictions/routes.ts";
 import type { Hub } from "./realtime/hub.ts";
 import { attachWebSocket } from "./realtime/socket.ts";
 import { simulatorRoutes } from "./simulator/routes.ts";
@@ -74,6 +75,7 @@ export function buildApp({ db, authSecret, hub, logLevel = "silent" }: AppOption
   const guard = createGuard(db, authSecret);
   authRoutes(app, db, guard);
   matchRoutes(app, db);
+  predictionRoutes(app, db, guard);
   simulatorRoutes(app, db, guard);
   if (hub) attachWebSocket(app, hub);
 

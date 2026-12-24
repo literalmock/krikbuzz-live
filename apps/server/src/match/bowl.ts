@@ -13,7 +13,7 @@ export async function bowl(
 ): Promise<Ball> {
   await client.query("BEGIN");
   try {
-    // This lock puts balls in order. Predictions will take it too, to close an over fairly.
+    // This lock puts balls in order. Predictions take it too, so an over closes fairly.
     const match = await client.query<{ last_seq: string; current_run_id: string | null }>(
       "SELECT last_seq, current_run_id FROM matches WHERE id = $1 FOR UPDATE",
       [matchId],

@@ -3,6 +3,7 @@ import { ensureAdmin } from "./auth/users.ts";
 import { loadConfig } from "./config.ts";
 import { migrate } from "./db/migrate.ts";
 import { createPool } from "./db/pool.ts";
+import { createSettler } from "./predictions/settler.ts";
 import { Hub } from "./realtime/hub.ts";
 import { startSimulator } from "./simulator/runner.ts";
 
@@ -11,6 +12,11 @@ const db = createPool(config.DATABASE_URL);
 const hub = new Hub(db);
 const app = buildApp({ db, authSecret: config.AUTH_SECRET, hub, logLevel: config.LOG_LEVEL });
 db.on("error", (error) => app.log.error(error, "Idle database connection failed"));
+const settle = createSettler({
+  db,
+  log: app.log,
+  publish: (matchId, message) => hub.publish(matchId, message),
+});
 let stopSimulator = async () => {};
 app.addHook("onClose", async () => {
   await stopSimulator();
@@ -31,7 +37,10 @@ try {
   stopSimulator = startSimulator({
     db,
     log: app.log,
-    onBall: (ball) => hub.publishBall(ball),
+    onBall: (ball) => {
+      hub.publishBall(ball);
+      void settle(ball.matchId);
+    },
   });
 } catch (error) {
   app.log.fatal(error);
