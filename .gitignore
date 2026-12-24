@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.log
+*.tsbuildinfo
+
+# Secrets: only the example file is ever committed
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.vscode/
+.idea/
+.vercel/
+.claude/settings.local.json
