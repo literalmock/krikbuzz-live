@@ -1,32 +1,17 @@
-import { randomUUID } from "node:crypto";
+import { readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { migrate } from "../src/db/migrate.ts";
-import { createPool } from "../src/db/pool.ts";
+import { createTestDb } from "./test-db.ts";
 
-const adminUrl = process.env.DATABASE_URL ?? "postgres://krikbuzz:krikbuzz@127.0.0.1:5432/krikbuzz";
-// A throwaway database, so tests never touch development data.
-const name = `test_${randomUUID().replaceAll("-", "")}`;
-const testUrl = new URL(adminUrl);
-testUrl.pathname = `/${name}`;
-
-const admin = createPool(adminUrl);
-let db: ReturnType<typeof createPool>;
-
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
-  await admin.query(`CREATE DATABASE ${name}`);
-  db = createPool(testUrl.href);
+  testDb = await createTestDb({ migrated: false });
 });
-
-afterAll(async () => {
-  await db?.end();
-  await admin.query(`DROP DATABASE IF EXISTS ${name}`);
-  await admin.end();
-});
+afterAll(() => testDb?.drop());
 
 test("two instances starting together apply each migration once", async () => {
-  const [a, b] = await Promise.all([migrate(db), migrate(db)]);
-  expect([...a, ...b]).toEqual(["001_matches.sql"]);
-  expect(await migrate(db)).toEqual([]);
-  const { rows } = await db.query("SELECT count(*)::int AS n FROM matches");
-  expect(rows[0].n).toBe(0);
+  const files = await readdir(new URL("../src/db/migrations/", import.meta.url));
+  const [a, b] = await Promise.all([migrate(testDb.db), migrate(testDb.db)]);
+  expect([...a, ...b]).toEqual(files.sort());
+  expect(await migrate(testDb.db)).toEqual([]);
 });

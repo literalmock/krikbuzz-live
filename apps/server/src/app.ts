@@ -4,16 +4,11 @@ import fastifyStatic from "@fastify/static";
 import type { ApiError } from "@krikbuzz/shared";
 import Fastify, { type FastifyError } from "fastify";
 import type { Pool } from "pg";
+import { matchRoutes } from "./match/routes.ts";
 
 const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 
-export function buildApp({
-  db,
-  logLevel = "silent",
-}: {
-  db: Pick<Pool, "query">;
-  logLevel?: string;
-}) {
+export function buildApp({ db, logLevel = "silent" }: { db: Pool; logLevel?: string }) {
   const app = Fastify({ logger: { level: logLevel } });
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
@@ -47,6 +42,8 @@ export function buildApp({
       } satisfies ApiError);
     }
   });
+
+  matchRoutes(app, db);
 
   // One origin for web and API once the web app is built. In development, Vite serves the web app.
   if (existsSync(webDist)) app.register(fastifyStatic, { root: webDist });

@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, over predictions, fan chat, and AI commentary and Q&A grounded in the match data.
 
-**Status:** scaffold. The project structure, database, health check and CI work. Match features come next.
+**Status:** the `demo` match plays non-stop. Every ball is scored, stored and replayable over REST. Realtime delivery comes next, and the web app is still a placeholder.
 
 - [Product requirements (PRD)](docs/PRD.md): scope, API contract, architecture, data model, milestones and open questions
 
@@ -16,6 +16,8 @@ cp .env.example .env
 npm run db:up     # Postgres in Docker
 npm run dev       # API on :4000, web on http://localhost:5173
 ```
+
+With the server running, watch the match at http://localhost:4000/api/matches/demo.
 
 Migrations run when the server starts. If port 4000 is taken, change `PORT` in `.env`; the web app follows it.
 

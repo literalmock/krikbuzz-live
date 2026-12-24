@@ -90,15 +90,17 @@ Only `ball` messages use the match `seq`. It rises by exactly 1 each time, so a 
   "type": "ball",
   "seq": 4182,
   "matchId": "demo",
+  "run": 12,
   "innings": 1,
   "over": 7,
   "ballInOver": 3,
   "legal": true,
+  "battingTeam": "...",
   "striker": "...", "nonStriker": "...", "bowler": "...",
   "runs": { "batter": 4, "extras": 0, "total": 4 },
   "extraType": null,
   "wicket": null,
-  "score": { "runs": 58, "wickets": 2, "overs": "6.3", "runRate": 8.92 },
+  "score": { "runs": 58, "wickets": 2, "overs": "6.3", "runRate": 8.92, "target": null },
   "ts": "2026-12-24T07:36:00.000Z"
 }
 ```
@@ -207,7 +209,7 @@ The AI never writes SQL and never answers from its own knowledge. Text in a ques
 
 - Two fictional T20 teams. Outcomes are drawn from weighted probabilities that vary with batter, bowler and phase of the innings.
 - A ball every 2.5 s, which leaves room under the 3 s limit. The limit also applies between overs, innings and matches, so there is **no long break** in play.
-- When a match ends, a new **run** of `demo` starts with a new random seed. Repeating a script would let fans look up the next over.
+- When a match ends, a new **run** of `demo` starts with fresh random outcomes. Repeating a script would let fans look up the next over.
 - `seq` continues rising across runs and never resets. A reset would break every client's `since`.
 - After a restart, the simulator resumes from the stored state.
 - With several instances, a database lock ensures only one simulator runs.
@@ -275,9 +277,9 @@ docs/             PRD, architecture notes, walkthrough
 | Table | Key fields | Constraints |
 |---|---|---|
 | `users` | email, password_hash, name, role | unique email (case-insensitive) |
-| `matches` | id, teams, status, current_run_id, last_seq, state | locked for each ball |
-| `match_runs` | match_id, run_no, seed, result | unique (match, run_no) |
-| `balls` | match_id, seq, run_id, innings, over, delivery fields | primary key (match_id, seq) |
+| `matches` | id, teams, status, current_run_id, last_seq | locked for each ball |
+| `match_runs` | match_id, run_no, state (full scorecard) | unique (match, run_no) |
+| `balls` | match_id, seq, run_id, innings, over, data (the full ball message) | primary key (match_id, seq) |
 | `commentary` | match_id, seq, text, source | primary key (match_id, seq) |
 | `predictions` | user_id, run_id, innings, over, bucket, points | unique (user_id, run_id, innings, over) |
 | `chat_messages` | match_id, user_id, text, status | index (match_id, id) |
