@@ -229,7 +229,7 @@ The simulator and scoring do not change with audience size: it is still one ball
 
 ## Deployment 📝
 
-On hold until the owner asks for it. The plan is one VPS running Docker Compose: Caddy, two app instances, Postgres and Redis.
+Not done yet, and the next step. The plan is one VPS running Docker Compose: Caddy, two app instances, Postgres and Redis.
 
 - The server must always be on, because the simulator never stops. A host that sleeps when idle will not work.
 - Web app and API share one address, which avoids cross-origin setup.

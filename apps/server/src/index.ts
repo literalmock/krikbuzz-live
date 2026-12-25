@@ -2,7 +2,7 @@ import { createAskJson } from "./ai/ask-json.ts";
 import { modelsFor } from "./ai/models.ts";
 import { buildApp } from "./app.ts";
 import { createAsker } from "./ask/ask.ts";
-import { ensureAdmin } from "./auth/users.ts";
+import { createFan, ensureAdmin } from "./auth/users.ts";
 import { createModerator } from "./chat/moderator.ts";
 import { startRechecker } from "./chat/rechecker.ts";
 import { startCommentary } from "./commentary/worker.ts";
@@ -73,6 +73,14 @@ try {
   if (applied.length > 0) app.log.info({ applied }, "Migrations applied");
   if (config.ADMIN_EMAIL && config.ADMIN_PASSWORD) {
     await ensureAdmin(db, config.ADMIN_EMAIL, config.ADMIN_PASSWORD);
+  }
+  if (config.DEMO_FAN_EMAIL && config.DEMO_FAN_PASSWORD) {
+    // Does nothing if the account exists.
+    await createFan(db, {
+      email: config.DEMO_FAN_EMAIL,
+      password: config.DEMO_FAN_PASSWORD,
+      name: "Demo Fan",
+    });
   }
   await app.listen({ host: config.HOST, port: config.PORT });
   if (moderationAi) stopRechecker = startRechecker({ db, moderator, publish, log: app.log });

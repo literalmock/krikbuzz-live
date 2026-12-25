@@ -4,7 +4,7 @@
 |---|---|
 | Status | In progress. Milestones 0 to 10 are built |
 | Last updated | 2026-12-24 |
-| Next step | Accessibility pass, docs and walkthrough preparation (milestone 11) |
+| Next step | Deployment, then the 50-client test on the live link |
 
 ## 1. Summary
 
@@ -256,7 +256,7 @@ Each milestone ends in working software, passing tests and pushed commits.
 | 10 | PWA offline scorecard, then push, then voice | Bonus |
 | 11 | Accessibility pass, docs, walkthrough preparation | M7, Engineering |
 
-**Deployment is on hold** until the owner asks for it. Until then, work is only committed and pushed to GitHub. It is still needed before evaluation, because the 20 realtime points are measured on a live link. The 50-client test must be repeated there.
+**Deployment is the next step.** It is needed before evaluation, because the 20 realtime points are measured on a live link. The 50-client test must be repeated there.
 
 ### Evaluation coverage
 

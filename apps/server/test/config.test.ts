@@ -24,6 +24,7 @@ test("names the bad variable without printing secret values", () => {
   expect(failure({ DATABASE_URL: undefined })).toContain("DATABASE_URL");
   expect(failure({ AUTH_SECRET: "" })).toContain("AUTH_SECRET");
   expect(failure({ ADMIN_EMAIL: "a@example.com" })).toContain("ADMIN_PASSWORD");
+  expect(failure({ DEMO_FAN_EMAIL: "a@example.com" })).toContain("DEMO_FAN_PASSWORD");
   const message = failure({ PORT: "abc", AUTH_SECRET: "tooshort" });
   expect(message).toContain("PORT");
   expect(message).not.toMatch(/hunter2|tooshort/);

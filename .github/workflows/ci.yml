@@ -33,6 +33,8 @@ jobs:
       AUTH_SECRET: ci-only-secret-0123456789-0123456789
       ADMIN_EMAIL: admin@example.com
       ADMIN_PASSWORD: ci-only-password
+      DEMO_FAN_EMAIL: demo.fan@example.com
+      DEMO_FAN_PASSWORD: demo-fan-password
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

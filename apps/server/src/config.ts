@@ -30,6 +30,9 @@ const schema = z
     AUTH_SECRET: z.string().min(32),
     ADMIN_EMAIL: optional(emailSchema),
     ADMIN_PASSWORD: optional(passwordSchema),
+    /** A public fan account for people trying the app. */
+    DEMO_FAN_EMAIL: optional(emailSchema),
+    DEMO_FAN_PASSWORD: optional(passwordSchema),
     /** Without it, only the word filter checks chat. */
     GROQ_API_KEY: optional(z.string().min(1)),
     /** Without it, commentary stays plain, and Ask relies on Groq. */
@@ -56,6 +59,10 @@ const schema = z
   .refine((env) => !env.ADMIN_EMAIL === !env.ADMIN_PASSWORD, {
     path: ["ADMIN_PASSWORD"],
     message: "Set both ADMIN_EMAIL and ADMIN_PASSWORD, or neither",
+  })
+  .refine((env) => !env.DEMO_FAN_EMAIL === !env.DEMO_FAN_PASSWORD, {
+    path: ["DEMO_FAN_PASSWORD"],
+    message: "Set both DEMO_FAN_EMAIL and DEMO_FAN_PASSWORD, or neither",
   })
   .refine((env) => !env.VAPID_PUBLIC_KEY === !env.VAPID_PRIVATE_KEY, {
     path: ["VAPID_PRIVATE_KEY"],
