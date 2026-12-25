@@ -1,0 +1,87 @@
+# The live site: two linked servers behind Caddy. Settings come from deploy/.env, see .env.example.
+name: krikbuzz-live
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-app: &app
+  image: krikbuzz-live
+  restart: unless-stopped
+  init: true
+  logging: *logging
+  mem_limit: 512m
+  environment:
+    DATABASE_URL: postgres://krikbuzz:${POSTGRES_PASSWORD:?}@postgres:5432/krikbuzz
+    REDIS_URL: redis://redis:6379
+    # Caddy is the only way in, so its word on a fan's address can be trusted.
+    TRUST_PROXY: "true"
+    AUTH_SECRET: ${AUTH_SECRET:?}
+    ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    DEMO_FAN_EMAIL: ${DEMO_FAN_EMAIL:-}
+    DEMO_FAN_PASSWORD: ${DEMO_FAN_PASSWORD:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@example.com}
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  app1:
+    <<: *app
+    build: ..
+  app2:
+    <<: *app
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    ports:
+      - "${BIND_IP:?}:443:443"
+      # For checks from the server itself, when SITE_ADDRESS is ":80".
+      - "127.0.0.1:4080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [app1, app2]
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 768m
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: krikbuzz
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 128m
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
+  caddy-data:

@@ -52,6 +52,8 @@ const schema = z
       .default("mailto:admin@example.com"),
     HOST: z.string().min(1).default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    /** True behind one proxy that reports each fan's address. Otherwise fans could fake theirs. */
+    TRUST_PROXY: optional(z.stringbool()),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),

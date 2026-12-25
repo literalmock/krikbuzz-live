@@ -1,0 +1,13 @@
+# Only what the image needs. Above all, never .env.
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!apps
+!packages
+**/node_modules
+**/dist
+**/test
+**/.env*
+**/.DS_Store
+**/*.tsbuildinfo

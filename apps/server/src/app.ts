@@ -38,6 +38,8 @@ interface AppOptions {
   asker?: Asker;
   /** Lets browsers subscribe to wicket alerts. Without it, alerts are off. */
   pushKey?: string | undefined;
+  /** Believe the address that the nearest proxy reports. */
+  trustProxy?: boolean | undefined;
   logLevel?: string;
 }
 
@@ -50,7 +52,11 @@ export function buildApp(options: AppOptions) {
     moderator = createModerator(null),
     logLevel = "silent",
   } = options;
-  const app = Fastify({ logger: { level: logLevel } });
+  const app = Fastify({
+    logger: { level: logLevel },
+    // Only the nearest proxy. Anything further back in the header may have been made up by a fan.
+    trustProxy: options.trustProxy ? (_address, hop) => hop === 0 : false,
+  });
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     const status = error.statusCode ?? 500;

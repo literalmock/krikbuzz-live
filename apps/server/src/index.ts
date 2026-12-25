@@ -50,6 +50,7 @@ const app = buildApp({
   moderator,
   asker: createAsker(db, aiFrom(config.ASK_MODELS)),
   pushKey: publicKey,
+  trustProxy: config.TRUST_PROXY,
   logLevel: config.LOG_LEVEL,
 });
 db.on("error", (error) => app.log.error(error, "Idle database connection failed"));

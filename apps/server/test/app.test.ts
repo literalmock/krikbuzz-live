@@ -48,3 +48,14 @@ test("unexpected errors hide their message, client errors keep theirs", async ()
   expect(badJson.statusCode).toBe(400);
   expect(badJson.json().error.message).toBeTruthy();
 });
+
+test("a fan's address comes from the proxy only when there is one, and cannot be faked", async () => {
+  const addressSeen = async (trustProxy: boolean) => {
+    const app = buildApp({ authSecret: TEST_SECRET, db: healthy, trustProxy });
+    app.get("/address", (request) => request.ip);
+    const headers = { "x-forwarded-for": "6.6.6.6, 203.0.113.7" };
+    return (await app.inject({ url: "/address", remoteAddress: "10.0.0.2", headers })).body;
+  };
+  expect(await addressSeen(true)).toBe("203.0.113.7");
+  expect(await addressSeen(false)).toBe("10.0.0.2");
+});
