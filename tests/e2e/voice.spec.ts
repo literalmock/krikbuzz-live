@@ -80,7 +80,7 @@ test("a fan asks by voice, and hears the answer", async ({ page }) => {
   await expect(page.getByRole("article")).toHaveCount(2);
 });
 
-test("without speech recognition there is no microphone", async ({ page }) => {
+test("without speech recognition, a note takes the place of the microphone", async ({ page }) => {
   await page.addInitScript(() => {
     Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
   });
@@ -89,4 +89,7 @@ test("without speech recognition there is no microphone", async ({ page }) => {
   await signUp(page, `Fan ${randomUUID().slice(0, 8)}`);
   await expect(page.getByLabel("Your question")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ask by voice" })).toHaveCount(0);
+  await expect(page.getByText("This browser cannot turn speech into text.")).toBeVisible();
+  await checkAccessibility(page);
+  await expectNoSidewaysScroll(page);
 });

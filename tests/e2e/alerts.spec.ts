@@ -54,6 +54,22 @@ test("a fan turns wicket alerts on and off", async ({ page, context }) => {
   await expect(alerts.getByRole("button", { name: "Turn on" })).toBeVisible();
 });
 
+test("a browser without a push service says so", async ({ page, context }) => {
+  await context.grantPermissions(["notifications"]);
+  // What Helium does.
+  await page.addInitScript(() => {
+    PushManager.prototype.subscribe = async () => {
+      throw new DOMException("Registration failed - push service error", "AbortError");
+    };
+  });
+  await page.goto("/");
+  const alerts = page.getByRole("region", { name: "Wicket alerts" });
+  await alerts.getByRole("button", { name: "Turn on" }).click();
+  await expect(alerts.getByRole("alert")).toContainText("could not reach a push service");
+  await expect(alerts.getByRole("button", { name: "Turn on" })).toBeEnabled();
+  await expectNoSidewaysScroll(page);
+});
+
 test("an alert that arrives is shown, and a newer one takes its place", async ({
   page,
   context,

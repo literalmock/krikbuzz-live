@@ -9,6 +9,9 @@ export interface Alerts {
 }
 
 const FAILED = "That did not work. Check your connection and try again.";
+/** Privacy browsers such as Helium offer push, but without the service that delivers it. */
+const NO_PUSH_SERVICE =
+  "This browser could not reach a push service, and some browsers have it turned off. Try again, or open this page in Chrome.";
 
 async function tellServer(matchId: string, method: "POST" | "DELETE", body: unknown) {
   const response = await fetch(`/api/matches/${matchId}/push`, {
@@ -93,8 +96,9 @@ export function useWicketAlerts(matchId: string): Alerts {
     setProblem(null);
     try {
       await (state === "on" ? turnOff : turnOn)(push.current);
-    } catch {
-      setProblem(FAILED);
+    } catch (error) {
+      const noService = error instanceof DOMException && error.name === "AbortError";
+      setProblem(noService ? NO_PUSH_SERVICE : FAILED);
     }
     setBusy(false);
   }

@@ -150,6 +150,11 @@ export function AskPanel({
               {asking ? "Asking…" : "Ask"}
             </button>
           </form>
+          {!voice.supported && (
+            <p className="ask-intro">
+              This browser cannot turn speech into text. To ask by voice, open this page in Chrome.
+            </p>
+          )}
         </>
       ) : (
         <div>
